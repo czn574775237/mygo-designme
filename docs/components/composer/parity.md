@@ -130,3 +130,12 @@ The port staggers each row by `i*30ms` in `composer.go:menuItem()`; see
   Soft keeps the 32px circle; Studio uses 6px (`--dm-r-card - 16px`).
 - Context chips use the neutral `frame` glyph; `folder` is no longer used.
 - Placeholder ink width 260px matches an isolated Inter Regular render.
+
+## Visible hatch and text sizes (round 4)
+
+- Blueprint disabled Send draws the 135° hatch on a child overlay so
+  `GradientFill(Stripes)` is not hidden by the disabled background;
+  `TestBlueprintDisabledSendHatch` asserts at least four dark runs across the
+  button. The grey stripe color is `alpha(t.FG, .28)`.
+- User bubble text is 13px Regular; `Pricing v4` chip and `Pricing / Desktop`
+  attachment label are 12px Regular, chosen from the per-node pixel table.

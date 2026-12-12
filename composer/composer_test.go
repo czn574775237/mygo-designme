@@ -117,3 +117,30 @@ func TestComposerBubblesAndAttachmentChip(t *testing.T) {
 		}
 	}
 }
+
+func TestBlueprintDisabledSendHatch(t *testing.T) {
+	th := tokens.Resolve(tokens.Blueprint, tokens.Light)
+	tt := ui.NewTester(func() { New(th, Props{}) }, 700, 300)
+	tt.Frame()
+	r, ok := tt.Find("Send")
+	if !ok {
+		t.Fatalf("Send not found: %q", tt.Texts())
+	}
+	img := tt.Image()
+	// Scan a row above the arrow; the 135° hatch gives several alternating
+	// dark/light runs across the 32px disabled button.
+	y := int(r.Y) + 4
+	runs := 0
+	inDark := false
+	for x := int(r.X) + 1; x < int(r.X+r.W)-1; x++ {
+		c, _, _, _ := img.RGBAAt(x, y).RGBA()
+		dark := uint8(c>>8) < 235
+		if dark && !inDark {
+			runs++
+		}
+		inDark = dark
+	}
+	if runs < 4 {
+		t.Fatalf("hatch not visible: only %d dark runs at y=%d rect=%+v", runs, y, r)
+	}
+}

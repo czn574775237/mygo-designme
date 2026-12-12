@@ -208,7 +208,8 @@ func headerMark(t tokens.Theme, runningOf func() bool, doneOf func() bool) {
 				if t.Style == tokens.Studio {
 					return s.Of(s.TextColor(t.Surface), s.Background(t.OKMark), s.Radius(t.RadiusPill))
 				}
-				return s.Of(s.TextColor(t.OK), s.Background(s.Transparent), s.Radius(t.RadiusPill))
+				return s.Of(s.TextColor(t.OK), s.Background(s.Transparent), s.Radius(t.RadiusPill),
+					s.BorderWidth(1.5), s.BorderColor(t.OK))
 			}
 			return s.Of(s.TextColor(t.AccentMark), s.Background(s.Transparent))
 		}),

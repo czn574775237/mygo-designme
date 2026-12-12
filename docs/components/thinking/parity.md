@@ -103,3 +103,8 @@ property-for-property match.
 - The header mark is outline-only (transparent fill) outside Studio;
   Studio keeps the upstream filled disc. Step marks are circles in every
   style. Step label/time ink matches Inter Regular exactly (164px/21px).
+
+## Header mark ring (round 4)
+
+- Outside Studio the finished header mark is a 1.5px green outline ring with
+  the check, with transparent fill; Studio keeps the filled green disc.

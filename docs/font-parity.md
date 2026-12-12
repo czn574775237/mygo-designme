@@ -53,3 +53,24 @@ Native text is rasterized by Core Text from TTF; upstream is rasterized in
 Chromium from WOFF2 over the same Inter design. Small stem-width differences at
 13–14px remain and are recorded in each component's `parity.md`. They are not
 font-weight mismatches: the requested weight now maps to the matching face.
+
+## Per-node pixel weight audit (round 4)
+
+`fonts/font_weight_pixels_test.go` renders each node's exact string with the
+chosen `s.Font("Inter")` size/weight and compares dark-pixel count and mean
+painted pixels per scanline against the same state's upstream baseline crop
+(threshold 220/255), not advance width:
+
+| Node | Upstream crop ink / height / avg stroke | Chosen Inter | Rendered ink / height / avg stroke |
+| --- | --- | --- | --- |
+| status-pill label | 611 / 14 / 43.64 | 13.5px / 500 (product-directed Medium) | 764 / 13 / 58.77 |
+| composer user bubble | 1192 / 14 / 85.14 | 13px / 400 | 1091 / 12 / 90.92 |
+| composer `Pricing v4` chip | 140 / 13 / 10.77 | 12px / 400 | 241 / 12 / 20.08 |
+| attachment label `Pricing / Desktop` | 409 / 13 / 31.46 | 12px / 400 | 422 / 12 / 35.17 |
+
+The three composer nodes were heavier than their upstream crops at the
+previous 14px/12.5px sizes; they now use 13px/12px Regular. The status-pill
+label uses Medium per the product's explicit correction; the crop statistics
+above are recorded rather than hidden because they still show the upstream
+region lighter than the chosen face. This is the remaining point to settle
+with the product alongside the static re-shoot.

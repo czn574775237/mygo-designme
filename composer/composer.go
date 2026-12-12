@@ -455,6 +455,14 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 					s.Hover(s.Background(t.Accent2)),
 					s.Disabled(disabledSendStyle(t)),
 				)).Children(func() {
+				if t.Style == tokens.Blueprint {
+					ui.Show(func() bool { return !canSend() }, func() {
+						ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(s.Fill), s.Height(s.Fill),
+							ui.GradientFill(ui.Stripes{Color: alpha(t.FG, 0.28), Width: 1, Gap: 4, Angle: 135}),
+						))
+					})
+				}
 				ui.Icon(glyphs.Get("up", t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
 			})
 		})
@@ -577,7 +585,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 				}
 			})
 		}
-		textStyle := s.Of(s.FontWeight(s.Regular), s.TextColor(t.FG))
+		textStyle := s.Of(s.FontSize(13), s.FontWeight(s.Regular), s.TextColor(t.FG))
 		if t.Style == tokens.Blueprint {
 			textStyle = s.Of(textStyle, s.NoWrap(true))
 		}
@@ -589,7 +597,7 @@ func messageChip(t tokens.Theme, a Attachment) {
 	ui.Row().Style(s.Of(
 		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(chipRadius(t)),
 		s.Background(t.Surface),
-		s.FontSize(12.5), s.FontWeight(s.Regular), s.TextColor(t.FG),
+		s.FontSize(12), s.FontWeight(s.Regular), s.TextColor(t.FG),
 	)).Children(func() {
 		icon := a.Icon
 		if icon == "" {
