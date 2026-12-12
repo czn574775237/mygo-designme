@@ -120,21 +120,27 @@ are still asserted from the CSS citation table above.
 
 | Element | Upstream shape / size / stroke | Native | Source |
 | --- | --- | --- | --- |
-| Question tile | 32×32, `9px * var(--dm-rk)`, chip fill, demo header glyph 14px | 32×32 tile with the exact upstream filled glyph at 14px, Studio hairline | `permission-gate.css:12`, `components/permission-gate.html:319`, `icons.tsx:91,131` |
+| Question tile | 32×32, `9px * var(--dm-rk)`, chip fill, demo glyph 14px | 32×32 tile with a neutral 14px frame glyph (0.8px stroke chosen to match the filled mark's ink weight), Studio hairline — license-driven deviation, see below | `permission-gate.css:12`, `components/permission-gate.html:319`, `icons.tsx:131` |
 | Checkbox | 18×18 rounded square, `6px * var(--dm-rk-s)` (Studio `4px * ...`, Blueprint square), 1.5px inset `--dm-fg2` ring, 12px tick, accent fill when checked | 18×18 rounded-square `ButtonBase`: static 4px radius in Soft/Studio, 0 in Blueprint, same ring, 12px tick, `t.Accent`/Studio ink checked fill; no radius animation or inherited pill | `permission-gate.css:24-27,94`, `designme.css:490` |
 | Scope row | grid 32px/1fr/auto, 12px gap, 8px padding, `10px * var(--dm-rk)` | same grid/gap/padding/radius + hover | `permission-gate.css:20` |
 | Divider | footer 1px `--dm-line` 50%; Studio scope hairlines and foot strip border | same hairlines + Studio strip | `permission-gate.css:41,93,106` |
 | Background block | panel surface; Studio `--dm-strip` (#fafafa/#181818) | `t.CardStyle()` + `lane1tokens.Strip` | `designme.css:162,555,599` |
 | Chevron / fold | duration icon rotates 180° when open | 12px chevron with `s.Rotate(180)` | `permission-gate.css:45-47` |
 | Risk tag | 20px pill, `--dm-r-tag`, 11.5px/500, warn tint | same tag shape and type | `designme.css:206,209` |
-| Icon vectors | demo header mark, chevron, check, info, upload; header filled, rest 1.7 stroke (1.5 Studio) | exact upstream header path; other icons locally drawn at the same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
+| Icon vectors | demo glyph, chevron, check, info, upload; demo glyph filled, rest 1.7 stroke (1.5 Studio) | neutral frame for the demo glyph (trademark deviation); other icons locally drawn at the same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
 
 Component-level comparisons for all three styles × light/dark are in
 `proof/structure/permission-gate/`; `checkbox-shapes.png` there is a 4×
 crop of the checked box from each of the six shots, with measured corner
 radii in `checkbox-shape.md`.
 
-The header mark is the exact path the pinned demo passes as `icon`
-(`Icon name="figma"`, `components/permission-gate.html:319`); no generic
-symbol is substituted. Other icons keep their upstream
-check/chevron/info/upload semantics.
+License-driven deviation: the pinned demo passes `Icon name="figma"`
+(`components/permission-gate.html:319`, `icons.tsx:91`), a registered brand
+mark. MIT licenses the source code, not the trademark, and the owner forbids
+copying brand artwork, so the header uses a neutral 14px frame glyph inside the
+same 32px tile. Its 0.8px stroke matches the upstream filled mark's ink
+coverage in a 16px box (upstream 66–70px, native 64–72px), rather than copying
+the brand shape.
+The "Figma" copy in the title/subtitle is unchanged; paired upstream/native
+crops and ink counts are in `proof/structure/permission-gate/header-icon-evidence.png`
+and `header-icon-evidence.md`.

@@ -1,7 +1,7 @@
 // Package lane1icons holds the small, locally drawn icons used by the lane 1
-// components. Most are stroke glyphs; Figma is the exact path transcribed
-// from the upstream MIT source (icons.tsx:91) that the permission-gate demo
-// passes as its `icon` prop, so no neutral stand-in is used for that header.
+// components. No third-party icon set or brand artwork is embedded: the
+// permission-gate header uses a neutral frame glyph in place of the demo's
+// brand mark for trademark reasons.
 
 package lane1icons
 
@@ -42,11 +42,10 @@ func svg(name string, thin bool) *ui.SVG {
 // Get returns a locally drawn icon. "frame" stands in for a brand mark.
 func Get(name string, thin bool) *ui.SVG { return svg(name, thin) }
 
-// Figma is the header glyph used by the pinned upstream demo
-// (components/permission-gate.html:319, icons.tsx:91). It is the exact
-// upstream path, filled rather than stroked; the caller sets 14px, the
-// default `Icon size="s"` in icons.tsx:131.
-var figmaMark = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none"><path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/></svg>`))
+// HeaderGlyph is the neutral frame used in permission-gate's header. Its 0.8px
+// stroke on a 14px glyph matches the upstream filled mark's ink coverage
+// (~70px inside a 16px box) without copying the brand shape.
+var headerGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11"/><path d="M8 2.5v11M2.5 8h11"/></svg>`))
 
-// Figma returns the upstream header mark.
-func Figma() *ui.SVG { return figmaMark }
+// HeaderGlyph returns the neutral permission-gate header mark.
+func HeaderGlyph() *ui.SVG { return headerGlyph }
