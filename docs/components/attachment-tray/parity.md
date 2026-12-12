@@ -110,22 +110,22 @@ component uses no brand icon.
 | Icon / semantics | Upstream SVG and source | Native | Size / stroke |
 | --- | --- | --- | --- |
 | Upload drop-zone target | `<path d="M12 16V4M6.5 9 12 3.5 17.5 9M5 20h14"/>` — `icons.tsx:88`, `AttachmentTray.tsx:147` | `lane2.Icon("upload")`, `attachmenttray.go:213` | 16px, 1.7 / Studio 1.5 |
-| Remove file | `<path d="M6 6l12 12M18 6 6 18"/>` — `icons.tsx:10`, `AttachmentTray.tsx:81` | `lane2.Icon("x")`, `attachmenttray.go:392` | xs 12px, 1.7 / 1.5 |
-| Read check (Soft/Blueprint) | `<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>` — `icons.tsx:39`, `AttachmentTray.tsx:73` | `lane2.Icon("ok")`, `attachmenttray.go:381` | 16px, 1.7 / 1.5 |
-| Read tick (Studio disc) | `<path pathLength="1" d="M4.6 8.3l2.3 2.3 4.5-4.8"/>` — `AttachmentTray.tsx:73`, `attachment-tray.css:114-116` | `lane2.Icon("atx-okc")`, `attachmenttray.go:378` | 10px in 16px disc, stroke 2.6 |
-| Sample files / Add files | `<path d="M12 5v14M5 12h14"/>` — `icons.tsx:9`, `AttachmentTray.tsx:160,168` | `lane2.Icon("plus")`, `attachmenttray.go:434,464` | xs 12px, 1.7 / 1.5 |
-| Foot summary tick | `<path d="m5 12.5 4.5 4.5L19 7.5"/>` — `icons.tsx:11`, `AttachmentTray.tsx:164` | `lane2.Icon("check")`, `attachmenttray.go:448` | xs 12px, 1.7 / 1.5 |
+| Remove file | `<path d="M6 6l12 12M18 6 6 18"/>` — `icons.tsx:10`, `AttachmentTray.tsx:81` | `lane2.Icon("x")`, `attachmenttray.go:387` | xs 12px, 1.7 / 1.5 |
+| Read check (Soft/Blueprint) | `<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>` — `icons.tsx:39`, `AttachmentTray.tsx:73` | `lane2.Icon("ok")`, `attachmenttray.go:376` | 16px, 1.7 / 1.5 |
+| Read tick (Studio disc) | `<path pathLength="1" d="M4.6 8.3l2.3 2.3 4.5-4.8"/>` — `AttachmentTray.tsx:73`, `attachment-tray.css:114-116` | `lane2.Icon("atx-okc")`, `attachmenttray.go:373` | 10px in 16px disc, stroke 2.6 |
+| Sample files / Add files | `<path d="M12 5v14M5 12h14"/>` — `icons.tsx:9`, `AttachmentTray.tsx:160,168` | `lane2.Icon("plus")`, `attachmenttray.go:449,479` | xs 12px, 1.7 / 1.5 |
+| Foot summary tick | `<path d="m5 12.5 4.5 4.5L19 7.5"/>` — `icons.tsx:11`, `AttachmentTray.tsx:164` | `lane2.Icon("check")`, `attachmenttray.go:463` | xs 12px, 1.7 / 1.5 |
 
 ## Structure checklist
 
 | Element | Upstream | Native | Evidence |
 | --- | --- | --- | --- |
 | File-type badge | `.dm-atx-ti` 30x30, radius `9*RK`, 9.5px/500 letters in per-type colors (`attachment-tray.css:39`) | 30x30 (Studio 32 pill), 9.5px/500, same per-type colors | `attachmenttray.go:302-318` |
-| Connector / progress rail | `.dm-atx-ln` 1px line from left 44px, 2px rail while uploading with progress fill (`attachment-tray.css:102-106`) | Studio 1px divider + 2px progress; Blueprint bottom 2px rail | `attachmenttray.go:297-300,351-354` (native line spans the text column, not the absolute 44px inset — remaining raster gap) |
-| Divider | Studio foot strip top 1px `--dm-line` (`attachment-tray.css:91`) | strip with same 1px top border | `attachmenttray.go:441-445`, `internal/lane2/common.go:62` |
-| Background block | Card surface + shadow in Studio (`attachment-tray.css:72`), dashed drop zone, file-color wash (`attachment-tray.css:36`), empty-state art card | Same card, dashed 1.5px border, wash overlay, 136x70 art card | `attachmenttray.go:145-150,193-198,288-300,400` |
+| Connector / progress rail | `.dm-atx-ln` absolute `left:44px;right:0;bottom:0`, 1px hairline / 2px rail while uploading, progress fill, transparent on last row (`attachment-tray.css:102-106`) | row-level absolute box at `Left(44)/Right(0)/Bottom(0)`, same 1px/2px colors, last row transparent | `attachmenttray.go:391-409`; Blueprint 2px rail `attachmenttray.go:297-301` |
+| Divider | Studio foot strip top 1px `--dm-line` (`attachment-tray.css:91`) | strip with same 1px top border | `attachmenttray.go:456-460`, `internal/lane2/common.go:62` |
+| Background block | Card surface + shadow in Studio (`attachment-tray.css:72`), dashed drop zone, file-color wash (`attachment-tray.css:36`), empty-state art card | Same card, dashed 1.5px border, wash overlay, 136x70 art card | `attachmenttray.go:145-150,193-198,288-301,415` |
 | Chevron / fold | none in this component | none | upstream TSX has no chevron/fold call |
-| Icon vectors | upload, x, ok, Studio tick, plus, check (table above) | six local SVG nodes | `attachmenttray.go:213,378,381,392,434,448,464` |
+| Icon vectors | upload, x, ok, Studio tick, plus, check (table above) | six local SVG nodes | `attachmenttray.go:213,373,376,387,449,463,479` |
 | Summary alignment | `.dm-atx-sum` centered (`attachment-tray.css:55`) | `s.TextAlign(s.Center)` | `attachmenttray.go:171` |
 
 Component-level side-by-side crops (upstream left, native right, 640x420 of the 1440x900 frame, icons and structure included): [blueprint light](../../../proof/structure/attachment-tray/blueprint-light.png), [blueprint dark](../../../proof/structure/attachment-tray/blueprint-dark.png), [soft light](../../../proof/structure/attachment-tray/soft-light.png), [soft dark](../../../proof/structure/attachment-tray/soft-dark.png), [studio light](../../../proof/structure/attachment-tray/studio-light.png), [studio dark](../../../proof/structure/attachment-tray/studio-dark.png).

@@ -250,12 +250,14 @@ func list(t tokens.Theme, p Props, files func() []File, studio bool) {
 		return 0
 	}()))).Children(func() {
 		ui.For(files, func(f File) string { return f.ID }, func(f File) {
-			item(t, p, f, studio)
+			all := files()
+			last := len(all) > 0 && all[len(all)-1].ID == f.ID
+			item(t, p, f, studio, last)
 		})
 	})
 }
 
-func item(t tokens.Theme, p Props, f File, studio bool) {
+func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 	label, fg, bg := kind(t, f.Name)
 	up := f.Progress >= 100
 	pct := f.Progress
@@ -347,13 +349,6 @@ func item(t tokens.Theme, p Props, f File, studio bool) {
 					return t.Muted
 				}),
 			))
-			if studio {
-				ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(1), s.Background(t.Line))).Children(func() {
-					if !up {
-						ui.Box().Style(s.Of(s.Width(s.Percent(pct)), s.Height(2), s.Background(t.FG)))
-					}
-				})
-			}
 		})
 
 		switch {
@@ -390,6 +385,26 @@ func item(t tokens.Theme, p Props, f File, studio bool) {
 				s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 			)).Children(func() {
 				ui.Icon(lane2.Icon("x", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
+			})
+		}
+
+		if studio {
+			lineHeight := float32(1)
+			line := t.Line
+			if !up {
+				lineHeight = 2
+				line = t.Rail
+			}
+			if last {
+				line = s.Transparent
+			}
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(44), s.Right(0), s.Bottom(0),
+				s.Height(lineHeight), s.Radius(t.RadiusPill), s.Background(line),
+			)).Children(func() {
+				if !up {
+					ui.Box().Style(s.Of(s.Width(s.Percent(pct)), s.Height(2), s.Background(t.FG), s.Radius(t.RadiusPill)))
+				}
 			})
 		}
 	})
