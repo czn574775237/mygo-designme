@@ -40,23 +40,23 @@ same-size raster check only, never a reason to alter size or color.
 | read clock | 11.5px / 17.25px | 400 | `--dm-fg2` | `answer-action-bar.css:48` |
 
 Native weights use `tokens.Font(t, weight)` with those measured weights.
-The **actual node** gate is `proof/font/lane2-audit.md`: `ui.NewTester` renders
-the real `GalleryDemo`, `tt.Find` locates each node, core-ink at 190/255 and
-mean stroke must stay within 15% of isolated Inter at the same size/weight;
-the strict 220/255 check confirms the face. E0's
-`fonts/font_weight_pixels_test.go` only covers E0's three components.
+The hard gate is **real node vs isolated Inter at the same size/weight/color**,
+measured at both 190/255 and 220/255 (≤15% on ink and mean stroke), plus pinned
+TTF outline hashes, layout height and settled-state text checks; see
+`proof/font/lane2-audit.md`. Upstream raw ink differences from Chromium WOFF2
+vs CoreText TTF are raster-only observations and are not a PASS/FAIL gate.
 
 ### Actual node audit (Soft/Light, real GalleryDemo)
 
-| Node | Size / weight | 190 core ink actual / isolated | Δink / Δavg | 220 strict actual / isolated | Δink / Δavg |
+| Node | Size / weight | 190 real / isolated | Δink / Δavg | 220 real / isolated | Δink / Δavg |
 | --- | --- | --- | --- | --- | --- |
-| How much do people save on the yearly Pro plan? | 14.0 / 400 | 1454 / 1372 | +6.0% / +1.6% | 1639 / 1521 | +7.8% / +0.1% |
+| How much do people save on the yearly Pro plan? | 14.0 / 400 | 1454 / 1383 | +5.1% / +5.1% | 1639 / 1533 | +6.9% / +6.9% |
 | Pro (answer) | 14.0 / 400 | 99 / 96 | +3.1% / +3.1% | 113 / 107 | +5.6% / +5.6% |
 | 2 / 2 | 12.0 / 400 | 65 / 65 | +0.0% / +0.0% | 76 / 76 | +0.0% / +0.0% |
 | Sonnet 5.5 · 4.8s | 12.0 / 400 | 302 / 289 | +4.5% / +4.5% | 369 / 356 | +3.7% / +3.7% |
-| Fixes the saving: 21%, not 15% | 12.5 / 400 | 582 / 554 | +5.1% / +3.0% | 720 / 691 | +4.2% / +3.8% |
+| Fixes the saving: 21%, not 15% | 12.5 / 400 | 582 / 556 | +4.7% / +4.7% | 720 / 695 | +3.6% / +3.6% |
 
-All deltas ≤15%; no size or color was changed to pass. Reproduce with
+All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 `go test -run TestLane2NodeFontWeights -v ./proof/font`.
 
 ## Differences (not hidden)

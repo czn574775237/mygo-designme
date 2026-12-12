@@ -5,8 +5,12 @@
 package fontaudit
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"image"
+	"os"
+	"path/filepath"
 	"testing"
 
 	answeractionbar "github.com/czn574775237/mygo-designme/answer-action-bar"
@@ -17,6 +21,42 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+const (
+	interRegularSHA = "86bd5fe17e4939969fa3825a668dc549ce108a07181bd47bac6450449b7fab42"
+	interMediumSHA  = "d36fa1a845ad14fb3de42c9f080b894a6fcd06f95b598e6185f5e4e39dc414db"
+)
+
+func sha256File(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("..", "..", path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+// TestLane2FontFaces pins the bundled outlines and the weight-to-face
+// selection. A different Inter build or a fallback family is a hard fail.
+func TestLane2FontFaces(t *testing.T) {
+	if err := fonts.Register(); err != nil {
+		t.Fatal(err)
+	}
+	if got := sha256File(t, "fonts/Inter-Regular.ttf"); got != interRegularSHA {
+		t.Fatalf("Inter-Regular.ttf outline hash = %s, want %s", got, interRegularSHA)
+	}
+	if got := sha256File(t, "fonts/Inter-Medium.ttf"); got != interMediumSHA {
+		t.Fatalf("Inter-Medium.ttf outline hash = %s, want %s", got, interMediumSHA)
+	}
+	color := s.Hex("#6a6a6a")
+	regular := isolated("2 / 2", 12, 1.5, 400, color, 220)
+	medium := isolated("2 / 2", 12, 1.5, 500, color, 220)
+	if !(regular.ink < medium.ink && regular.avgStroke < medium.avgStroke) {
+		t.Fatalf("weight selection: 400 ink/avg %d/%.2f, 500 %d/%.2f; faces not distinct",
+			regular.ink, regular.avgStroke, medium.ink, medium.avgStroke)
+	}
+}
 
 type metric struct {
 	ink       int
@@ -65,7 +105,7 @@ func diff(a, b float32) float32 {
 
 type node struct {
 	component, text, source string
-	size                    float32
+	size, lineHeight        float32
 	weight                  int
 	color                   func(tokens.Theme) s.Color
 	demo                    func(tokens.Theme)
@@ -83,10 +123,11 @@ func stage(t tokens.Theme, inner func()) {
 	})
 }
 
-// isolated renders one text at one size/weight/color, as E0's audit does.
-func isolated(text string, size float32, weight int, color s.Color, threshold uint8) metric {
+// isolatedBox renders one text at one size/weight/color/line-height.
+func isolatedBox(text string, size, lineHeight float32, weight int, color s.Color, threshold uint8) (ui.Rect, metric) {
 	tt := ui.NewTester(func() {
-		ui.Text(text).Style(s.Font("Inter"), s.FontSize(size), s.FontWeight(weight), s.TextColor(color))
+		ui.Text(text).Style(s.Font("Inter"), s.FontSize(size), s.LineHeight(lineHeight),
+			s.FontWeight(weight), s.TextColor(color))
 	}, 700, 80)
 	defer tt.Close()
 	tt.Frame()
@@ -94,7 +135,12 @@ func isolated(text string, size float32, weight int, color s.Color, threshold ui
 	if !ok {
 		panic("fontaudit: isolated text not found: " + text)
 	}
-	return coreInk(tt.Image(), rectOf(r), threshold)
+	return r, coreInk(tt.Image(), rectOf(r), threshold)
+}
+
+func isolated(text string, size, lineHeight float32, weight int, color s.Color, threshold uint8) metric {
+	_, m := isolatedBox(text, size, lineHeight, weight, color, threshold)
+	return m
 }
 
 func TestLane2NodeFontWeights(t *testing.T) {
@@ -106,19 +152,19 @@ func TestLane2NodeFontWeights(t *testing.T) {
 	muted := func(t tokens.Theme) s.Color { return t.Muted }
 	accent := func(t tokens.Theme) s.Color { return t.AccentFG }
 	nodes := []node{
-		{"attachment-tray", "Drop files here", "attachment-tray.css:8", 13.5, 500, fg, attachmenttray.GalleryDemo},
-		{"attachment-tray", "add sample files", "attachment-tray.css:34", 13.5, 500, accent, attachmenttray.GalleryDemo},
-		{"attachment-tray", "brief.pdf", "attachment-tray.css:40", 13, 400, fg, attachmenttray.GalleryDemo},
-		{"attachment-tray", "2.4 MB · 12 pages", "attachment-tray.css:42", 12, 400, muted, attachmenttray.GalleryDemo},
-		{"attachment-tray", "The agent can read 3 files now", "attachment-tray.css:55", 12.5, 400, muted, attachmenttray.GalleryDemo},
-		{"answer-action-bar", "How much do people save on the yearly Pro plan?", "designme.css:280", 14, 400, fg, answeractionbar.GalleryDemo},
-		{"answer-action-bar", "Pro", "designme.css:281", 14, 400, fg, answeractionbar.GalleryDemo},
-		{"answer-action-bar", "2 / 2", "answer-action-bar.css:40", 12, 400, muted, answeractionbar.GalleryDemo},
-		{"answer-action-bar", "Sonnet 5.5 · 4.8s", "answer-action-bar.css:51", 12, 400, muted, answeractionbar.GalleryDemo},
-		{"answer-action-bar", "Fixes the saving: 21%, not 15%", "answer-action-bar.css:62", 12.5, 400, muted, answeractionbar.GalleryDemo},
-		{"response-versions", "Write a headline for the pricing page", "designme.css:280", 14, 400, fg, responseversions.GalleryDemo},
-		{"response-versions", "One", "designme.css:281", 14, 400, fg, responseversions.GalleryDemo},
-		{"response-versions", "2 / 2", "response-versions.css:26", 12, 400, muted, responseversions.GalleryDemo},
+		{"attachment-tray", "Drop files here", "attachment-tray.css:8", 13.5, 1.5, 500, fg, attachmenttray.GalleryDemo},
+		{"attachment-tray", "add sample files", "attachment-tray.css:34", 13.5, 1.5, 500, accent, attachmenttray.GalleryDemo},
+		{"attachment-tray", "brief.pdf", "attachment-tray.css:40", 13, 1.5, 400, fg, attachmenttray.GalleryDemo},
+		{"attachment-tray", "2.4 MB · 12 pages", "attachment-tray.css:42", 12, 1.5, 400, muted, attachmenttray.GalleryDemo},
+		{"attachment-tray", "The agent can read 3 files now", "attachment-tray.css:55", 12.5, 1.5, 400, muted, attachmenttray.GalleryDemo},
+		{"answer-action-bar", "How much do people save on the yearly Pro plan?", "designme.css:280", 14, 1.45, 400, fg, answeractionbar.GalleryDemo},
+		{"answer-action-bar", "Pro", "designme.css:281", 14, 1.65, 400, fg, answeractionbar.GalleryDemo},
+		{"answer-action-bar", "2 / 2", "answer-action-bar.css:40", 12, 1.5, 400, muted, answeractionbar.GalleryDemo},
+		{"answer-action-bar", "Sonnet 5.5 · 4.8s", "answer-action-bar.css:51", 12, 1.5, 400, muted, answeractionbar.GalleryDemo},
+		{"answer-action-bar", "Fixes the saving: 21%, not 15%", "answer-action-bar.css:62", 12.5, 1.5, 400, muted, answeractionbar.GalleryDemo},
+		{"response-versions", "Write a headline for the pricing page", "designme.css:280", 14, 1.45, 400, fg, responseversions.GalleryDemo},
+		{"response-versions", "One", "designme.css:281", 14, 1.65, 400, fg, responseversions.GalleryDemo},
+		{"response-versions", "2 / 2", "response-versions.css:26", 12, 1.5, 400, muted, responseversions.GalleryDemo},
 	}
 	// One real demo render per component: every node is measured from that
 	// same frame, not from a synthetic text-only tester.
@@ -137,6 +183,21 @@ func TestLane2NodeFontWeights(t *testing.T) {
 		}
 	}()
 
+	// State consistency: the same settled demo text that produced the
+	// upstream baselines must be present in the real native demo frame.
+	stateTexts := map[string][]string{
+		"attachment-tray":   {"Drop files here", "brief.pdf", "Pricing.fig", "signups.csv", "The agent can read 3 files now"},
+		"answer-action-bar": {"How much do people save on the yearly Pro plan?", "2 / 2", "Sonnet 5.5 · 4.8s", "Fixes the saving: 21%, not 15%"},
+		"response-versions": {"Write a headline for the pricing page", "2 / 2"},
+	}
+	for component, texts := range stateTexts {
+		for _, text := range texts {
+			if !actual[component].HasText(text) {
+				t.Fatalf("%s: settled state lost %q among %q", component, text, actual[component].Texts())
+			}
+		}
+	}
+
 	fmt.Println("| Component | Node | CSS source | Size / weight | 190 core ink: actual / isolated 400/500 | Δink / Δavg | 220 strict: actual / isolated same weight | Δink / Δavg | 220 vs other weight |")
 	fmt.Println("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 	for _, n := range nodes {
@@ -147,13 +208,17 @@ func TestLane2NodeFontWeights(t *testing.T) {
 		}
 		core := coreInk(tt.Image(), rectOf(r), 190)
 		strict := coreInk(tt.Image(), rectOf(r), 220)
-		isoCore := isolated(n.text, n.size, n.weight, n.color(th), 190)
-		isoStrict := isolated(n.text, n.size, n.weight, n.color(th), 220)
+		isoBox, isoCore := isolatedBox(n.text, n.size, n.lineHeight, n.weight, n.color(th), 190)
+		if dh := r.H - isoBox.H; dh > 2.5 || dh < -2.5 {
+			t.Errorf("%s / %q: layout height %.2f differs from isolated %.2f at the same size/weight",
+				n.component, n.text, r.H, isoBox.H)
+		}
+		isoStrict := isolated(n.text, n.size, n.lineHeight, n.weight, n.color(th), 220)
 		other := 400
 		if n.weight == 400 {
 			other = 500
 		}
-		isoOther := isolated(n.text, n.size, other, n.color(th), 220)
+		isoOther := isolated(n.text, n.size, n.lineHeight, other, n.color(th), 220)
 		dInk := diff(float32(core.ink), float32(isoCore.ink))
 		dAvg := diff(core.avgStroke, isoCore.avgStroke)
 		sInk := diff(float32(strict.ink), float32(isoStrict.ink))

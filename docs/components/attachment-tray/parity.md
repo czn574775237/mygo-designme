@@ -41,23 +41,23 @@ same size and weight, never a reason to change size or color.
 | Studio foot count | 12.5px / 18px | 400 | `--dm-fg2` | `attachment-tray.css:124` |
 
 Native glyphs use `tokens.Font(t, weight)` with the same weight as the table.
-The **actual node** gate is `proof/font/lane2-audit.md`: `ui.NewTester` renders
-the real `GalleryDemo`, `tt.Find` locates each node, core-ink at 190/255 and
-mean stroke must stay within 15% of isolated Inter at the same size/weight;
-the strict 220/255 check confirms the face. E0's
-`fonts/font_weight_pixels_test.go` only covers E0's three components.
+The hard gate is **real node vs isolated Inter at the same size/weight/color**,
+measured at both 190/255 and 220/255 (≤15% on ink and mean stroke), plus pinned
+TTF outline hashes, layout height and settled-state text checks; see
+`proof/font/lane2-audit.md`. Upstream raw ink differences from Chromium WOFF2
+vs CoreText TTF are raster-only observations and are not a PASS/FAIL gate.
 
 ### Actual node audit (Soft/Light, real GalleryDemo)
 
-| Node | Size / weight | 190 core ink actual / isolated | Δink / Δavg | 220 strict actual / isolated | Δink / Δavg |
+| Node | Size / weight | 190 real / isolated | Δink / Δavg | 220 real / isolated | Δink / Δavg |
 | --- | --- | --- | --- | --- | --- |
-| Drop files here | 13.5 / 500 | 453 / 437 | +3.7% / +3.7% | 499 / 485 | +2.9% / +4.5% |
-| add sample files | 13.5 / 500 | 536 / 535 | +0.2% / +0.2% | 614 / 597 | +2.8% / +2.8% |
-| brief.pdf | 13.0 / 400 | 250 / 245 | +2.0% / +5.8% | 287 / 276 | +4.0% / +4.0% |
-| 2.4 MB · 12 pages | 12.0 / 400 | 334 / 321 | +4.0% / +4.6% | 421 / 397 | +6.0% / +2.8% |
-| The agent can read 3 files now | 12.5 / 400 | 612 / 583 | +5.0% / +3.1% | 724 / 694 | +4.3% / +3.7% |
+| Drop files here | 13.5 / 500 | 453 / 439 | +3.2% / +3.2% | 499 / 487 | +2.5% / +2.5% |
+| add sample files | 13.5 / 500 | 538 / 537 | +0.2% / +0.2% | 617 / 599 | +3.0% / +3.0% |
+| brief.pdf | 13.0 / 400 | 250 / 247 | +1.2% / +1.2% | 287 / 278 | +3.2% / +3.2% |
+| 2.4 MB · 12 pages | 12.0 / 400 | 334 / 323 | +3.4% / +3.4% | 421 / 402 | +4.7% / +4.7% |
+| The agent can read 3 files now | 12.5 / 400 | 612 / 586 | +4.4% / +4.4% | 724 / 698 | +3.7% / +3.7% |
 
-All deltas ≤15%; no size or color was changed to pass. Reproduce with
+All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 `go test -run TestLane2NodeFontWeights -v ./proof/font`.
 
 ## Layout and behavior differences

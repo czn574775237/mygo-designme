@@ -218,10 +218,10 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 		))
 		if p.Action != nil {
 			ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
-				ui.Text("or").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.TextColor(t.Muted)))
+				ui.Text("or").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.LineHeight(1.5), s.TextColor(t.Muted)))
 				link := ui.ButtonBase().Label(p.Action.Label).OnClick(p.Action.OnClick)
 				link.Style(s.Of(
-					s.FontSize(13.5), s.FontWeight(t.WeightMedium),
+					s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightMedium),
 					s.TextColor(func() s.Color {
 						if t.Style == tokens.Blueprint {
 							return t.FG
