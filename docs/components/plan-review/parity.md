@@ -128,11 +128,7 @@ copy is asserted in the state test.
 | Chevron / fold | none | none | — |
 | Skip / add controls | 24px icon button, opacity 0 until hover/focus; plus 12px | same 24px button and 12px plus icon | `plan-review.css:34-38,48` |
 | Icon vectors | check/clock 11px, spinner 10px (Studio 20px ring), x/undo 12px, plus 12px; 1.7 stroke | locally drawn, same sizes and stroke | `internal/glyphs`, `internal/lane1icons` |
-| Ask for changes | ghost pill, 28px, 12.5px `--dm-fg2`, radius pill (no border upstream) | 28px pill shell: transparent fill, 1px `--dm-line`/`--dm-rail` 50% border, hover row fill, disabled ink/border; size and ink from CSS | `designme.css:173,182,192,205,503` |
-
-The bordered shell is a product-required addition: upstream's `.dm-ghost` has
-no border (`designme.css:192`). Its size, radius and ink still follow the CSS
-citations above; the text gate is unchanged.
+| Ask for changes | ghost pill, 28px, 12.5px `--dm-fg2`, radius pill, no border | 28px ghost button: transparent fill, no border, hover row fill, disabled ink; size/radius/ink from CSS | `designme.css:173,192,205` |
 
 Component-level comparisons for all three styles × light/dark are in
 `proof/structure/plan-review/`.

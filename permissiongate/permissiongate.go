@@ -321,8 +321,8 @@ func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]
 					}
 					ui.Box().Style(s.Width(32), s.Align(s.Center)).Children(func() {
 						ui.ButtonBase().Label("Toggle " + sc.Label).OnClick(func() { toggle(sc.Key) }).Expanded(checked).Style(s.Of(
-							s.Width(18), s.Height(18), s.Radius(checkRadius(t)), s.Align(s.Center), s.Justify(s.Center),
-							ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true, Radius: true})),
+							s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
+							ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true})),
 							s.Shadow(s.BoxShadow{Spread: 1, Color: t.FG2}),
 							s.Dynamic(func() s.Attr {
 								if checked() {
@@ -334,7 +334,7 @@ func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]
 									return s.Of(s.Background(bg), s.TextColor(ink), s.Shadow(s.BoxShadow{Spread: 1, Color: edge}))
 								}
 								return s.Of(s.Background(s.Transparent), s.TextColor(s.Transparent))
-							}))).Children(func() {
+							}), s.Radius(checkRadius(t)))).Children(func() {
 							ui.Icon(glyphs.Get("check", studio)).Style(s.Of(s.Width(12), s.Height(12), s.Dynamic(func() s.Attr {
 								if checked() {
 									return s.Scale(1)

@@ -371,20 +371,15 @@ func footer(t tokens.Theme, p Props, studio bool, phaseOf func() Phase) {
 			bg, fg := lane1tokens.Primary(t)
 			switch ph {
 			case Review:
-				// Ghost pill shell: size/radius from designme.css:173,205; the
-				// border follows designme.css:182,503, ink from :192.
-				askEdge := alpha(t.Line, 0.5)
-				if t.Style == tokens.Blueprint {
-					askEdge = alpha(t.Rail, 0.5)
-				}
+				// Ghost pill: designme.css:173,192,205 — no border upstream.
 				ui.Button("Ask for changes").Style(tokens.Font(t, t.WeightRegular)).Label("Ask for changes").OnClick(func() {
 					if p.OnRequestChanges != nil {
 						p.OnRequestChanges()
 					}
 				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
-					s.Background(s.Transparent), s.BorderWidth(1), s.BorderColor(askEdge), s.TextColor(t.FG2),
-					s.Hover(s.Background(t.Row), s.BorderColor(alpha(t.LineStrong, 0.5))),
-					s.Disabled(s.Background(s.Transparent), s.TextColor(t.Disabled), s.BorderColor(alpha(t.Line, 0.25)))))
+					s.Background(s.Transparent), s.BorderWidth(0), s.TextColor(t.FG2),
+					s.Hover(s.Background(t.Row)),
+					s.Disabled(s.Background(s.Transparent), s.TextColor(t.Disabled))))
 				ui.Button("Approve plan").Style(tokens.Font(t, t.WeightMedium)).Label("Approve plan").OnClick(func() {
 					if p.OnApprove != nil {
 						p.OnApprove()
