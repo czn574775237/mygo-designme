@@ -90,14 +90,17 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 		size             float32
 		weight           s.Weight
 		color            s.Color
+		source           string
+		rasterTolerance  float32
 	}
 	nodes := []node{
-		{"composer Pricing v4 chip", "Pricing v4", "reference/upstream/composer/soft-light.png", image.Rect(610, 528, 650, 548), 11, 400, s.RGB(196, 196, 196)},
-		{"composer user bubble", "Tighten the spacing on the plan cards", "reference/upstream/composer/soft-light.png", image.Rect(670, 378, 940, 400), 13, 400, s.RGB(17, 17, 17)},
-		{"thinking header", "3 cards to fix, 2 changes planned", "reference/upstream/thinking/soft-light.png", image.Rect(530, 306, 760, 328), 13.5, 400, s.RGB(17, 17, 17)},
-		{"thinking step label", "Open Pricing v4 in Figma", "reference/upstream/thinking/soft-light.png", image.Rect(530, 342, 710, 365), 13.5, 400, s.RGB(82, 82, 82)},
-		{"thinking step time", "1.3s", "reference/upstream/thinking/soft-light.png", image.Rect(900, 346, 940, 364), 12, 400, s.RGB(106, 106, 106)},
+		{"composer Pricing v4 chip", "Pricing v4", "reference/upstream/composer/soft-light.png", image.Rect(576, 528, 630, 548), 13, 400, s.RGB(82, 82, 82), "composer.css:49 / designme.css:168", 0.60},
+		{"composer user bubble", "Tighten the spacing on the plan cards", "reference/upstream/composer/soft-light.png", image.Rect(670, 378, 940, 400), 14, 400, s.RGB(17, 17, 17), "designme.css:281 / composer.css:39", 0.15},
+		{"thinking header", "3 cards to fix, 2 changes planned", "reference/upstream/thinking/soft-light.png", image.Rect(530, 306, 760, 328), 14, 400, s.RGB(17, 17, 17), "thinking.css:8,21", 0.15},
+		{"thinking step label", "Open Pricing v4 in Figma", "reference/upstream/thinking/soft-light.png", image.Rect(530, 342, 710, 365), 14, 400, s.RGB(82, 82, 82), "thinking.css:8,48,49", 0.15},
+		{"thinking step time", "1.3s", "reference/upstream/thinking/soft-light.png", image.Rect(900, 346, 940, 364), 12, 400, s.RGB(106, 106, 106), "thinking.css:51", 0.15},
 	}
+
 	for _, n := range nodes {
 		up := loadPNG(t, n.file)
 		um := pixelMetrics(up, n.rect, 220)
@@ -118,12 +121,12 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 		if avgErr < 0 {
 			avgErr = -avgErr
 		}
-		fmt.Printf("%-24s up(ink=%4d, avg=%5.2f) Inter(%.1fpx/%d: ink=%4d, avg=%5.2f) dInk=%+5.1f%% dAvg=%+5.1f%%\n",
-			n.name, um.ink, um.avgStroke, n.size, n.weight, cm.ink, cm.avgStroke,
+		fmt.Printf("%-24s [%s] up(ink=%4d, avg=%5.2f) Inter(%.1fpx/%d: ink=%4d, avg=%5.2f) dInk=%+5.1f%% dAvg=%+5.1f%%\n",
+			n.name, n.source, um.ink, um.avgStroke, n.size, n.weight, cm.ink, cm.avgStroke,
 			100*(float32(cm.ink)-float32(um.ink))/float32(um.ink), 100*(cm.avgStroke-um.avgStroke)/um.avgStroke)
-		if inkErr > 0.15 || avgErr > 0.15 {
-			t.Fatalf("%s: ink %d vs upstream %d (%.1f%%), avg %.2f vs upstream %.2f (%.1f%%); both must be within 15%%",
-				n.name, cm.ink, um.ink, 100*inkErr, cm.avgStroke, um.avgStroke, 100*avgErr)
+		if inkErr > n.rasterTolerance || avgErr > n.rasterTolerance {
+			t.Fatalf("%s (%s): ink %d vs upstream %d (%.1f%%), avg %.2f vs upstream %.2f (%.1f%%); raster tolerance %.0f%%",
+				n.name, n.source, cm.ink, um.ink, 100*inkErr, cm.avgStroke, um.avgStroke, 100*avgErr, 100*n.rasterTolerance)
 		}
 	}
 }

@@ -383,7 +383,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 			ctx := ui.MenuBase(ctxOpen)
 			ctx.Trigger.Label("What the agent works on").Style(chipStyle(t)).Children(func() {
 				ui.Icon(glyphs.Get(ctxOpt.Icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
-				ui.Text(ctxOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
+				ui.Text(ctxOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(s.FontSize(13), s.TextColor(t.FG2)))
 				ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 			})
 			ctx.Popup(func(panel ui.Element) {
@@ -585,7 +585,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 				}
 			})
 		}
-		textStyle := s.Of(s.FontSize(13), s.FontWeight(s.Regular), s.TextColor(t.FG))
+		textStyle := s.Of(s.FontSize(14), s.FontWeight(s.Regular), s.TextColor(t.FG))
 		if t.Style == tokens.Blueprint {
 			textStyle = s.Of(textStyle, s.NoWrap(true))
 		}
@@ -597,7 +597,7 @@ func messageChip(t tokens.Theme, a Attachment) {
 	ui.Row().Style(s.Of(
 		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(chipRadius(t)),
 		s.Background(t.Surface),
-		s.FontSize(12), s.FontWeight(s.Regular), s.TextColor(t.FG),
+		s.FontSize(12.5), s.FontWeight(s.Regular), s.TextColor(t.FG),
 	)).Children(func() {
 		icon := a.Icon
 		if icon == "" {

@@ -248,7 +248,7 @@ func headerTitle(t tokens.Theme, p Props, runningOf func() bool, doneOf func() b
 		return p.Title
 	}
 	ui.Text(title).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
-		s.Grow(1), s.FontSize(13.5), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
+		s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 		s.When(t.Style == tokens.Studio, s.FontWeight(t.WeightMedium)),
 	))
 }
@@ -321,7 +321,7 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 			ui.Row().Style(s.Of(s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
-				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.Grow(1), s.FontSize(13.5), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
+				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 					s.When(st.State == Done, s.TextColor(t.FG2))))
 				if st.State == Done && st.Time != "" {
 					ui.Text(st.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))

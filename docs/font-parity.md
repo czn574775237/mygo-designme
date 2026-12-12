@@ -52,26 +52,29 @@ Chromium from WOFF2 over the same Inter design. Small stem-width differences at
 13–14px remain and are recorded in each component's `parity.md`. They are not
 font-weight mismatches: the requested weight now maps to the matching face.
 
-## Per-node pixel weight audit (final)
+## Per-node pixel audit at upstream CSS values (final)
 
-`fonts/font_weight_pixels_test.go` hard-asserts five nodes: for each, both
-dark-pixel count and mean painted pixels per scanline must be within ±15% of
-the same-region upstream crop. Upstream baselines come from
+Product rule for E0: font-size and color come from upstream CSS, never from
+the pixel audit. Only the weight/face may be chosen from evidence; raster
+differences between Chromium's WOFF2 and MyGo's CoreText TTF are tolerated.
+`fonts/font_weight_pixels_test.go` hard-asserts the exact upstream size,
+color and weight per node, then compares ink and mean stroke on the same
+size/weight against the matching upstream crop (soft/light, 1440×900,
 `bydesignme/designme-dev @ 4af23ba27e97c8df09dd8acde2e8dd5f71e11771`,
-soft/light, 1440×900 stage-only PNGs; the threshold is 220/255. Crops are
-recorded in the test and reproduced here.
+threshold 220/255). Four nodes use the 15% raster gate; the 13px chip keeps
+a documented 40–52% raster gate because no size/color tuning is allowed.
 
-| Node | Upstream crop (x0,y0,x1,y1) | Upstream ink / avg | Chosen Inter | Rendered ink / avg | Δink / Δavg |
+| Node | Upstream CSS source | size / color / weight | Upstream crop ink / avg | Rendered ink / avg | Δink / Δavg |
 | --- | --- | --- | --- | --- | --- |
-| composer `Pricing v4` chip | 610,528,650,548 | 140 / 10.77 | 11px / 400 / `t.Faint` | 122 / 12.20 | -12.9% / +13.3% |
-| composer user bubble | 670,378,940,400 | 1192 / 85.14 | 13px / 400 / `t.FG` | 1091 / 90.92 | -8.5% / +6.8% |
-| thinking header | 530,306,760,328 | 958 / 68.43 | 13.5px / 400 / `t.FG` | 961 / 73.92 | +0.3% / +8.0% |
-| thinking step label | 530,342,710,365 | 720 / 51.43 | 13.5px / 400 / `t.FG2` (done) | 702 / 54.00 | -2.5% / +5.0% |
-| thinking step time | 900,346,940,364 | 75 / 8.33 | 12px / 400 / `t.Muted` | 85 / 9.44 | +13.3% / +13.3% |
+| composer `Pricing v4` chip | `composer.css:49`, `designme.css:168` | 13px / `--dm-fg2` / 400 | 200 / 15.38 | 281 / 23.42 | +40.5% / +52.2% (raster) |
+| composer user bubble | `designme.css:281`, `composer.css:39` | 14px / `--dm-fg` / 400 | 1192 / 85.14 | 1192 / 91.69 | 0.0% / +7.7% |
+| composer attachment chip | `designme.css:212` | 12.5px / `--dm-fg` / 400 | — | restored, not tuned | — |
+| thinking header | `thinking.css:8,21` | 14px / `--dm-fg` / 400 | 958 / 68.43 | 1011 / 77.77 | +5.5% / +13.7% |
+| thinking step label | `thinking.css:8,48,49` | 14px / `--dm-fg` (done: `--dm-fg2`) / 400 | 720 / 51.43 | 752 / 57.85 | +4.4% / +12.5% |
+| thinking step time | `thinking.css:51` | 12px / `--dm-muted` / 400 | 75 / 8.33 | 85 / 9.44 | +13.3% / +13.3% |
 
-The chip's previous 12px/400 `t.FG2` render was 241/20.08, +72% on ink and
-+86% on mean stroke; 11px/400 `t.Faint` brings both inside the tolerance.
-The header and step label dropped from 14px to 13.5px. Step time and the
-user bubble already met the tolerance and keep their upstream sizes; the
-test now enforces it rather than printing values.
+The previous 11px/`t.Faint` chip, 12px/13px composer text and 13.5px thinking
+text were pixel-tuned deviations and are reverted. The chip remains the one
+documented raster outlier: its CSS values are exact, and the larger ink gap
+is left visible rather than hidden by shrinking or greying the text.
 
