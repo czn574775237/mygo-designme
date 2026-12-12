@@ -1,0 +1,136 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T12:48:21.666Z",
+  "tool": "Playwright chromium_headless_shell-1255",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "toast",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/blueprint-light.png",
+      "sha256": "c27a225ade8b9cf08c6daa766f1edd9f043aa3b2c69da40153c78377c42be543",
+      "bytes": 17476,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10416
+    },
+    {
+      "component": "toast",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/blueprint-dark.png",
+      "sha256": "5c26c6aae7b98a579dfae1227b4aa15e5f110f9c2ecbed9cb394506d4deb5ca3",
+      "bytes": 15697,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10373
+    },
+    {
+      "component": "toast",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/soft-light.png",
+      "sha256": "02c8c5a94d860c25396eb42ffb65baefd652e1bbd4d90b17aca5b49d99da664d",
+      "bytes": 19006,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10582
+    },
+    {
+      "component": "toast",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/soft-dark.png",
+      "sha256": "3c27aef8f93663e9af5f38ab7991f9acd87705e6dc2b4723083d3d8268c507cd",
+      "bytes": 19298,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10598
+    },
+    {
+      "component": "toast",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/studio-light.png",
+      "sha256": "407633f548ce62c77d14703144494c3b6128d7bc09ffeff810939c93168840a1",
+      "bytes": 21291,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10388
+    },
+    {
+      "component": "toast",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast/studio-dark.png",
+      "sha256": "f6b86f7246145f1a01f0edb7fc2db8eb9ab81ab5e8aa08acd8fb14c42a97d7a0",
+      "bytes": 20512,
+      "text": "Slide 7 doesn’t match The sheet says 41k, not 14k Skip Fix slide 7 Half the slides are drafted Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
+      "expectedText": [
+        "Slide 7 doesn’t match",
+        "The sheet says 41k, not 14k",
+        "Fix slide 7"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10383
+    }
+  ],
+  "component": "toast"
+}

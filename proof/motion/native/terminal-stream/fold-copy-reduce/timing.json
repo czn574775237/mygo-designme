@@ -1,0 +1,14 @@
+{
+  "component": "terminal-stream",
+  "scenario": "fold-copy-reduce",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 84,
+  "durationMs": 1400,
+  "actions": [
+    "16:fold more lines",
+    "48:copy output"
+  ],
+  "reduceMotion": true,
+  "capturedAt": "2026-12-12T13:09:59Z"
+}

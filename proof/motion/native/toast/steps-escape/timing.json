@@ -1,0 +1,15 @@
+{
+  "component": "toast",
+  "scenario": "steps-escape",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 72,
+  "durationMs": 1200,
+  "actions": [
+    "12:focus Close",
+    "20:toggle steps",
+    "48:Escape"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:09:53Z"
+}

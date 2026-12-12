@@ -1,0 +1,142 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T12:48:21.666Z",
+  "tool": "Playwright chromium_headless_shell-1255",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "toast-stack",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/blueprint-light.png",
+      "sha256": "706ed84f54f3dd2725a51adb8584998691820f0800d20763c047415c36391ffb",
+      "bytes": 28717,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10890
+    },
+    {
+      "component": "toast-stack",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/blueprint-dark.png",
+      "sha256": "28272ccbe963af9123bcc998e7c1a450aa86630f06095c0f2f692571f97501b9",
+      "bytes": 25065,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10874
+    },
+    {
+      "component": "toast-stack",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/soft-light.png",
+      "sha256": "aba661d5032fb0e0940426547940da7f20c5fd4e5ad1161529fdc62a8f10f9d1",
+      "bytes": 33236,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 11107
+    },
+    {
+      "component": "toast-stack",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/soft-dark.png",
+      "sha256": "76cd687357b2a7009997ef25d1ad8ae847187b6ad687447925effb3fa8b6b85b",
+      "bytes": 32304,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 11115
+    },
+    {
+      "component": "toast-stack",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/studio-light.png",
+      "sha256": "2c9159bc91867fef84a23d04f4033268ae2fe8c944d6c5f641ba3c31521ada13",
+      "bytes": 36227,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10857
+    },
+    {
+      "component": "toast-stack",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/toast-stack (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/toast-stack/studio-dark.png",
+      "sha256": "c1b9e17ffb458d0e631194ab39be20d5956ced665b5f556ebaf04ccdf692123e",
+      "bytes": 33158,
+      "text": "12 slides ready Q3 planning deck Undo Open Frames synced 6 frames from Pricing.fig 42 tests passed Fixed in cart.ts · 1 line View diff 42 tests passed. Fixed in cart.ts. 2 tests failed in checkout.spec. Fix them or ignore them.",
+      "expectedText": [
+        "12 slides ready",
+        "42 tests passed",
+        "Fixed in cart.ts · 1 line",
+        "View diff"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10855
+    }
+  ],
+  "component": "toast-stack"
+}
