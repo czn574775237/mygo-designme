@@ -15,6 +15,7 @@ import (
 )
 
 func main() {
+	ensureCanvasBackingStore()
 	p := pageParams()
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
