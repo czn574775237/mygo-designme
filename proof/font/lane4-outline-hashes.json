@@ -1,0 +1,36 @@
+{
+  "source": "upstream @4af23ba27e97c8df09dd8acde2e8dd5f71e11771 fonts/*.woff2 vs fonts/*.ttf",
+  "method": "canonical glyph outlines (glyphName, coordinateCount, coordinates, endPoints) SHA-256 over 73 chars",
+  "pairs": [
+    {
+      "label": "Inter 400",
+      "upstream": "/tmp/designme-src/fonts/inter-latin-400-normal.woff2",
+      "bundled": "fonts/Inter-Regular.ttf",
+      "upstreamHash": "4ff2759fc6c1d2453bf401520d5e928a7e67e74fe4628f9d3d907a4ec6fc100a",
+      "bundledHash": "4ff2759fc6c1d2453bf401520d5e928a7e67e74fe4628f9d3d907a4ec6fc100a",
+      "unitsPerEm": 2048,
+      "weightClass": 400,
+      "match": true
+    },
+    {
+      "label": "Inter 500",
+      "upstream": "/tmp/designme-src/fonts/inter-latin-500-normal.woff2",
+      "bundled": "fonts/Inter-Medium.ttf",
+      "upstreamHash": "86cc9e8d68dc3e66f401548019b3b706e08e2169e60f781d9de727078df5c60b",
+      "bundledHash": "86cc9e8d68dc3e66f401548019b3b706e08e2169e60f781d9de727078df5c60b",
+      "unitsPerEm": 2048,
+      "weightClass": 500,
+      "match": true
+    },
+    {
+      "label": "JetBrains Mono 500",
+      "upstream": "/tmp/designme-src/fonts/jetbrains-mono-latin-500-normal.woff2",
+      "bundled": "fonts/JetBrainsMono-Medium.ttf",
+      "upstreamHash": "1f0c3d594e22098462c154a79f41c16598bbfca3ddc4679026ccbaa58575e53c",
+      "bundledHash": "1f0c3d594e22098462c154a79f41c16598bbfca3ddc4679026ccbaa58575e53c",
+      "unitsPerEm": 1000,
+      "weightClass": 500,
+      "match": true
+    }
+  ]
+}

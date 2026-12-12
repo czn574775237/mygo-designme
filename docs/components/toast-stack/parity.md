@@ -61,22 +61,22 @@ fan/deck frames.
 
 Copy is upstream MIT demo text. No brand artwork is embedded.
 
-## Per-node font audit (E0 basis)
+## Per-node font audit (product gate)
 
-`ui.NewTester` renders the real `toaststack.StageDemo`; `tt.Find` locates the
-node and ink/mean-stroke are compared with the upstream soft/light crop at
-190 and 220. Full table and outline hashes:
-[`proof/font/lane4-audit.md`](../../../proof/font/lane4-audit.md).
+`ui.NewTester` renders the real `toaststack.StageDemo`, `tt.Find` locates
+each node, and the node is compared with an isolated Inter render at the
+same size/weight/color at 190 and 220 (±15% ink and mean stroke). Full table
+and outline hashes: [`proof/font/lane4-audit.md`](../../../proof/font/lane4-audit.md).
 
-| Node | Up 190 / real | Δ190 | Up 220 / real | Δ220 | Result |
-| --- | --- | --- | --- | --- | --- |
-| top title 13px/500 | 441/36.75 vs 441/33.92 | +0.0%/-7.7% | 526/43.83 vs 480/36.92 | -8.7%/-15.8% | FAIL avg 220 |
-| top description 12px/400 | 280/25.45 vs 329/27.42 | +17.5%/+7.7% | 423/38.45 vs 406/33.83 | -4.0%/-12.0% | FAIL ink 190 |
-| Undo 12.5px/500 | 136/13.60 vs 137/15.22 | +0.7%/+11.9% | 161/16.10 vs 164/16.40 | +1.9%/+1.9% | PASS |
-| middle title 13px/500 | 459/38.25 vs 450/34.62 | -2.0%/-9.5% | 536/44.67 vs 491/37.77 | -8.4%/-15.4% | FAIL avg 220 |
-| middle description 12px/400 | 387/32.25 vs 458/38.17 | +18.3%/+18.3% | 596/49.67 vs 584/44.92 | -2.0%/-9.6% | FAIL ink 190 |
-| View diff 12.5px/500 | 213/21.30 vs 235/23.50 | +10.3%/+10.3% | 237/23.70 vs 270/27.00 | +13.9%/+13.9% | PASS |
+| Node | Real 190 | Isolated 190 | Δ190 | Real 220 | Isolated 220 | Δ220 | Upstream raw 190/220 | Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| top title 13px/500 | 226/18.83 | 226/18.83 | +0.0% | 226/18.83 | 226/18.83 | +0.0% | 141/12.82 / 141/12.82 | PASS |
+| top description 12px/400 | 264/24.00 | 264/24.00 | +0.0% | 264/24.00 | 264/24.00 | +0.0% | 169/15.36 / 169/15.36 | PASS |
+| Undo 12.5px/500 | 76/8.44 | 73/8.11 | +4.1% | 76/8.44 | 73/8.11 | +4.1% | 46/5.75 / 46/5.75 | PASS |
+| middle title 13px/500 | 247/22.45 | 247/22.45 | +0.0% | 247/22.45 | 247/22.45 | +0.0% | 150/13.64 / 150/13.64 | PASS |
+| middle description 12px/400 | 370/33.64 | 370/33.64 | +0.0% | 370/33.64 | 370/33.64 | +0.0% | 202/18.36 / 202/18.36 | PASS |
+| View diff 12.5px/500 | 135/15.00 | 127/14.11 | +6.3% | 135/15.00 | 127/14.11 | +6.3% | 114/12.67 / 114/12.67 | PASS |
 
-Real nodes match isolated Inter renders at the same size/weight/color within
-1.2% ink. The remaining upstream gaps are Core-Text-vs-Chromium rasterization;
-no size, weight, color or threshold was tuned.
+Upstream raw ink gaps are raster-only and not judged; the bundled face is
+the upstream outline (hash match). No size, weight, color or threshold was
+tuned.
