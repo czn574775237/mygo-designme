@@ -28,7 +28,7 @@ var paths = map[string]string{
 	"folder":  `<path d="M2 4h4l1.5 2H14v7H2z"/>`,
 	"dot":     `<circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/>`,
 	"think":   `<circle cx="5" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1" fill="currentColor" stroke="none"/>`,
-	"radar":   `<circle cx="8" cy="8" r="6"/><path d="M8 8 12.2 3.8"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/>`,
+	"radar":   `<path d="M 13.35 8 A 5.35 5.35 0 1 0 8 2.65" fill="none"/><circle cx="8" cy="8" r="2.6" fill="currentColor" stroke="none"/>`,
 }
 
 var cache = map[string]*ui.SVG{}

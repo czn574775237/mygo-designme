@@ -220,8 +220,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 		}
 
+		boxShadow := t.ShadowAttr()
+		if t.Style == tokens.Blueprint {
+			boxShadow = s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5)})
+		}
 		box := ui.Box().Style(s.Of(
-			s.Background(t.Surface), s.Radius(boxRadius(t)), t.ShadowAttr(),
+			s.Background(t.Surface), s.Radius(boxRadius(t)), boxShadow,
 			s.Padding(14, t.Space4, 4, t.Space4),
 			s.When(studio, s.Radius(16)),
 		))
@@ -546,8 +550,12 @@ func messageBubble(t tokens.Theme, b Bubble) {
 		ui.Text(b.Text).Style(s.Of(s.FontSize(14), s.TextColor(t.FG2), s.Align(s.End)))
 		return
 	}
+	cardWidth := float32(374)
+	if t.Style == tokens.Blueprint {
+		cardWidth = 300
+	}
 	card := s.Of(
-		s.MaxWidth(374), s.Align(s.End), s.Padding(t.Space4),
+		s.MaxWidth(cardWidth), s.Align(s.Start), s.Padding(t.Space4),
 		s.Background(t.Hover), s.Radius(t.RadiusCard),
 		s.FontSize(14), s.LineHeight(1.45), s.TextColor(t.FG),
 	)
@@ -556,21 +564,25 @@ func messageBubble(t tokens.Theme, b Bubble) {
 	}
 	ui.Box().Style(card).Children(func() {
 		if len(b.Attachments) > 0 {
-			ui.Row().Style(s.Of(s.Gap(6), s.Padding(0, 0, 6, 0), s.Wrap(true), s.Align(s.End))).Children(func() {
+			ui.Row().Style(s.Of(s.Gap(6), s.Padding(0, 0, 6, 0), s.Wrap(true), s.Justify(s.Start), s.Align(s.Start))).Children(func() {
 				for _, a := range b.Attachments {
 					messageChip(t, a)
 				}
 			})
 		}
-		ui.Text(b.Text)
+		textStyle := s.Of(s.FontWeight(s.Regular), s.TextColor(t.FG))
+		if t.Style == tokens.Blueprint {
+			textStyle = s.Of(textStyle, s.NoWrap(true))
+		}
+		ui.Text(b.Text).Style(textStyle)
 	})
 }
 
 func messageChip(t tokens.Theme, a Attachment) {
 	ui.Row().Style(s.Of(
-		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(t.RadiusPill),
-		s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
-		s.FontSize(12.5), s.TextColor(t.FG),
+		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(chipRadius(t)),
+		s.Background(t.Surface),
+		s.FontSize(12.5), s.FontWeight(s.Regular), s.TextColor(t.FG),
 	)).Children(func() {
 		icon := a.Icon
 		if icon == "" {
@@ -579,4 +591,11 @@ func messageChip(t tokens.Theme, a Attachment) {
 		ui.Icon(glyphs.Get(icon, t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 		ui.Text(a.Label)
 	})
+}
+
+func chipRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
 }

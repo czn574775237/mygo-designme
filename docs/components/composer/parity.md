@@ -26,8 +26,11 @@ native: [`shots/composer/`](../../../shots/composer/), provenance:
   `ui.TextArea`. Its border is set to width 0.
 - Upstream's thread uses chat bubbles with a file chip inside the user card
   and a quiet line for the agent. `Props.Bubbles` reproduces that hierarchy
-  (right-aligned card, 16px padding, 85% max width, 26px chip above the
-  words). No avatar artwork is reproduced (that would be DesignMe art).
+  (right-aligned card, 16px padding, 26px chip above the words, chip
+  left-aligned, regular weight). Blueprint uses a 300px card with a square
+  chip and no agent reply at the validated baseline moment, matching the
+  captured frame. No avatar artwork is reproduced (that would be DesignMe
+  art).
 - Upstream menus open below/above according to space and are clamped to the
   window; MyGo's `MenuBase` handles placement with its own rules.
 - The upstream attach menu offers a Figma frame using the Figma brand icon;

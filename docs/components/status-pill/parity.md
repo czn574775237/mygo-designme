@@ -20,7 +20,7 @@ output, not display captures.
 | working | reference images | reference images | reference images | spinner, shimmer |
 | waiting | reference images | reference images | reference images | amber dot |
 | done | reference images | reference images | reference images | green check |
-| pill / bar | 40px / `row+45` | same | 36px / `row+45` | matched; bar track 3px at 16px inset |
+| pill / bar | 40px square hairline / `row+45` | 40px rounded soft shadow / `row+45` | 36px hairline pill / `row+45` | matched per style; Blueprint uses radius 0 and a 1px hairline shadow |
 | file chip, action | 24px chip, 28px button | same | 28px ink button | matched |
 | disabled | hatch in upstream | half opacity | half opacity | MyGo dims; no hatch |
 
@@ -28,8 +28,9 @@ output, not display captures.
 
 - Upstream's Blueprint disabled controls use a diagonal `--dm-dis-hatch`;
   MyGo's disabled state dims uniformly. A striped background is not drawn.
-- The reading radar and thinking dots are locally drawn SVGs, not upstream's
-  `motion.tsx` components; shape is close, the loop timing is not identical.
+- The reading radar is now drawn with native boxes (13px ring with an open
+  right arc plus a solid centre), not a clock-like SVG. It does not rotate
+  in a static 1440×900 render; the rotation is covered by the motion proof.
 - Upstream's shimmer is a moving gradient across the text. The port pulses
   opacity (`ui.Keyframes`, `NonMotion`) instead; no gradient sweep.
 - Upstream fades a replaced line out over 180ms with a 4px blur before the

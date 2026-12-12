@@ -141,6 +141,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 	leftPad, rightPad := float32(14), float32(6)
 	fontSize := float32(13.5)
 	shadow := t.ShadowAttr()
+	if t.Style == tokens.Blueprint {
+		// Blueprint replaces every shadow with a hairline outline.
+		shadow = s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5)})
+	}
 	if studio {
 		pillH = 36
 		gap = 8
@@ -169,6 +173,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 	shape := s.Dynamic(func() s.Attr {
 		if barOf() {
 			return s.Of(s.Width(300), s.Height(rowH+45), s.Radius(t.RadiusCard))
+		}
+		if t.Style == tokens.Blueprint {
+			return s.Of(s.Height(pillH), s.Radius(0))
 		}
 		return s.Of(s.Height(pillH), s.Radius(t.RadiusPill))
 	})
@@ -226,7 +233,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							action.OnClick()
 						}
 					}).Style(s.Of(
-						s.Height(28), s.Padding(0, 12), s.Radius(t.RadiusPill), s.FontSize(13),
+						s.Height(28), s.Padding(0, 12), s.Radius(actionRadius(t)), s.FontSize(13),
 						s.Background(t.Ink), s.TextColor(t.OnButton),
 						s.Hover(s.Background(t.FG2)),
 					))
@@ -236,7 +243,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							action.OnClick()
 						}
 					}).Style(s.Of(
-						s.Height(28), s.Padding(0, 14), s.Radius(t.RadiusPill), s.FontSize(13),
+						s.Height(28), s.Padding(0, 14), s.Radius(actionRadius(t)), s.FontSize(13),
 						s.Background(t.Accent), s.TextColor(t.OnAccent),
 						s.Hover(s.Background(t.Accent2)),
 					))
@@ -294,7 +301,7 @@ func glyph(t tokens.Theme, st State) {
 		case Thinking:
 			ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
 		case Reading:
-			ui.Icon(glyphs.Get("radar", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+			radar(t, color)
 		case Working:
 			ui.Spinner().Style(s.Width(12), s.Height(12), s.TextColor(color)).Label("Working")
 		case Waiting:
@@ -314,5 +321,33 @@ func fileChip(t tokens.Theme, f File) {
 			ui.Text(f.Type).Style(s.FontSize(10), s.FontWeight(t.WeightMedium), s.TextColor(t.Muted))
 		}
 		ui.Text(f.Name)
+	})
+}
+
+func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func actionRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+// radar is upstream's 13px ring with an open right arc and a solid centre.
+// It is drawn with native boxes so the open arc stays crisp at small sizes.
+func radar(t tokens.Theme, color s.Color) {
+	ui.Box().Style(s.Of(s.Width(13), s.Height(13))).Children(func() {
+		ui.Box().Style(s.Of(
+			s.Position(s.Absolute), s.Width(13), s.Height(13),
+			s.Radius(t.RadiusPill), s.BorderWidth(1.3), s.BorderColor(color),
+		))
+		ui.Box().Style(s.Of(
+			s.Position(s.Absolute), s.Right(0), s.Top(3.5), s.Width(4), s.Height(6),
+			s.Background(t.Surface),
+		))
+		ui.Box().Style(s.Of(
+			s.Position(s.Absolute), s.Left(4), s.Top(4), s.Width(5), s.Height(5),
+			s.Radius(t.RadiusPill), s.Background(color),
+		))
 	})
 }
