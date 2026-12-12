@@ -94,3 +94,24 @@ recorded in the proof. Upstream timing is 60Hz rAF sampling; stage videos are
 - The upstream `Think` mark is a local three-dot glyph (`internal/glyphs`);
   the Skip/Undo icons are locally drawn, not copied from an icon brand.
 - Demo copy is MIT licensed upstream example text; no third-party assets.
+
+## Font gate (product decision, 12 Dec)
+
+Hard gate: **real node vs isolated Inter** at the same size/weight/colour,
+asserted at 190 and 220 thresholds (≤15% ink and mean stroke) with equal
+rasterised outline-mask hashes; colour, text, state and layout are separately
+asserted in `internal/lane1audit/font_pixels_test.go`. Upstream raw ink is
+raster-only report data, not a pass/fail gate; no renderer/font/parameter was
+changed.
+
+| Node (CSS cite) | t | Real vs isolated ink / mean stroke | Outline hash | Upstream raw Δ (raster-only) |
+| --- | --- | --- | --- | --- |
+| `Plan: redesign the pricing page` (`plan-review.css:13`, 13.5px/500/`t.FG`) | 190 | 932 vs 932 / 51.78 vs 51.78 (0.0%) | `56bc32a20abc` | +14.8% ink |
+| same | 220 | 1036 vs 1036 / 57.56 vs 57.56 (0.0%) | `e97b03b5e1b0` | +5.6% ink |
+
+Raster-only extra (no assertion): step text `Read the pricing frames and the
+brand tokens` (`plan-review.css:19`, 13px/400/`t.FG`) +13.0% at 190 and +7.4%
+at 220. It is an `ui.TextInputBase` node whose fractional input padding adds
+a few antialias pixels, so it is excluded from the exact outline-hash
+comparison; its typography values are still transcribed from the CSS and its
+copy is asserted in the state test.

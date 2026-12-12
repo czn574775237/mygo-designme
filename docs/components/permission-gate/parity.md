@@ -93,3 +93,25 @@ Upstream timing JSON comes from 60Hz rAF sampling; stage videos are ~12fps.
   are reproduced. No brand artwork, portraits or audio are embedded.
 - `OnAllow` is a Go callback; the caller drives async work through
   `Live.Waiting`, matching upstream's returned promise spinner.
+
+## Font gate (product decision, 12 Dec)
+
+Hard gate: **real node vs isolated Inter**, same size/weight/colour, both 190
+and 220 thresholds, ≤15% on dark-pixel count and mean stroke; the rasterised
+outline-mask hash must match, and colour/text/state/layout are asserted in
+`internal/lane1audit/font_pixels_test.go`. Upstream raw ink is a raster-only
+report (Inter TTF vs Chromium WOFF2), never a pass/fail gate. No typography
+parameter was tuned.
+
+| Node (CSS cite) | t | Real vs isolated ink / mean stroke | Outline hash | Upstream raw Δ (raster-only) |
+| --- | --- | --- | --- | --- |
+| `Allow the agent to edit Figma?` (`permission-gate.css:14`, 14px/500/`t.FG`) | 190 | 950 vs 950 / 52.78 vs 52.78 (0.0%) | `d0e2c6abc825` | +12.4% ink |
+| same | 220 | 1053 vs 1053 / 58.50 vs 58.50 (0.0%) | `c33631c7b037` | +5.7% ink |
+| `Read frames` (`permission-gate.css:20`, 13.5px/400/`t.FG`) | 190 | 366 vs 366 / 20.33 vs 20.33 (0.0%) | `70177937b493` | +13.0% ink |
+| same | 220 | 404 vs 404 / 22.44 vs 22.44 (0.0%) | `bd875f0bbceb` | +10.4% ink |
+
+Raster-only extras (no assertion): subtitle `It needs this to apply the
+pricing fixes` (`permission-gate.css:15`, 13px/400/`t.Muted`) +27.6% at 190
+and +17.0% at 220; its `ui.NewTester` rect includes the header column, so it
+is excluded from the exact outline-hash comparison. Its size/weight/colour
+are still asserted from the CSS citation table above.

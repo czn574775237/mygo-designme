@@ -103,3 +103,24 @@ demo state.
   tokens, not brand logos or portraits.
 - Demo copy is MIT licensed upstream example code/ prose from
   `components/approval-queue.md`; no third-party assets are introduced.
+
+## Font gate (product decision, 12 Dec)
+
+The hard gate is **real node vs isolated Inter** at the same size, weight and
+colour, asserted at both 190 and 220 thresholds in
+`internal/lane1audit/font_pixels_test.go`. The rasterised outline mask is
+hashed after normalising to its ink bounds: equal hashes between the real
+node and isolated Inter prove the same face/outline, size and weight. Colour
+is checked from the darkest painted pixel, text/state from `ui.NewTester`
+copy assertions, and layout from stable native geometry plus the upstream
+column x. Upstream Chromium raw ink is recorded as **raster-only** and is not
+a pass/fail criterion (TTF vs WOFF2); no renderer or font was changed.
+
+| Node (CSS cite) | t | Real vs isolated ink / mean stroke | Outline hash | Upstream raw Δ (raster-only) |
+| --- | --- | --- | --- | --- |
+| `Publish the pricing page` (`approval-queue.css:13`, 13px/500/`t.FG`) | 190 | 738 vs 738 / 41.00 vs 41.00 (0.0%) | `4c7a753ff9b9` | +6.6% ink |
+| same | 220 | 793 vs 793 / 44.06 vs 44.06 (0.0%) | `9067c03f834f` | +6.2% ink |
+
+Both hard thresholds are within ±15%. The raster-only upstream deltas come
+from the exact baseline crop `reference/upstream/approval-queue/soft-light.png`;
+the native raster uses the bundled Inter TTF and Chromium uses its WOFF2.
