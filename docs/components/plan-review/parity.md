@@ -129,8 +129,7 @@ copy is asserted in the state test.
 | Skip / add controls | 24px icon button, opacity 0 until hover/focus; plus 12px | same 24px button and 12px plus icon | `plan-review.css:34-38,48` |
 | Icon vectors | check/clock 11px, spinner 10px (Studio 20px ring), x/undo 12px, plus 12px; 1.7 stroke | locally drawn, same sizes and stroke | `internal/glyphs`, `internal/lane1icons` |
 
-Product described the header as five dots. Upstream's frozen source at the
-pinned commit renders **four** `<i>` dots in a 2×2 cluster
-(`motion.tsx:10`, `designme.css:291-292`); the native mark follows that source
-so the component-level comparison stays 1:1. All generic icons keep upstream
-semantics; no brand icon is used in this component.
+Header mark matches upstream at the pinned commit: four `<i>` dots in a 2×2
+cluster (`motion.tsx:10`, `designme.css:290-292`). The native 14px SVG follows
+that source exactly, so the component-level comparison stays 1:1. All generic
+icons keep upstream semantics; no brand icon is used in this component.
