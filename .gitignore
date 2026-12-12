@@ -1,0 +1,6 @@
+# Build output
+/mygo-designme
+/gallery
+/dist/
+*.test
+*.out
