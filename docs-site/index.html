@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mygo-designme — component docs</title>
+<meta name="description" content="Documentation for the native MyGo port of DesignMe components, with browser previews built from the same Go component code.">
+<link rel="stylesheet" href="assets/site.css">
+<script id="docs-data" type="application/json">[{"name":"status-pill","group":"Status \u0026 feedback","summary":"One live line for what the agent is doing now, as a pill or a bar with a progress track.","url":"components/status-pill.html"},{"name":"thinking","group":"Status \u0026 feedback","summary":"An expandable step trace with running, retry and done states, a timer and a settled summary.","url":"components/thinking.html"},{"name":"composer","group":"Input","summary":"A message box with context and mode menus, attachments, a thread and dictation.","url":"components/composer.html"}]</script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span> mygo-designme <span class="brand-tag">docs · E0</span></a>
+  <div class="search-wrap">
+    <label class="sr-only" for="search">Search components</label>
+    <input id="search" type="search" placeholder="Search components" autocomplete="off" spellcheck="false">
+    <ul id="search-results" class="search-results" hidden></ul>
+  </div>
+  <a class="topbar-link" href="https://github.com/egoist/mygo" rel="noreferrer">MyGo beta.12 ↗</a>
+</header>
+<div class="shell">
+  <aside class="sidebar" aria-label="Components">
+    
+    <h2>Status &amp; feedback</h2>
+    <ul>
+    <li><a href="components/status-pill.html">status-pill</a></li><li><a href="components/thinking.html">thinking</a></li>
+    </ul>
+    
+    <h2>Input</h2>
+    <ul>
+    <li><a href="components/composer.html">composer</a></li>
+    </ul>
+    
+  </aside>
+  <main class="doc index">
+    <h1>Components</h1>
+    <p class="lede">Native MyGo widgets drawn from Go, documented here as static HTML with a live WebAssembly preview of the same component code used by the desktop gallery.</p>
+
+    
+    <section class="section">
+      <h2>Status &amp; feedback</h2>
+      <ul class="component-list">
+        <li>
+          <a href="components/status-pill.html">
+            <span class="component-name">status-pill</span>
+            <span class="component-summary">One live line for what the agent is doing now, as a pill or a bar with a progress track.</span>
+            <span class="component-arrow" aria-hidden="true">→</span>
+          </a>
+        </li><li>
+          <a href="components/thinking.html">
+            <span class="component-name">thinking</span>
+            <span class="component-summary">An expandable step trace with running, retry and done states, a timer and a settled summary.</span>
+            <span class="component-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    
+    <section class="section">
+      <h2>Input</h2>
+      <ul class="component-list">
+        <li>
+          <a href="components/composer.html">
+            <span class="component-name">composer</span>
+            <span class="component-summary">A message box with context and mode menus, attachments, a thread and dictation.</span>
+            <span class="component-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    
+
+    <section class="section">
+      <h2>Reading the previews</h2>
+      <p class="desktop-note">Browser text comes from the system font stack, assistive technology cannot see the native canvas, and pixel parity with the 1440 × 900 desktop renders is not guaranteed. Each component page shows those native screenshots and its motion proof alongside the preview. Run <code>go run ./cmd/gallery</code> for the live native gallery; nothing is launched from the browser.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Component.Name}} — mygo-designme</title>
+<meta name="description" content="{{.Component.Summary}}">
+<link rel="stylesheet" href="../assets/site.css">
+<script id="docs-data" type="application/json">{{.DataJSON}}</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body data-component="{{.Component.Name}}">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>mygo-designme</span><span class="brand-tag">docs / E0</span></a>
+  <div class="search-wrap">
+    <label class="sr-only" for="search">Search components</label>
+    <input id="search" class="search-input" type="search" placeholder="Search components…" autocomplete="off" spellcheck="false">
+    <ul id="search-results" class="search-results" hidden></ul>
+  </div>
+  <a class="topbar-link" href="{{.Component.Motion}}">Motion parity</a>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Component navigation">
+    <p class="sidebar-title">Components</p>
+    {{range .Groups}}
+    <h2>{{.Name}}</h2>
+    <ul>
+      {{range .Components}}
+      <li><a {{if eq .Name $.Component.Name}}class="active" aria-current="page" {{end}}href="{{$.Base}}{{.Name}}.html">{{.Name}}</a></li>
+      {{end}}
+    </ul>
+    {{end}}
+    <p class="sidebar-note">D0 · 3 of 55 components. Pages grow with each batch.</p>
+  </aside>
+
+  <main id="content" class="doc">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Docs</a><span aria-hidden="true">/</span><span>{{.Component.Name}}</span></nav>
+    <header class="doc-head">
+      <h1>{{.Component.Name}}</h1>
+      <p class="lede">{{.Component.Summary}}</p>
+      <dl class="meta-row">
+        <div><dt>Group</dt><dd>{{.Component.Group}}</dd></div>
+        <div><dt>Package</dt><dd><code>{{.Component.Package}}</code></dd></div>
+        <div><dt>Source</dt><dd><code>{{.Component.SourcePath}}</code></dd></div>
+      </dl>
+    </header>
+
+    <section class="section" aria-labelledby="preview-heading">
+      <div class="section-head">
+        <h2 id="preview-heading">Live preview</h2>
+        <span class="section-note">Native MyGo component, compiled to WebAssembly</span>
+      </div>
+      <div class="preview">
+        <div class="preview-bar" role="toolbar" aria-label="Preview theme">
+          <div class="segmented" role="group" aria-label="Style">
+            {{range .Styles}}<button type="button" class="seg" data-style="{{.Value}}" aria-pressed="false">{{.Label}}</button>{{end}}
+          </div>
+          <div class="segmented" role="group" aria-label="Mode">
+            {{range .Themes}}<button type="button" class="seg" data-theme="{{.Value}}" aria-pressed="false">{{.Label}}</button>{{end}}
+          </div>
+          <span class="preview-status" id="preview-status" role="status">Loading WASM…</span>
+        </div>
+        <iframe id="preview" class="preview-frame" title="WebAssembly component preview" loading="lazy"></iframe>
+      </div>
+      <p class="notice"><strong>Browser preview limits.</strong> Text uses browser fonts, the native canvas has no a11y tree (assistive technology does not see it), and pixels are not guaranteed to match the desktop renders below. Desktop mode is documented with native screenshots and motion only — no binary is launched from here.</p>
+    </section>
+
+    <section class="section" aria-labelledby="code-heading">
+      <div class="section-head">
+        <h2 id="code-heading">Go example</h2>
+        <button type="button" class="copy" data-copy="code">Copy code</button>
+      </div>
+      <pre class="code"><code id="code">{{.Component.Example}}</code></pre>
+      <p class="sig">Constructor: <code>{{.Component.NewSignature}}</code></p>
+    </section>
+
+    <section class="section" aria-labelledby="props-heading">
+      <h2 id="props-heading">Props</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            {{range .Component.Props}}<tr><th scope="row"><code>{{.Name}}</code></th><td><code>{{.Type}}</code></td><td>{{.Note}}</td></tr>{{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="states-heading">
+      <h2 id="states-heading">States</h2>
+      <p class="states">{{range .Component.States}}<code>{{.}}</code>{{end}}</p>
+    </section>
+
+    <section class="section" aria-labelledby="desktop-heading">
+      <h2 id="desktop-heading">Desktop reference</h2>
+      <figure class="shot">
+        <img src="/{{.Component.DesktopShot}}" alt="Native {{.Component.Name}} render at 1440 by 900, Soft / light" width="1440" height="900">
+        <figcaption>Native 1440 × 900 render · <code>{{.Component.DesktopShot}}</code> · all six style/theme pairs in <code>{{.Component.DesktopReference}}</code></figcaption>
+      </figure>
+      <p class="desktop-note">To see the live native gallery on this machine: <code>go run ./cmd/gallery</code>. Motion frames and timing pairs: <a href="/{{.Component.Motion}}">{{.Component.Motion}}</a>.</p>
+    </section>
+
+    <footer class="doc-foot">
+      <span>Source: <code>{{.Component.SourcePath}}</code></span>
+      <button type="button" class="copy" data-copy="link">Copy deep link</button>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

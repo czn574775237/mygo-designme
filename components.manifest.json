@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "generator": "cmd/manifestgen",
+  "components": [
+    {
+      "name": "status-pill",
+      "group": "Status \u0026 feedback",
+      "summary": "One live line for what the agent is doing now, as a pill or a bar with a progress track.",
+      "package": "github.com/czn574775237/mygo-designme/statuspill",
+      "sourcePath": "statuspill/statuspill.go",
+      "newSignature": "New(t tokens.Theme, p Props) ui.Element",
+      "example": "th := tokens.Resolve(tokens.Soft, tokens.Light)\nstatuspill.New(th, statuspill.Props{\n    Variant:   statuspill.Pill,\n    State:     statuspill.Reading,\n    Label:     \"Reading Figma frames\",\n    Meta:      \"1 of 4\",\n    NoShimmer: true,\n})",
+      "props": [
+        {
+          "name": "Variant",
+          "type": "Variant"
+        },
+        {
+          "name": "State",
+          "type": "State"
+        },
+        {
+          "name": "Label",
+          "type": "string"
+        },
+        {
+          "name": "Meta",
+          "type": "string"
+        },
+        {
+          "name": "File",
+          "type": "*File"
+        },
+        {
+          "name": "Action",
+          "type": "*Action"
+        },
+        {
+          "name": "Progress",
+          "type": "float32"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool"
+        },
+        {
+          "name": "NoShimmer",
+          "type": "bool",
+          "note": "NoShimmer keeps the static export free of the moving highlight band.\nMotion proofs construct Props without it, so the sweep still animates."
+        },
+        {
+          "name": "Live",
+          "type": "*Live"
+        }
+      ],
+      "states": [
+        "idle",
+        "thinking",
+        "reading",
+        "working",
+        "waiting",
+        "done",
+        "pill",
+        "bar"
+      ],
+      "desktopReference": "shots/status-pill/",
+      "desktopShot": "shots/status-pill/soft-light.png",
+      "motion": "docs/motion-parity.md#status-pill",
+      "preview": "wasm/index.html"
+    },
+    {
+      "name": "thinking",
+      "group": "Status \u0026 feedback",
+      "summary": "An expandable step trace with running, retry and done states, a timer and a settled summary.",
+      "package": "github.com/czn574775237/mygo-designme/thinking",
+      "sourcePath": "thinking/thinking.go",
+      "newSignature": "New(t tokens.Theme, p Props) ui.Element",
+      "example": "th := tokens.Resolve(tokens.Soft, tokens.Light)\nthinking.New(th, thinking.Props{\n    Steps: []thinking.Step{\n        {Key: \"1\", Label: \"Open Pricing v4 in Figma\",\n            State: thinking.Done, Result: \"6 frames\", Time: \"1.3s\"},\n        {Key: \"2\", Label: \"Read the spacing tokens\",\n            State: thinking.Done, Result: \"tokens.css, 9 values\", Time: \"1.2s\"},\n    },\n    Summary: \"3 cards to fix, 2 changes planned\",\n})",
+      "props": [
+        {
+          "name": "Steps",
+          "type": "[]Step"
+        },
+        {
+          "name": "Running",
+          "type": "bool"
+        },
+        {
+          "name": "Seconds",
+          "type": "int"
+        },
+        {
+          "name": "Title",
+          "type": "string"
+        },
+        {
+          "name": "Summary",
+          "type": "string"
+        },
+        {
+          "name": "CollapseWhenDone",
+          "type": "bool"
+        },
+        {
+          "name": "Open",
+          "type": "bool"
+        },
+        {
+          "name": "DefaultOpen",
+          "type": "*bool"
+        },
+        {
+          "name": "OnOpenChange",
+          "type": "func(bool)"
+        },
+        {
+          "name": "Live",
+          "type": "*Live"
+        }
+      ],
+      "states": [
+        "running",
+        "retry",
+        "done"
+      ],
+      "desktopReference": "shots/thinking/",
+      "desktopShot": "shots/thinking/soft-light.png",
+      "motion": "docs/motion-parity.md#thinking",
+      "preview": "wasm/index.html"
+    },
+    {
+      "name": "composer",
+      "group": "Input",
+      "summary": "A message box with context and mode menus, attachments, a thread and dictation.",
+      "package": "github.com/czn574775237/mygo-designme/composer",
+      "sourcePath": "composer/composer.go",
+      "newSignature": "New(t tokens.Theme, p Props) ui.Element",
+      "example": "th := tokens.Resolve(tokens.Soft, tokens.Light)\ncomposer.New(th, composer.Props{\n    Contexts:    []composer.Option{{Value: \"v4\", Label: \"Pricing v4\", Icon: \"frame\"}},\n    Context:     \"v4\",\n    Mode:        \"edit\",\n    ShowDictate: true,\n    Bubbles: []composer.Bubble{{\n        Role: \"user\", Text: \"Tighten the spacing on the plan cards\",\n        Attachments: []composer.Attachment{{\n            Key: \"frame\", Label: \"Pricing / Desktop\",\n            Icon: \"clip\", Status: composer.StatusReady,\n        }},\n    }},\n})",
+      "props": [
+        {
+          "name": "Value",
+          "type": "string"
+        },
+        {
+          "name": "Placeholder",
+          "type": "string"
+        },
+        {
+          "name": "Attachments",
+          "type": "[]Attachment"
+        },
+        {
+          "name": "Thread",
+          "type": "[]string"
+        },
+        {
+          "name": "Bubbles",
+          "type": "[]Bubble"
+        },
+        {
+          "name": "Contexts",
+          "type": "[]Option"
+        },
+        {
+          "name": "Context",
+          "type": "string"
+        },
+        {
+          "name": "AddOptions",
+          "type": "[]Option"
+        },
+        {
+          "name": "Modes",
+          "type": "[]Option"
+        },
+        {
+          "name": "Mode",
+          "type": "string"
+        },
+        {
+          "name": "Busy",
+          "type": "bool"
+        },
+        {
+          "name": "Dictating",
+          "type": "bool"
+        },
+        {
+          "name": "DictationSeconds",
+          "type": "int"
+        },
+        {
+          "name": "ShowDictate",
+          "type": "bool"
+        },
+        {
+          "name": "Disabled",
+          "type": "bool"
+        },
+        {
+          "name": "OnSubmit",
+          "type": "func(Message)"
+        },
+        {
+          "name": "OnStop",
+          "type": "func()"
+        },
+        {
+          "name": "OnAdd",
+          "type": "func(string)"
+        },
+        {
+          "name": "OnRetry",
+          "type": "func(string)"
+        },
+        {
+          "name": "OnContextChange",
+          "type": "func(string)"
+        },
+        {
+          "name": "OnModeChange",
+          "type": "func(string)"
+        },
+        {
+          "name": "OnDictate",
+          "type": "func()"
+        },
+        {
+          "name": "OnDictationEnd",
+          "type": "func(bool)"
+        },
+        {
+          "name": "Live",
+          "type": "*Live"
+        }
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error"
+      ],
+      "desktopReference": "shots/composer/",
+      "desktopShot": "shots/composer/soft-light.png",
+      "motion": "docs/motion-parity.md#composer",
+      "preview": "wasm/index.html"
+    }
+  ]
+}

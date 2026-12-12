@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>composer — mygo-designme</title>
+<meta name="description" content="A message box with context and mode menus, attachments, a thread and dictation.">
+<link rel="stylesheet" href="../assets/site.css">
+<script id="docs-data" type="application/json">[{"name":"status-pill","group":"Status \u0026 feedback","summary":"One live line for what the agent is doing now, as a pill or a bar with a progress track.","url":"components/status-pill.html"},{"name":"thinking","group":"Status \u0026 feedback","summary":"An expandable step trace with running, retry and done states, a timer and a settled summary.","url":"components/thinking.html"},{"name":"composer","group":"Input","summary":"A message box with context and mode menus, attachments, a thread and dictation.","url":"components/composer.html"}]</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body data-component="composer">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>mygo-designme</span><span class="brand-tag">docs / E0</span></a>
+  <div class="search-wrap">
+    <label class="sr-only" for="search">Search components</label>
+    <input id="search" class="search-input" type="search" placeholder="Search components…" autocomplete="off" spellcheck="false">
+    <ul id="search-results" class="search-results" hidden></ul>
+  </div>
+  <a class="topbar-link" href="docs/motion-parity.md#composer">Motion parity</a>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Component navigation">
+    <p class="sidebar-title">Components</p>
+    
+    <h2>Status &amp; feedback</h2>
+    <ul>
+      
+      <li><a href="status-pill.html">status-pill</a></li>
+      
+      <li><a href="thinking.html">thinking</a></li>
+      
+    </ul>
+    
+    <h2>Input</h2>
+    <ul>
+      
+      <li><a class="active" aria-current="page" href="composer.html">composer</a></li>
+      
+    </ul>
+    
+    <p class="sidebar-note">D0 · 3 of 55 components. Pages grow with each batch.</p>
+  </aside>
+
+  <main id="content" class="doc">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Docs</a><span aria-hidden="true">/</span><span>composer</span></nav>
+    <header class="doc-head">
+      <h1>composer</h1>
+      <p class="lede">A message box with context and mode menus, attachments, a thread and dictation.</p>
+      <dl class="meta-row">
+        <div><dt>Group</dt><dd>Input</dd></div>
+        <div><dt>Package</dt><dd><code>github.com/czn574775237/mygo-designme/composer</code></dd></div>
+        <div><dt>Source</dt><dd><code>composer/composer.go</code></dd></div>
+      </dl>
+    </header>
+
+    <section class="section" aria-labelledby="preview-heading">
+      <div class="section-head">
+        <h2 id="preview-heading">Live preview</h2>
+        <span class="section-note">Native MyGo component, compiled to WebAssembly</span>
+      </div>
+      <div class="preview">
+        <div class="preview-bar" role="toolbar" aria-label="Preview theme">
+          <div class="segmented" role="group" aria-label="Style">
+            <button type="button" class="seg" data-style="blueprint" aria-pressed="false">Blueprint</button><button type="button" class="seg" data-style="soft" aria-pressed="false">Soft</button><button type="button" class="seg" data-style="studio" aria-pressed="false">Studio</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Mode">
+            <button type="button" class="seg" data-theme="light" aria-pressed="false">Light</button><button type="button" class="seg" data-theme="dark" aria-pressed="false">Dark</button>
+          </div>
+          <span class="preview-status" id="preview-status" role="status">Loading WASM…</span>
+        </div>
+        <iframe id="preview" class="preview-frame" title="WebAssembly component preview" loading="lazy"></iframe>
+      </div>
+      <p class="notice"><strong>Browser preview limits.</strong> Text uses browser fonts, the native canvas has no a11y tree (assistive technology does not see it), and pixels are not guaranteed to match the desktop renders below. Desktop mode is documented with native screenshots and motion only — no binary is launched from here.</p>
+    </section>
+
+    <section class="section" aria-labelledby="code-heading">
+      <div class="section-head">
+        <h2 id="code-heading">Go example</h2>
+        <button type="button" class="copy" data-copy="code">Copy code</button>
+      </div>
+      <pre class="code"><code id="code">th := tokens.Resolve(tokens.Soft, tokens.Light)
+composer.New(th, composer.Props{
+    Contexts:    []composer.Option{{Value: &#34;v4&#34;, Label: &#34;Pricing v4&#34;, Icon: &#34;frame&#34;}},
+    Context:     &#34;v4&#34;,
+    Mode:        &#34;edit&#34;,
+    ShowDictate: true,
+    Bubbles: []composer.Bubble{{
+        Role: &#34;user&#34;, Text: &#34;Tighten the spacing on the plan cards&#34;,
+        Attachments: []composer.Attachment{{
+            Key: &#34;frame&#34;, Label: &#34;Pricing / Desktop&#34;,
+            Icon: &#34;clip&#34;, Status: composer.StatusReady,
+        }},
+    }},
+})</code></pre>
+      <p class="sig">Constructor: <code>New(t tokens.Theme, p Props) ui.Element</code></p>
+    </section>
+
+    <section class="section" aria-labelledby="props-heading">
+      <h2 id="props-heading">Props</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Value</code></th><td><code>string</code></td><td></td></tr><tr><th scope="row"><code>Placeholder</code></th><td><code>string</code></td><td></td></tr><tr><th scope="row"><code>Attachments</code></th><td><code>[]Attachment</code></td><td></td></tr><tr><th scope="row"><code>Thread</code></th><td><code>[]string</code></td><td></td></tr><tr><th scope="row"><code>Bubbles</code></th><td><code>[]Bubble</code></td><td></td></tr><tr><th scope="row"><code>Contexts</code></th><td><code>[]Option</code></td><td></td></tr><tr><th scope="row"><code>Context</code></th><td><code>string</code></td><td></td></tr><tr><th scope="row"><code>AddOptions</code></th><td><code>[]Option</code></td><td></td></tr><tr><th scope="row"><code>Modes</code></th><td><code>[]Option</code></td><td></td></tr><tr><th scope="row"><code>Mode</code></th><td><code>string</code></td><td></td></tr><tr><th scope="row"><code>Busy</code></th><td><code>bool</code></td><td></td></tr><tr><th scope="row"><code>Dictating</code></th><td><code>bool</code></td><td></td></tr><tr><th scope="row"><code>DictationSeconds</code></th><td><code>int</code></td><td></td></tr><tr><th scope="row"><code>ShowDictate</code></th><td><code>bool</code></td><td></td></tr><tr><th scope="row"><code>Disabled</code></th><td><code>bool</code></td><td></td></tr><tr><th scope="row"><code>OnSubmit</code></th><td><code>func(Message)</code></td><td></td></tr><tr><th scope="row"><code>OnStop</code></th><td><code>func()</code></td><td></td></tr><tr><th scope="row"><code>OnAdd</code></th><td><code>func(string)</code></td><td></td></tr><tr><th scope="row"><code>OnRetry</code></th><td><code>func(string)</code></td><td></td></tr><tr><th scope="row"><code>OnContextChange</code></th><td><code>func(string)</code></td><td></td></tr><tr><th scope="row"><code>OnModeChange</code></th><td><code>func(string)</code></td><td></td></tr><tr><th scope="row"><code>OnDictate</code></th><td><code>func()</code></td><td></td></tr><tr><th scope="row"><code>OnDictationEnd</code></th><td><code>func(bool)</code></td><td></td></tr><tr><th scope="row"><code>Live</code></th><td><code>*Live</code></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="states-heading">
+      <h2 id="states-heading">States</h2>
+      <p class="states"><code>ready</code><code>loading</code><code>error</code></p>
+    </section>
+
+    <section class="section" aria-labelledby="desktop-heading">
+      <h2 id="desktop-heading">Desktop reference</h2>
+      <figure class="shot">
+        <img src="/shots/composer/soft-light.png" alt="Native composer render at 1440 by 900, Soft / light" width="1440" height="900">
+        <figcaption>Native 1440 × 900 render · <code>shots/composer/soft-light.png</code> · all six style/theme pairs in <code>shots/composer/</code></figcaption>
+      </figure>
+      <p class="desktop-note">To see the live native gallery on this machine: <code>go run ./cmd/gallery</code>. Motion frames and timing pairs: <a href="/docs/motion-parity.md#composer">docs/motion-parity.md#composer</a>.</p>
+    </section>
+
+    <footer class="doc-foot">
+      <span>Source: <code>composer/composer.go</code></span>
+      <button type="button" class="copy" data-copy="link">Copy deep link</button>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mygo-designme — component docs</title>
+<meta name="description" content="Documentation for the native MyGo port of DesignMe components, with browser previews built from the same Go component code.">
+<link rel="stylesheet" href="assets/site.css">
+<script id="docs-data" type="application/json">{{.DataJSON}}</script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span> mygo-designme <span class="brand-tag">docs · E0</span></a>
+  <div class="search-wrap">
+    <label class="sr-only" for="search">Search components</label>
+    <input id="search" type="search" placeholder="Search components" autocomplete="off" spellcheck="false">
+    <ul id="search-results" class="search-results" hidden></ul>
+  </div>
+  <a class="topbar-link" href="https://github.com/egoist/mygo" rel="noreferrer">MyGo beta.12 ↗</a>
+</header>
+<div class="shell">
+  <aside class="sidebar" aria-label="Components">
+    {{range .Groups}}
+    <h2>{{.Name}}</h2>
+    <ul>
+    {{range .Components}}<li><a href="{{$.Base}}{{.Name}}.html">{{.Name}}</a></li>{{end}}
+    </ul>
+    {{end}}
+  </aside>
+  <main class="doc index">
+    <h1>Components</h1>
+    <p class="lede">Native MyGo widgets drawn from Go, documented here as static HTML with a live WebAssembly preview of the same component code used by the desktop gallery.</p>
+
+    {{range .Groups}}
+    <section class="section">
+      <h2>{{.Name}}</h2>
+      <ul class="component-list">
+        {{range .Components}}<li>
+          <a href="{{$.Base}}{{.Name}}.html">
+            <span class="component-name">{{.Name}}</span>
+            <span class="component-summary">{{.Summary}}</span>
+            <span class="component-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>{{end}}
+      </ul>
+    </section>
+    {{end}}
+
+    <section class="section">
+      <h2>Reading the previews</h2>
+      <p class="desktop-note">Browser text comes from the system font stack, assistive technology cannot see the native canvas, and pixel parity with the 1440 × 900 desktop renders is not guaranteed. Each component page shows those native screenshots and its motion proof alongside the preview. Run <code>go run ./cmd/gallery</code> for the live native gallery; nothing is launched from the browser.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>
