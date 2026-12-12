@@ -279,13 +279,35 @@ func chevronStyle(t tokens.Theme, studio bool, open *ui.Signal[bool]) s.Attr {
 	})
 }
 
+// mark is upstream's Think: four 3.4px dots in a 2x2 grid inside 14px,
+// positioned at +/-3.6px from the centre (designme.css:290-292). While
+// running the group turns 180 degrees over 1.6s (designme.css:293-296).
 func mark(t tokens.Theme, runningOf func() bool) {
-	st := s.Of(s.Width(14), s.Height(14), s.TextColor(t.FG2))
+	color := t.FG2
+	st := s.Of(s.Width(14), s.Height(14), s.Position(s.Relative))
 	if t.Style == tokens.Studio {
-		st = s.Of(s.Width(14), s.Height(14), s.TextColor(t.FG), s.Margin(0, 1))
+		color = t.FG // reasoning-trail.css:35
+		st = s.Of(st, s.Margin(0, 1))
 	}
-	ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(st)
-	_ = runningOf
+	box := ui.Box().Style(st)
+	if runningOf() {
+		rot := ui.Keyframes([]ui.Keyframe{
+			{At: 0, Value: 0},
+			{At: 800 * time.Millisecond, Value: 90},
+			{At: 1600 * time.Millisecond, Value: 180},
+		}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+		box.Style(ui.LivePose(ui.AnimatedPose{Rotate: rot}))
+	}
+	box.Children(func() {
+		// 7 - 1.7 - 3.6 = 1.7; 7 - 1.7 + 3.6 = 8.9.
+		for _, at := range [][2]float32{{1.7, 1.7}, {8.9, 1.7}, {8.9, 8.9}, {1.7, 8.9}} {
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(at[0]), s.Top(at[1]),
+				s.Width(3.4), s.Height(3.4), s.Radius(t.RadiusPill),
+				s.Background(color),
+			))
+		}
+	})
 }
 
 func title(t tokens.Theme, p Props, runningOf func() bool, secondsOf func() int) {
@@ -400,14 +422,13 @@ func planRail(t tokens.Theme, studio, done bool) {
 	}
 	ui.Box().Style(base)
 
-	// A completed step carries the trail forward in the same green as its
-	// tick: --dm-ok-mark, reasoning-trail.css:60 and :80. Studio's CSS fills
-	// the rail with --dm-line-strong; the product-gated connector uses the
-	// upstream green token for the done segment while keeping CSS geometry.
-	if done {
+	// Upstream keeps Soft/Blueprint rails grey (--dm-rail, css:14) and only
+	// Studio fills the crossed segment with --dm-line-strong (css:52-53).
+	// No green is used for the rail; green belongs to the tick and foot disc.
+	if studio && done {
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
-			s.Width(width), s.Radius(radius), s.Background(t.OKMark),
+			s.Width(width), s.Radius(radius), s.Background(t.LineStrong),
 		))
 	}
 }
