@@ -1,0 +1,20 @@
+{
+  "source": "bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "method": "fontTools 4.60.2: WOFF2 decompressed, glyf outlines flattened over all common glyph names in order; sha256 of (name, contour count, coordinates)",
+  "pairs": [
+    {
+      "upstream": "inter-latin-400-normal.woff2",
+      "bundled": "Inter-Regular.ttf",
+      "commonGlyphs": 518,
+      "outlineHash": "23822f11caf99a99635aa0c52d61451eb4b4425fd1ea643905693a9bf1d2dffc",
+      "identicalOutlines": true
+    },
+    {
+      "upstream": "inter-latin-500-normal.woff2",
+      "bundled": "Inter-Medium.ttf",
+      "commonGlyphs": 518,
+      "outlineHash": "c6a725ca3bded36c6d6e2ce25c5e02f33680987cb85ab16cd548c4070259ffa3",
+      "identicalOutlines": true
+    }
+  ]
+}
