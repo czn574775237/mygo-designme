@@ -80,3 +80,19 @@ and outline hashes: [`proof/font/lane4-audit.md`](../../../proof/font/lane4-audi
 Upstream raw ink gaps are raster-only and not judged; the bundled face is
 the upstream outline (hash match). No size, weight, color or threshold was
 tuned.
+
+## Structure checklist (1:1)
+
+Component-level side-by-side crop:
+[`lane4-toast-stack-soft-light-pair.png`](../../../proof/structure/lane4-toast-stack-soft-light-pair.png).
+
+| Structure | Upstream | Native |
+| --- | --- | --- |
+| stacked layers | 3 cards, 8px peek / 8px gap, bottom anchored, soft shadow | same, `t.ShadowAttr()` on every card; card fills the measured stack height |
+| chevron / fold | 14px on cards with steps, 0°→180° | same, driven by the shared `StepsOpen` signal |
+| document badge | 13×17 sheet with 3 rules and green check disc on the slides card | `documentGlyph()` draws the same sheet + disc; test card uses the ring check |
+| status mark | 20px green ring with check on simple success cards | `mark(..., ring=true)` draws a 1.4px ring + 14px check |
+| close ring | 28px ringed close on stacked cards | `Data.CloseRing` adds a 1px `t.LineStrong` ring |
+| divider + View diff | footer hairline, `View diff` right-aligned in 16px padding | full-width 1px divider; `View diff` right-aligned, same position relative to the card foot |
+
+Font sizes, weights and colors remain the upstream CSS values cited above.

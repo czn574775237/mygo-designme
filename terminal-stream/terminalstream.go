@@ -13,6 +13,12 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+// The panel header uses a terminal prompt and the copy button a two-sheet
+// copy mark; neither is in the shared glyph registry, so they live locally.
+var (
+	terminalGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5 7 8.5 4.5 10.5"/><path d="M8.5 10.5h3"/></svg>`))
+	copyGlyph     = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="9" height="9" rx="1.8"/><path d="M11 4.5V3.7A1.7 1.7 0 0 0 9.3 2H3.7A1.7 1.7 0 0 0 2 3.7v5.6A1.7 1.7 0 0 0 3.7 11h.8"/></svg>`))
+)
 
 // Tone colors one output line.
 type Tone string
@@ -228,7 +234,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			s.When(studio, s.Background(t.Soft)),
 		)).Children(func() {
 			ui.Box().Style(s.Of(s.Width(16), s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2))).Children(func() {
-				ui.Icon(glyphs.Get("list", studio)).Style(s.Width(14), s.Height(14))
+				ui.Icon(terminalGlyph).Style(s.Width(14), s.Height(14))
 			})
 			ui.Text(p.CWD).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(12.5), s.TextColor(t.FG2), s.MaxLines(1),
@@ -387,11 +393,11 @@ func copyBtn(t tokens.Theme, p Props, l Labels, copied *bool, studio bool) {
 		s.When(*copied, s.TextColor(t.OKMark)),
 	))
 	btn.Children(func() {
-		name := "clip"
+		glyph := copyGlyph
 		if *copied {
-			name = "check"
+			glyph = glyphs.Get("check", studio)
 		}
-		ui.Icon(glyphs.Get(name, studio)).Style(s.Width(14), s.Height(14))
+		ui.Icon(glyph).Style(s.Width(14), s.Height(14))
 	})
 	_ = label
 }
@@ -417,18 +423,31 @@ func edit(t tokens.Theme, e Entry, l Labels, studio bool) {
 				ui.Text(fmt.Sprintf("+%d −%d", e.Added, e.Removed)).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 			}
 		})
-		for _, line := range e.Diff {
-			color := t.FG2
-			if strings.HasPrefix(line, "+") {
-				color = t.OK
+		ui.Column().Style(s.Of(
+			s.MarginTop(2), s.MarginRight(16), s.MarginBottom(4), s.MarginLeft(32),
+			s.Radius(t.RadiusSm), s.Overflow(s.Clip),
+		)).Children(func() {
+			for _, line := range e.Diff {
+				tint, mark := s.Transparent, t.FG2
+				if strings.HasPrefix(line, "+") {
+					tint, mark = alpha(t.OK, 0.10), t.OK
+				}
+				if strings.HasPrefix(line, "-") {
+					tint, mark = alpha(t.Bad, 0.10), t.Bad
+				}
+				ui.Row().Style(s.Of(s.Padding(1, 8), s.Background(tint), s.Gap(0))).Children(func() {
+					if line == "" {
+						return
+					}
+					ui.Text(line[:1]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.Font(t.Mono), s.FontSize(12), s.TextColor(mark),
+					))
+					ui.Text(line[1:]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.Font(t.Mono), s.FontSize(12), s.TextColor(t.FG2),
+					))
+				})
 			}
-			if strings.HasPrefix(line, "-") {
-				color = t.Bad
-			}
-			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.Font(t.Mono), s.FontSize(12), s.TextColor(color), s.Padding(1, 8), s.Radius(t.RadiusSm),
-			))
-		}
+		})
 	})
 }
 

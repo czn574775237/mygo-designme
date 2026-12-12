@@ -96,3 +96,19 @@ Upstream raw ink is raster-only evidence (Core Text TTF vs Chromium WOFF2),
 not a pass/fail criterion. The bundled Inter 500 outline hash matches
 upstream WOFF2 exactly. Sizes and colors remain the upstream CSS values
 cited above; nothing was tuned.
+
+## Structure checklist (1:1)
+
+Component-level side-by-side crop:
+[`lane4-toast-soft-light-pair.png`](../../../proof/structure/lane4-toast-soft-light-pair.png).
+
+| Structure | Upstream | Native |
+| --- | --- | --- |
+| icon vector | 12-card hand fanned around (32,56) in 64×40, 1.2px stroke, red draft card with white rules | `deck()` draws the same 12 projected cards locally; no bell glyph, no brand art |
+| flagged / done badge | red card, green check disc on `done` | `t.BadMark` card + `t.OKMark` 13px disc |
+| chevron / fold | 14px, rotates to 180° when steps open | `glyphs.Get("chevron")` 14px, `s.Rotate(180)` on `open` |
+| divider | footer top hairline, `color-mix(in srgb, var(--dm-fg) 10%)`, 1px full width | 1px full-width box, `alpha(t.FG, 0.1)` (Studio `t.Line`) above the action row |
+| action area | 16px padding, 8px gap, right aligned | same |
+
+Sizes and colors still point to `toast.css`; only the missing structure was
+added. No renderer or shared token/icon file was changed.

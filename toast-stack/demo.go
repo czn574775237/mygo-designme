@@ -19,6 +19,14 @@ func GalleryDemo(t tokens.Theme) {
 				Status:      toast.Success,
 				Title:       "12 slides ready",
 				Description: "Q3 planning deck",
+				Document:    true,
+				CloseRing:   true,
+				Steps: []toast.Step{
+					{Label: "Read the notes", Status: toast.Done},
+					{Label: "Outline 12 slides", Status: toast.Done},
+					{Label: "Draft the slides", Status: toast.Done},
+					{Label: "Check the numbers", Status: toast.Done},
+				},
 				Actions: []toast.Action{
 					{Label: "Undo", Variant: toast.Secondary},
 					{Label: "Open", Variant: toast.Primary},
@@ -31,12 +39,20 @@ func GalleryDemo(t tokens.Theme) {
 				Title:       "Frames synced",
 				Description: "6 frames from Pricing.fig",
 				Announce:    "Frames synced",
+				CloseRing:   true,
+				Ring:        true,
 			},
 			{
 				ID:          "tests",
 				Status:      toast.Success,
 				Title:       "42 tests passed",
 				Description: "Fixed in cart.ts · 1 line",
+				Ring:        true,
+				CloseRing:   true,
+				Steps: []toast.Step{
+					{Label: "Run checkout.spec", Status: toast.Done},
+					{Label: "Fix rounding in cart.ts", Status: toast.Done},
+				},
 				Actions: []toast.Action{
 					{Label: "View diff", Variant: toast.Secondary},
 				},

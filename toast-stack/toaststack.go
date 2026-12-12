@@ -102,7 +102,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	root := ui.Box().Style(s.Of(
 		s.Position(s.Relative), s.Width(s.Fill), s.MaxWidth(380),
-		s.Height(func() s.Length { return s.Length(stackHeight(frontOf(liveOf()), fanOf())) }),
+		s.Height(func() s.Length { return s.Length(stackHeight(frontOf(liveOf()), fanOf(), stepsOpenOf(p))) }),
 	)).Role(ui.RoleRegion).Label("Notifications")
 	root.Disabled(func() bool { return p.disabledOf() })
 	if p.disabledOf() {
@@ -130,7 +130,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// Back to front: the front card paints last, above its deck.
 		for i := len(front) - 1; i >= 0; i-- {
 			d := front[i]
-			y, scale, visible, h := place(i, fan, front)
+			y, scale, visible, h := place(i, fan, front, stepsOpenOf(p))
 			if !visible {
 				continue
 			}
@@ -142,7 +142,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				style = s.Of(style, s.Height(h))
 			}
 			ui.Box().Style(style).Children(func() {
-				toast.New(t, toast.Props{
+				card := toast.New(t, toast.Props{
 					Toast:       d,
 					StepsOpen:   p.StepsOpen,
 					OnDismiss:   dismiss,
@@ -151,6 +151,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					NoMotion:    p.NoMotion,
 					Countdown:   0.32,
 				})
+				card.Style(s.Height(s.Fill))
 			})
 		}
 	})
@@ -168,16 +169,16 @@ func frontOf(live []*toast.Data) []*toast.Data {
 
 // place is the native form of upstream's place(): a deck where the two cards
 // behind the front one peek out 8px, or a fan 8px apart showing four cards.
-func place(i int, fan bool, live []*toast.Data) (y, scale float32, visible bool, height float32) {
+func place(i int, fan bool, live []*toast.Data, stepsOpen bool) (y, scale float32, visible bool, height float32) {
 	if fan {
 		if i >= fanCount {
 			return 0, 1, false, 0
 		}
 		var off float32
 		for k := 0; k < i; k++ {
-			off += estimate(live[k]) + gap
+			off += estimate(live[k], stepsOpen) + gap
 		}
-		return off, 1, true, estimate(live[i])
+		return off, 1, true, estimate(live[i], stepsOpen)
 	}
 	j := i
 	if j > 2 {
@@ -186,10 +187,10 @@ func place(i int, fan bool, live []*toast.Data) (y, scale float32, visible bool,
 	if j == 0 {
 		return 0, 1, true, 0
 	}
-	return float32(j * peek), 1 - float32(j)*0.05, true, estimate(live[0])
+	return float32(j * peek), 1 - float32(j)*0.05, true, estimate(live[0], stepsOpen)
 }
 
-func stackHeight(live []*toast.Data, fan bool) float32 {
+func stackHeight(live []*toast.Data, fan bool, stepsOpen bool) float32 {
 	if len(live) == 0 {
 		return 0
 	}
@@ -200,11 +201,11 @@ func stackHeight(live []*toast.Data, fan bool) float32 {
 		}
 		var h float32
 		for i := 0; i < n; i++ {
-			h += estimate(live[i]) + gap
+			h += estimate(live[i], stepsOpen) + gap
 		}
 		return h - gap
 	}
-	return estimate(live[0]) + float32(min(len(live)-1, 2)*peek)
+	return estimate(live[0], stepsOpen) + float32(min(len(live)-1, 2)*peek)
 }
 
 func min(a, b int) int {
@@ -216,16 +217,16 @@ func min(a, b int) int {
 
 // estimate is the settled height of one card: its head, its opened steps and
 // its action strip. The native stack moves cards together on these heights.
-func estimate(d *toast.Data) float32 {
+func estimate(d *toast.Data, stepsOpen bool) float32 {
 	if d == nil {
 		return 0
 	}
-	head := float32(52)
+	head := float32(62)
 	if d.Deck != nil {
 		head = 72
 	}
 	h := head
-	if len(d.Steps) > 0 {
+	if stepsOpen && len(d.Steps) > 0 {
 		h += 24 + float32(len(d.Steps))*28 + 1
 	}
 	if len(d.Actions) > 0 {
@@ -233,3 +234,5 @@ func estimate(d *toast.Data) float32 {
 	}
 	return h
 }
+
+func stepsOpenOf(p Props) bool { return p.StepsOpen != nil && p.StepsOpen.Get() }

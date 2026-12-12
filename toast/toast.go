@@ -5,6 +5,7 @@
 package toast
 
 import (
+	"math"
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
@@ -105,6 +106,13 @@ type Data struct {
 	Duration    time.Duration
 	Announce    string
 	Deck        *Deck
+	// Document draws the upstream file-with-check badge used by plain
+	// job toasts in the stack.
+	Document bool
+	// CloseRing draws the 28px ring around Close used by stacked cards.
+	CloseRing bool
+	// Ring draws the outlined status disc used by stacked cards.
+	Ring bool
 }
 
 // Live holds the values that may change after the card is built. A nil signal
@@ -297,10 +305,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 		ui.Show(func() bool { return !closed.Get() }, func() {
 			// head: glyph / status mark, words, chevron, Stop or Close
 			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(12), s.Padding(16))).Children(func() {
-				if d.Deck != nil {
+				if d.Document {
+					documentGlyph(t)
+				} else if d.Deck != nil {
 					deck(t, *d.Deck, p.NoMotion)
 				} else {
-					mark(t, Status(statusOf()))
+					mark(t, Status(statusOf()), d.Ring)
 				}
 				ui.Column().Style(s.Of(s.Width(s.Fill), s.MinWidth(0), s.Gap(0))).Children(func() {
 					ui.Text(titleOf).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
@@ -358,13 +368,15 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 
 			ui.Show(func() bool { return len(actionsOf()) > 0 }, func() {
-				ui.Row().Style(s.Of(
-					s.BorderWidth(1, 0, 0, 0), divider(), s.Padding(16), s.Justify(s.End), s.Gap(8),
-					ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
-					s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
-				)).Children(func() {
-					ui.For(actionsOf, func(a Action) string { return a.Label }, func(a Action) {
-						actionButton(t, a)
+				ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
+					ui.Box().Style(s.Of(s.Height(1), s.Width(s.Fill), s.Background(dividerColor(t))))
+					ui.Row().Style(s.Of(s.Padding(16), s.Justify(s.End), s.Gap(8),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
+						s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
+					)).Children(func() {
+						ui.For(actionsOf, func(a Action) string { return a.Label }, func(a Action) {
+							actionButton(t, a)
+						})
 					})
 				})
 			})
@@ -422,9 +434,13 @@ func actionButton(t tokens.Theme, a Action) {
 
 func closeButton(t tokens.Theme, d *Data, p Props, dismiss func(DismissReason), frac *ui.Signal[float32]) {
 	timed := d.Duration > 0 && !workingOf(d, p) && d.OnStop == nil
+	style := iconButtonStyle(t)
+	if d.CloseRing {
+		style = s.Of(style, s.BorderWidth(1), s.BorderColor(t.LineStrong))
+	}
 	btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Close").OnClick(func() {
 		dismiss(CloseDismiss)
-	}).Style(iconButtonStyle(t))
+	}).Style(style)
 	btn.Children(func() {
 		if timed {
 			ring(t, frac)
@@ -467,7 +483,7 @@ func ring(t tokens.Theme, frac *ui.Signal[float32]) {
 	))
 }
 
-func mark(t tokens.Theme, st Status) {
+func mark(t tokens.Theme, st Status, ring bool) {
 	color := t.FG2
 	name := "info"
 	switch st {
@@ -482,11 +498,19 @@ func mark(t tokens.Theme, st Status) {
 	case Working:
 		color = t.AccentMark
 	}
-	ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center), s.TextColor(color))).Children(func() {
+	box := s.Of(s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center), s.TextColor(color))
+	if ring && (st == Success || st == Error || st == Warning) {
+		box = s.Of(box, s.BorderWidth(1.4), s.BorderColor(color), s.Radius(t.RadiusPill))
+	}
+	ui.Box().Style(box).Children(func() {
 		if st == Working {
 			ui.Spinner().Style(s.Width(14), s.Height(14))
 		} else {
-			ui.Icon(glyphs.Get(name, t.Style == tokens.Studio)).Style(s.Width(20), s.Height(20))
+			size := float32(20)
+			if ring {
+				size = 14
+			}
+			ui.Icon(glyphs.Get(name, t.Style == tokens.Studio)).Style(s.Width(size), s.Height(size))
 		}
 	})
 }
@@ -528,37 +552,42 @@ func step(t tokens.Theme, st Step) {
 	})
 }
 
-// deck draws a neutral hand of 12 narrow cards fanned around a 64×40 box.
-// It is locally drawn: no third-party glyph or brand artwork is embedded.
+// deck draws the upstream hand of twelve slide cards: thin rectangles fanned
+// around the point (32,56) in a 64x40 box, the drafted card in the accent and
+// the flagged card in red. Every card is a local neutral box; no SVG artwork
+// or brand mark is embedded.
 func deck(t tokens.Theme, d Deck, noMotion bool) {
 	slides := d.Slides
 	if slides <= 0 {
 		slides = 12
 	}
-	ui.Box().Style(s.Of(s.Width(64), s.Height(40), s.Position(s.Relative))).Children(func() {
-		ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(23.5), s.Top(6.5), s.Width(17), s.Height(22),
-			s.BorderWidth(1.2), s.BorderColor(t.Muted), s.Radius(t.RadiusTiny)))
-		shown := slides
-		if shown > 7 {
-			shown = 7
+	order := make([]int, 0, slides)
+	for i := range slides {
+		if i != d.Flagged && i != d.Active {
+			order = append(order, i)
 		}
 		for i := range shown {
 			idx := i
 			col := t.Faint
 			dy := float32(0)
 			switch {
-			case d.Flagged >= 0 && idx == d.Flagged:
-				col, dy = t.BadMark, -4
-			case d.Active >= 0 && idx == d.Active:
-				col, dy = t.AccentMark, -3
+			case idx == d.Flagged:
+				stroke, fill, line, lift = t.BadMark, t.BadMark, s.RGBA(255, 255, 255, 1), -4
+			case idx == d.Active:
+				stroke, fill, line, lift = t.AccentMark, alpha(t.AccentMark, 0.10), t.AccentMark, -3
 			case idx < d.Made:
-				col = t.FG2
+				stroke, line = t.FG2, alpha(t.Muted, 0.7)
 			}
 			ui.Box().Style(s.Of(
-				s.Position(s.Absolute), s.Left(26), s.Top(6), s.Width(12), s.Height(20),
-				s.Radius(t.RadiusTiny), s.BorderWidth(1.2), s.BorderColor(col),
-				s.Rotate(float32(-32+idx*64/(slides-1))), s.Y(dy),
-			))
+				s.Position(s.Absolute), s.Left(left), s.Top(top), s.Width(12), s.Height(20),
+				s.Radius(t.RadiusTiny), s.Background(fill), s.BorderWidth(1.2), s.BorderColor(stroke),
+				s.Rotate(ang), s.Y(lift),
+			)).Children(func() {
+				ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(2.5), s.Top(4), s.Width(7), s.Height(1),
+					s.Background(line)))
+				ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(2.5), s.Top(7), s.Width(8), s.Height(1),
+					s.Background(line)))
+			})
 		}
 		if d.Phase == DeckDone {
 			ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(34), s.Top(20), s.Width(13), s.Height(13),
@@ -568,6 +597,38 @@ func deck(t tokens.Theme, d Deck, noMotion bool) {
 		}
 	})
 	_ = noMotion
+}
+
+// documentGlyph is the upstream file-with-check badge used by plain job
+// toasts: a 17x22 outlined sheet with three lines and a green check disc.
+func documentGlyph(t tokens.Theme) {
+	ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.Position(s.Relative))).Children(func() {
+		ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(1), s.Top(0), s.Width(13), s.Height(17),
+			s.Radius(t.RadiusTiny), s.Background(t.FG2))).Children(func() {
+			for i, w := range []float32{5, 7, 4} {
+				ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(3), s.Top(float32(4+i*4)), s.Width(w), s.Height(1),
+					s.Background(t.Surface)))
+			}
+		})
+		ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(7), s.Top(10), s.Width(11), s.Height(11),
+			s.Radius(t.RadiusPill), s.Background(t.OKMark))).Children(func() {
+			ui.Icon(glyphs.Get("check", true)).Style(s.Width(7), s.Height(7), s.TextColor(s.RGBA(255, 255, 255, 1)))
+		})
+	})
+}
+
+func dividerColor(t tokens.Theme) s.Color {
+	if t.Style == tokens.Studio {
+		return t.Line
+	}
+	return alpha(t.FG, 0.1)
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
