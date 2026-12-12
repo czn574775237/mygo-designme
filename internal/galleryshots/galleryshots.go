@@ -10,23 +10,41 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/czn574775237/mygo-designme/answer-action-bar"
+	"github.com/czn574775237/mygo-designme/approvalqueue"
+	"github.com/czn574775237/mygo-designme/attachment-tray"
 	"github.com/czn574775237/mygo-designme/composer"
+	"github.com/czn574775237/mygo-designme/liveanswer"
+	"github.com/czn574775237/mygo-designme/parallelagents"
+	"github.com/czn574775237/mygo-designme/permissiongate"
+	"github.com/czn574775237/mygo-designme/planreview"
+	"github.com/czn574775237/mygo-designme/reasoningtrail"
+	"github.com/czn574775237/mygo-designme/response-versions"
 	"github.com/czn574775237/mygo-designme/statuspill"
+	"github.com/czn574775237/mygo-designme/terminal-stream"
 	"github.com/czn574775237/mygo-designme/thinking"
+	"github.com/czn574775237/mygo-designme/toast"
+	"github.com/czn574775237/mygo-designme/toast-stack"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// Selection identifies one of the 18 exported combinations.
+// Selection identifies one of the exported combinations.
 type Selection struct {
 	Component string
 	Style     tokens.Style
 	Mode      tokens.Mode
 }
 
-// Components are the E0 components, in gallery order.
-var Components = []string{"status-pill", "thinking", "composer"}
+// Components are the gallery components, in gallery order.
+var Components = []string{
+	"status-pill", "thinking", "composer",
+	"approval-queue", "permission-gate", "plan-review",
+	"attachment-tray", "answer-action-bar", "response-versions",
+	"live-answer", "reasoning-trail", "parallel-agents",
+	"toast", "toast-stack", "terminal-stream",
+}
 
 // Key is suitable for ui.DynamicOn: changing any field rebuilds the stage.
 type Key struct {
@@ -83,6 +101,30 @@ func Demo(t tokens.Theme, component string) {
 			ShowDictate: true,
 			Bubbles:     bubbles,
 		})
+	case "approval-queue":
+		approvalqueue.GalleryDemo(t)
+	case "permission-gate":
+		permissiongate.GalleryDemo(t)
+	case "plan-review":
+		planreview.GalleryDemo(t)
+	case "attachment-tray":
+		attachmenttray.GalleryDemo(t)
+	case "answer-action-bar":
+		answeractionbar.GalleryDemo(t)
+	case "response-versions":
+		responseversions.GalleryDemo(t)
+	case "live-answer":
+		liveanswer.GalleryDemo(t)
+	case "reasoning-trail":
+		reasoningtrail.GalleryDemo(t)
+	case "parallel-agents":
+		parallelagents.GalleryDemo(t)
+	case "toast":
+		toast.GalleryDemo(t)
+	case "toast-stack":
+		toaststack.GalleryDemo(t)
+	case "terminal-stream":
+		terminalstream.GalleryDemo(t)
 	default:
 		panic("galleryshots: unknown component " + component)
 	}
@@ -110,7 +152,7 @@ func Render(sel Selection) *image.RGBA {
 	return ui.Render(ShotView(sel), 1440, 900, 1)
 }
 
-// WriteShots exports all 18 combinations under outDir, in
+// WriteShots exports all combinations under outDir, in
 // <component>/<style>-<mode>.png form.
 func WriteShots(outDir string) error {
 	for _, name := range Components {
