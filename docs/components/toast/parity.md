@@ -77,3 +77,21 @@ JSON records 60Hz WAAPI samples separately.
 
 Copy and demo text come from the upstream MIT source. The glyph is locally
 drawn neutral cards; no Figma, folder or other brand artwork is used.
+
+## Per-node font audit (E0 basis)
+
+`ui.NewTester` renders the real `toast.StageDemo`, `tt.Find` locates each
+node, and ink/mean-stroke are compared with the exact upstream soft/light
+crop at 190 (core ink) and 220 (strict face cut). Full table and outline
+hashes: [`proof/font/lane4-audit.md`](../../../proof/font/lane4-audit.md).
+
+| Node | Upstream 190 | Real 190 | Δ190 ink/avg | Upstream 220 | Real 220 | Δ220 ink/avg | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| title 13px/500 | 742/67.45 | 608/60.80 | -18.1%/-9.9% | 846/76.91 | 683/68.30 | -19.3%/-11.2% | FAIL ink |
+| description 12px/400 | 564/51.27 | 492/41.00 | -12.8%/-20.0% | 712/64.73 | 591/49.25 | -17.0%/-23.9% | FAIL |
+| Skip 12.5px/500 | 122/9.38 | 132/10.15 | +8.2%/+8.2% | 136/10.46 | 148/11.38 | +8.8%/+8.8% | PASS |
+
+The real title node equals an isolated Inter 500 render at 13px exactly
+(683/68.30 at 220); the bundled Inter 500 outline hash matches upstream
+WOFF2. The 19% upstream-vs-native gap is Chromium-vs-Core-Text rasterization
+at 13px, not a weight or face mismatch. Nothing was tuned to clear the gate.

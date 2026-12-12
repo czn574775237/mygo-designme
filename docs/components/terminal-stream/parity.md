@@ -67,3 +67,28 @@ screenshot sequence, so no 60fps claim is made for the strip itself.
 ## License / brand
 
 Copy and log text are upstream MIT demo text. No brand artwork is embedded.
+
+## Per-node font audit (E0 basis)
+
+`ui.NewTester` renders the real `terminalstream.StageDemo`; `tt.Find`
+locates each node and ink/mean-stroke are compared with the upstream
+soft/light crop at 190 and 220. Full table, crops and outline hashes:
+[`proof/font/lane4-audit.md`](../../../proof/font/lane4-audit.md).
+
+| Node | Up 190 / real | Δ190 | Up 220 / real | Δ220 | Result |
+| --- | --- | --- | --- | --- | --- |
+| Passed 12px/400 | 154/17.11 vs 207/23.00 | +34.4%/+34.4% | 194/19.40 vs 588/42.00 | +203.1%/+116.5% | reported¹ |
+| Exit tag 11.5px/500 | 0/0.00 vs 0/0.00 | — | 45/5.62 vs 55/6.11 | +22.2%/+8.6% | reported¹ |
+| fold button 12px/400 | 269/29.89 vs 324/36.00 | +20.4%/+20.4% | 345/38.33 vs 411/45.67 | +19.1%/+19.1% | FAIL |
+| agent note 12.5px/400 | 1746/54.56 vs 2034/63.56 | +16.5%/+16.5% | 2189/68.41 vs 2351/73.47 | +7.4%/+7.4% | FAIL ink 190 |
+| summary 13px/400 | 288/32.00 vs 460/46.00 | +59.7%/+43.8% | 344/38.22 vs 502/50.20 | +45.9%/+31.3% | FAIL |
+
+¹ Tinted chip backgrounds have a red channel below 220 and are counted as
+ink; those rows are evidence, not gated. The upstream `Passed` text computes
+to `--dm-fg2` in the live page while native uses `--dm-ok` per
+`terminal-stream.css:94`; recorded, not tuned.
+
+The isolated Inter 400 render equals the real fold/summary nodes exactly at
+220; the bundled Inter 400/500 WOFF2 outline hashes match, so the FAIL rows
+are rasterization and tabular-numeric differences, not a face mismatch. The
+`Exit 1` tag was corrected to upstream `designme.css:206` (11.5px/500).

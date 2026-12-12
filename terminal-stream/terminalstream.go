@@ -476,8 +476,8 @@ func command(t tokens.Theme, e Entry, p Props, l Labels, openOf func(int) bool, 
 						ui.Icon(glyphs.Get("check", studio)).Style(s.Width(10), s.Height(10), s.TextColor(t.OKMark))
 					})
 				case Failed:
-					ui.Text(fmt.Sprintf("Exit %d", e.ExitCode)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.FontSize(12), s.NoWrap(true), s.Padding(0, 4), s.Radius(t.RadiusTag),
+					ui.Text(fmt.Sprintf("Exit %d", e.ExitCode)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(11.5), s.NoWrap(true), s.Height(20), s.Padding(0, 7), s.Radius(t.RadiusTag),
 						s.Background(t.BadBg), s.TextColor(t.Bad),
 					))
 				case Stopped:
