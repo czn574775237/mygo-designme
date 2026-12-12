@@ -1,0 +1,17 @@
+{
+  "component": "thinking",
+  "scenario": "step-loop",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [],
+  "frameCount": 522,
+  "spanSeconds": 10.050798892974854,
+  "fps": 51.9,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:28:51.645Z"
+}

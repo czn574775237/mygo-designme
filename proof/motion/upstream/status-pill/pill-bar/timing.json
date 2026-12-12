@@ -1,0 +1,26 @@
+{
+  "component": "status-pill",
+  "scenario": "pill-bar",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 500,
+      "click": "[data-v=\"bar\"]"
+    },
+    {
+      "at": 1500,
+      "click": "[data-v=\"pill\"]"
+    }
+  ],
+  "frameCount": 24,
+  "spanSeconds": 1.3107481002807617,
+  "fps": 18.3,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:28:22.728Z"
+}

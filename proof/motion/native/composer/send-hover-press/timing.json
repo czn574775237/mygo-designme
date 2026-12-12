@@ -1,0 +1,15 @@
+{
+  "component": "composer",
+  "scenario": "send-hover-press",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 90,
+  "durationMs": 1500,
+  "actions": [
+    "type",
+    "hover",
+    "press",
+    "release"
+  ],
+  "capturedAt": "2026-12-12T10:38:18Z"
+}

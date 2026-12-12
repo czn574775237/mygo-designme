@@ -1,0 +1,26 @@
+{
+  "component": "thinking",
+  "scenario": "fold-unfold",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 1200,
+      "click": ".tk-h"
+    },
+    {
+      "at": 2300,
+      "click": ".tk-h"
+    }
+  ],
+  "frameCount": 136,
+  "spanSeconds": 3.242255926132202,
+  "fps": 41.9,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:28:38.993Z"
+}

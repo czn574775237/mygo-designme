@@ -1,0 +1,26 @@
+{
+  "component": "composer",
+  "scenario": "attachment-appear",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 500,
+      "click": ".cpx-add"
+    },
+    {
+      "at": 1100,
+      "click": ".pp-plus [data-add=\"file\"]"
+    }
+  ],
+  "frameCount": 79,
+  "spanSeconds": 2.2282021045684814,
+  "fps": 35.5,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:29:04.103Z"
+}

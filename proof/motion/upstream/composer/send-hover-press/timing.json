@@ -1,0 +1,34 @@
+{
+  "component": "composer",
+  "scenario": "send-hover-press",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 400,
+      "type": "Tighten the spacing on the plan cards"
+    },
+    {
+      "at": 1200,
+      "hover": ".cpx-send"
+    },
+    {
+      "at": 1600,
+      "down": ".cpx-send"
+    },
+    {
+      "at": 1900,
+      "up": true
+    }
+  ],
+  "frameCount": 23,
+  "spanSeconds": 0.6070749759674072,
+  "fps": 37.9,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:29:00.872Z"
+}

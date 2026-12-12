@@ -1,0 +1,17 @@
+{
+  "component": "status-pill",
+  "scenario": "state-loop",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [],
+  "frameCount": 367,
+  "spanSeconds": 8.116834163665771,
+  "fps": 45.2,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:28:31.840Z"
+}

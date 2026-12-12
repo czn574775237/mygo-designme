@@ -1,0 +1,112 @@
+# composer parity
+
+Upstream: `packages/react/src/components/composer/{Composer.tsx,composer.css}`
+at `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`.
+Baselines: [`reference/upstream/composer/`](../../../reference/upstream/composer/),
+native: [`shots/composer/`](../../../shots/composer/), provenance:
+[`provenance.json`](../../../reference/upstream/provenance.json).
+
+## Static comparison
+
+| Aspect | Upstream | Native |
+| --- | --- | --- |
+| Text | 14px/1.5, 54–160px, padding 14/16/4 | same |
+| Box | radius 14 (squircle 22) + layered shadow | radius 22 (Soft), 0 (Blueprint), 16 (Studio) |
+| Attachments | 16px 16px 0, chips | 4px gap above the field |
+| Toolbar | 4px 16px 16px, 32px icon buttons | same |
+| Menus | 264px, radio rows with label + detail + check | 264px, radio rows with label + detail + check |
+| Send | 32px accent circle, `↑`, disabled until text/file | same, native button with accessible name |
+| Busy | Send→Stop (square) | same |
+| Dictation | red dot, clock, Cancel, Done | same |
+| Placeholder / ADD / MODES copy | upstream text | copied verbatim |
+
+## Differences (not hidden)
+
+- Upstream's text field has no visible border; the port draws a native
+  `ui.TextArea`. Its border is set to width 0.
+- Upstream's thread is a stack of chat bubbles with avatars and file cards;
+  the port renders the same copy as plain text lines. No avatar artwork is
+  reproduced (that would be DesignMe art).
+- Upstream menus open below/above according to space and are clamped to the
+  window; MyGo's `MenuBase` handles placement with its own rules.
+- The upstream attach menu offers a Figma frame using the Figma brand icon;
+  the port uses a locally drawn generic frame mark, with the same label and
+  detail text. No brand graphics are bundled.
+- Upstream's send button is disabled with upstream's `--dm-dis` styling; the
+  port uses MyGo's disabled state plus a soft fill.
+- Upstream's textarea grows by measuring `scrollHeight`; the port uses
+  `ui.TextArea.Lines(1,7)` plus min/max height. Very long lines wrap
+  differently.
+- Dictation seconds follow a native clock in the gallery demo; upstream's
+  demo counts with `useSeconds`.
+
+## Motion proof
+
+| Scenario | Upstream | Native |
+| --- | --- | --- |
+| mode switch | [`video`](../../../proof/motion/upstream/composer/mode-switch/video.mp4) · [`strip`](../../../proof/motion/upstream/composer/mode-switch/strip.png) · [`timing`](../../../proof/motion/upstream/composer/mode-switch/timing.json) | [`video`](../../../proof/motion/native/composer/mode-switch/video.mp4) · [`strip`](../../../proof/motion/native/composer/mode-switch/strip.png) · [`timing`](../../../proof/motion/native/composer/mode-switch/timing.json) |
+| send hover/press | [`video`](../../../proof/motion/upstream/composer/send-hover-press/video.mp4) · [`strip`](../../../proof/motion/upstream/composer/send-hover-press/strip.png) · [`timing`](../../../proof/motion/upstream/composer/send-hover-press/timing.json) | [`video`](../../../proof/motion/native/composer/send-hover-press/video.mp4) · [`strip`](../../../proof/motion/native/composer/send-hover-press/strip.png) · [`timing`](../../../proof/motion/native/composer/send-hover-press/timing.json) |
+| attachment appear | [`video`](../../../proof/motion/upstream/composer/attachment-appear/video.mp4) · [`strip`](../../../proof/motion/upstream/composer/attachment-appear/strip.png) · [`timing`](../../../proof/motion/upstream/composer/attachment-appear/timing.json) | [`video`](../../../proof/motion/native/composer/attachment-appear/video.mp4) · [`strip`](../../../proof/motion/native/composer/attachment-appear/strip.png) · [`timing`](../../../proof/motion/native/composer/attachment-appear/timing.json) |
+
+Upstream menu rows glide in Studio (30ms stagger) and fade without blur;
+MyGo's `MenuBase` popup uses a single `s.Enter` with opacity/y/scale. The
+stagger is not reproduced.
+
+## State × style × theme matrix
+
+| State | Style | Mode | Upstream | Native | Note |
+| --- | --- | --- | --- | --- | --- |
+| empty draft | blueprint | light | [frame](../../../reference/upstream/composer/blueprint-light.png) | [frame](../../../shots/composer/blueprint-light.png) | settled demo state; static baseline |
+| empty draft | blueprint | dark | [frame](../../../reference/upstream/composer/blueprint-dark.png) | [frame](../../../shots/composer/blueprint-dark.png) | settled demo state; static baseline |
+| empty draft | soft | light | [frame](../../../reference/upstream/composer/soft-light.png) | [frame](../../../shots/composer/soft-light.png) | settled demo state; static baseline |
+| empty draft | soft | dark | [frame](../../../reference/upstream/composer/soft-dark.png) | [frame](../../../shots/composer/soft-dark.png) | settled demo state; static baseline |
+| empty draft | studio | light | [frame](../../../reference/upstream/composer/studio-light.png) | [frame](../../../shots/composer/studio-light.png) | settled demo state; static baseline |
+| empty draft | studio | dark | [frame](../../../reference/upstream/composer/studio-dark.png) | [frame](../../../shots/composer/studio-dark.png) | settled demo state; static baseline |
+| typed draft | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| typed draft | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| typed draft | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| typed draft | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| typed draft | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| typed draft | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| busy / stop | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment loading | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| attachment error | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| context menu | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| mode menu | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| dictating | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | blueprint | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | blueprint | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | soft | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+| disabled | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |

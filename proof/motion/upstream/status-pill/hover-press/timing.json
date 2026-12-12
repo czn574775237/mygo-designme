@@ -1,0 +1,30 @@
+{
+  "component": "status-pill",
+  "scenario": "hover-press",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 400,
+      "hover": ".spl-pill"
+    },
+    {
+      "at": 900,
+      "down": ".spl-pill"
+    },
+    {
+      "at": 1200,
+      "up": true
+    }
+  ],
+  "frameCount": 29,
+  "spanSeconds": 0.8431692123413086,
+  "fps": 34.4,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:28:34.392Z"
+}

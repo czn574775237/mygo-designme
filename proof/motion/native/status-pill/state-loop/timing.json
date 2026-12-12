@@ -1,0 +1,15 @@
+{
+  "component": "status-pill",
+  "scenario": "state-loop",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 120,
+  "durationMs": 2000,
+  "actions": [
+    "state=thinking",
+    "state=working",
+    "state=waiting",
+    "state=done"
+  ],
+  "capturedAt": "2026-12-12T10:38:12Z"
+}

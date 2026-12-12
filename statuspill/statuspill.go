@@ -1,0 +1,318 @@
+// Package statuspill is the native port of DesignMe's StatusPill: one live
+// line for what the agent is doing now, as a pill or as a bar with a track.
+package statuspill
+
+import (
+	"time"
+
+	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/motion"
+	"github.com/czn574775237/mygo-designme/tokens"
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+// State picks the glyph and color, as StatusPillState upstream.
+type State string
+
+const (
+	Idle     State = "idle"
+	Thinking State = "thinking"
+	Reading  State = "reading"
+	Working  State = "working"
+	Waiting  State = "waiting"
+	Done     State = "done"
+)
+
+// Variant is the upstream pill or bar shape.
+type Variant string
+
+const (
+	Pill Variant = "pill"
+	Bar  Variant = "bar"
+)
+
+// File is the small file chip after the label.
+type File struct {
+	Name string
+	Type string
+}
+
+// Action is the button at the end of a line that needs the person.
+type Action struct {
+	Label   string
+	OnClick func()
+}
+
+// Live holds the values that may change after the view is made. Every field
+// is optional; a nil signal means the corresponding static Props field.
+type Live struct {
+	Variant  *ui.Signal[Variant]
+	State    *ui.Signal[State]
+	Label    *ui.Signal[string]
+	Meta     *ui.Signal[string]
+	Progress *ui.Signal[float32] // percent, 0..100
+	Disabled *ui.Signal[bool]
+}
+
+// Props is the static configuration of the status line.
+type Props struct {
+	Variant  Variant
+	State    State
+	Label    string
+	Meta     string
+	File     *File
+	Action   *Action
+	Progress float32
+	Disabled bool
+	Live     *Live
+}
+
+func isLive(st State) bool {
+	return st == Thinking || st == Reading || st == Working
+}
+
+func (p Props) state() func() State {
+	return func() State {
+		if p.Live != nil && p.Live.State != nil {
+			return p.Live.State.Get()
+		}
+		return p.State
+	}
+}
+
+func (p Props) label() func() string {
+	return func() string {
+		if p.Live != nil && p.Live.Label != nil {
+			return p.Live.Label.Get()
+		}
+		return p.Label
+	}
+}
+
+func (p Props) meta() func() string {
+	return func() string {
+		if p.Live != nil && p.Live.Meta != nil {
+			return p.Live.Meta.Get()
+		}
+		return p.Meta
+	}
+}
+
+func (p Props) progress() func() float32 {
+	return func() float32 {
+		if p.Live != nil && p.Live.Progress != nil {
+			return p.Live.Progress.Get()
+		}
+		return p.Progress
+	}
+}
+
+var shimmerFrames = []ui.Keyframe{{Value: 0.58}, {At: 900 * time.Millisecond, Value: 1}}
+
+// New builds the status line. It runs once; changes arrive through Props.Live.
+func New(t tokens.Theme, p Props) ui.Element {
+	if p.Variant == "" {
+		p.Variant = Pill
+	}
+	if p.State == "" {
+		p.State = Idle
+	}
+
+	variantOf := func() Variant {
+		if p.Live != nil && p.Live.Variant != nil {
+			return p.Live.Variant.Get()
+		}
+		return p.Variant
+	}
+	barOf := func() bool { return variantOf() == Bar }
+	stateOf := p.state()
+	labelOf := p.label()
+	metaOf := p.meta()
+	progressOf := p.progress()
+
+	studio := t.Style == tokens.Studio
+	rowH := float32(18)
+	if p.Action != nil {
+		rowH = 28
+	}
+	pillH := float32(40)
+	gap := float32(9)
+	leftPad, rightPad := float32(14), float32(6)
+	fontSize := float32(13.5)
+	shadow := t.ShadowAttr()
+	if studio {
+		pillH = 36
+		gap = 8
+		leftPad, rightPad = 13, 4
+		fontSize = 13
+		// Studio's pill is a hairline card with a short shadow (upstream
+		// 0 0 0 1px rgba(0,0,0,.035) in light, .05 in dark).
+		hair := s.RGBA(0, 0, 0, 0.035)
+		if t.Mode == tokens.Dark {
+			hair = s.RGBA(255, 255, 255, 0.05)
+		}
+		shadow = s.Shadow(
+			s.BoxShadow{Spread: 1, Color: hair},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+		)
+	}
+	base := s.Of(
+		ui.Animate(motion.Transition(t, "base", ui.Transition{Width: true, Height: true, Colors: true, Radius: true})),
+		s.Background(t.Surface),
+		shadow,
+		s.FontSize(fontSize),
+		s.NoWrap(true),
+	)
+
+	shape := s.Dynamic(func() s.Attr {
+		if barOf() {
+			return s.Of(s.Width(300), s.Height(rowH+45), s.Radius(t.RadiusCard))
+		}
+		return s.Of(s.Height(pillH), s.Radius(t.RadiusPill))
+	})
+
+	rowStyle := s.Of(s.Align(s.Center), s.Gap(gap), s.Height(rowH), s.Dynamic(func() s.Attr {
+		if barOf() {
+			return s.Of(s.Width(s.Fill), s.Padding(0, t.Space4, 0, t.Space4))
+		}
+		return s.Padding(0, rightPad, 0, leftPad)
+	}))
+
+	root := ui.Box().BaseStyle(base).Style(shape).Role(ui.RoleStatus).Label("Agent status")
+	if p.Live != nil && p.Live.Disabled != nil {
+		root.Disabled(p.Live.Disabled)
+	} else if p.Disabled {
+		root.Disabled(true)
+	}
+	root.Children(func() {
+		ui.Row().Style(rowStyle).Children(func() {
+			ui.DynamicOn(stateOf, func(st State) {
+				glyph(t, st)
+			})
+
+			// Live states shimmer in the upstream CSS. A Show keeps the
+			// pulsing opacity out of the label's static style.
+			ui.Show(func() bool { return isLive(stateOf()) && t.Style != tokens.Blueprint }, func() {
+				pulse := ui.Keyframes(shimmerFrames, ui.KeyframeOptions{Repeat: ui.RepeatForever, NonMotion: true})
+				ui.Text(labelOf).Style(s.TextColor(t.FG), ui.LiveOpacity(pulse)).
+					ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
+			}, func() {
+				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Dynamic(func() s.Attr {
+					if stateOf() == Idle {
+						return s.TextColor(t.FG2)
+					}
+					return s.TextColor(t.FG)
+				})).Role(ui.RoleText).Style(s.MaxLines(1))
+			})
+
+			if p.File != nil {
+				fileChip(t, *p.File)
+			}
+
+			ui.Show(func() bool { return metaOf() != "" }, func() {
+				ui.Text(metaOf).Style(s.TextColor(t.Muted))
+			})
+
+			if p.Action != nil {
+				action := *p.Action
+				ui.Show(barOf, func() {
+					ui.Box().Style(s.Grow(1))
+				})
+				if studio {
+					ui.Button(action.Label).Label(action.Label).OnClick(func() {
+						if action.OnClick != nil {
+							action.OnClick()
+						}
+					}).Style(s.Of(
+						s.Height(28), s.Padding(0, 12), s.Radius(t.RadiusPill), s.FontSize(13),
+						s.Background(t.Ink), s.TextColor(t.OnButton),
+						s.Hover(s.Background(t.FG2)),
+					))
+				} else {
+					ui.Button(action.Label).Label(action.Label).OnClick(func() {
+						if action.OnClick != nil {
+							action.OnClick()
+						}
+					}).Style(s.Of(
+						s.Height(28), s.Padding(0, 14), s.Radius(t.RadiusPill), s.FontSize(13),
+						s.Background(t.Accent), s.TextColor(t.OnAccent),
+						s.Hover(s.Background(t.Accent2)),
+					))
+				}
+			}
+		})
+
+		ui.Show(barOf, func() {
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(t.Space4), s.Right(t.Space4), s.Bottom(t.Space4), s.Height(3),
+				s.Radius(2), s.Background(t.Rail), s.Overflow(s.Clip),
+			)).Children(func() {
+				ui.Box().Style(s.Of(
+					ui.Animate(motion.Transition(t, "slow", ui.Transition{Width: true})),
+					s.Height(s.Fill),
+					s.Width(func() s.Length {
+						v := progressOf()
+						if v < 0 {
+							v = 0
+						}
+						if v > 100 {
+							v = 100
+						}
+						return s.Percent(v)
+					}),
+					s.Background(t.AccentMark), s.Radius(2),
+				))
+			})
+		})
+	})
+	return root
+}
+
+func glyph(t tokens.Theme, st State) {
+	color := t.FG
+	switch st {
+	case Idle:
+		color = t.Faint
+		ui.Icon(glyphs.Get("dot", t.Style == tokens.Studio)).Style(s.Width(6), s.Height(6), s.TextColor(color))
+		return
+	case Waiting:
+		color = t.WarnMark
+	case Done:
+		color = t.OKMark
+	case Working:
+		color = t.AccentMark
+	}
+	box := ui.Box().Style(s.Of(
+		s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center), s.TextColor(color),
+		ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true, Pose: true})),
+		s.Enter(s.Opacity(0), s.Scale(0.6)), s.Exit(s.Opacity(0)),
+	))
+	box.Children(func() {
+		switch st {
+		case Thinking:
+			ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+		case Reading:
+			ui.Icon(glyphs.Get("radar", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+		case Working:
+			ui.Spinner().Style(s.Width(12), s.Height(12), s.TextColor(color)).Label("Working")
+		case Waiting:
+			ui.Icon(glyphs.Get("clock", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+		case Done:
+			ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+		}
+	})
+}
+
+func fileChip(t tokens.Theme, f File) {
+	ui.Row().Style(s.Of(
+		s.Height(24), s.Gap(4), s.Padding(0, 6), s.Radius(t.RadiusTag),
+		s.Background(t.Chip), s.FontSize(12), s.TextColor(t.FG2),
+	)).Children(func() {
+		if f.Type != "" {
+			ui.Text(f.Type).Style(s.FontSize(10), s.FontWeight(t.WeightMedium), s.TextColor(t.Muted))
+		}
+		ui.Text(f.Name)
+	})
+}
