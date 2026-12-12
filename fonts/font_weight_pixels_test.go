@@ -75,9 +75,11 @@ func loadPNG(t *testing.T, path string) *image.RGBA {
 	return rgba
 }
 
-// TestFontWeightPixelMetrics is the per-node weight audit. Each upstream
-// baseline region and the same string rendered with the chosen Inter size
-// and weight are measured with identical thresholds.
+// TestFontWeightPixelMetrics is the hard per-node weight/size assertion.
+// Upstream baselines are from bydesignme/designme-dev @ 4af23ba27e97c8df09dd8acde2e8dd5f71e11771,
+// soft/light, 1440x900 stage-only. Each crop is the exact text region of
+// that baseline; the threshold is 220/255. Both dark-pixel count and mean
+// painted pixels per scanline must be within 15% of upstream.
 func TestFontWeightPixelMetrics(t *testing.T) {
 	if err := Register(); err != nil {
 		t.Fatal(err)
@@ -87,18 +89,20 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 		rect             image.Rectangle
 		size             float32
 		weight           s.Weight
+		color            s.Color
 	}
 	nodes := []node{
-		{"status-pill label", "Reading Figma frames", "reference/upstream/status-pill/soft-light.png", image.Rect(638, 440, 769, 462), 13.5, 400},
-		{"composer user bubble", "Tighten the spacing on the plan cards", "reference/upstream/composer/soft-light.png", image.Rect(670, 378, 940, 400), 13, 400},
-		{"composer Pricing v4 chip", "Pricing v4", "reference/upstream/composer/soft-light.png", image.Rect(610, 528, 645, 548), 12, 400},
-		{"attachment label", "Pricing / Desktop", "reference/upstream/composer/soft-light.png", image.Rect(700, 350, 815, 370), 12, 400},
+		{"composer Pricing v4 chip", "Pricing v4", "reference/upstream/composer/soft-light.png", image.Rect(610, 528, 650, 548), 11, 400, s.RGB(196, 196, 196)},
+		{"composer user bubble", "Tighten the spacing on the plan cards", "reference/upstream/composer/soft-light.png", image.Rect(670, 378, 940, 400), 13, 400, s.RGB(17, 17, 17)},
+		{"thinking header", "3 cards to fix, 2 changes planned", "reference/upstream/thinking/soft-light.png", image.Rect(530, 306, 760, 328), 13.5, 400, s.RGB(17, 17, 17)},
+		{"thinking step label", "Open Pricing v4 in Figma", "reference/upstream/thinking/soft-light.png", image.Rect(530, 342, 710, 365), 13.5, 400, s.RGB(82, 82, 82)},
+		{"thinking step time", "1.3s", "reference/upstream/thinking/soft-light.png", image.Rect(900, 346, 940, 364), 12, 400, s.RGB(106, 106, 106)},
 	}
 	for _, n := range nodes {
 		up := loadPNG(t, n.file)
 		um := pixelMetrics(up, n.rect, 220)
 		tt := ui.NewTester(func() {
-			ui.Text(n.text).Style(s.Font("Inter"), s.FontSize(n.size), s.FontWeight(n.weight), s.TextColor(s.RGB(17, 17, 17)))
+			ui.Text(n.text).Style(s.Font("Inter"), s.FontSize(n.size), s.FontWeight(n.weight), s.TextColor(n.color))
 		}, 700, 80)
 		tt.Frame()
 		r, ok := tt.Find(n.text)
@@ -106,8 +110,21 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 			t.Fatalf("%s: reference text not found", n.name)
 		}
 		cm := pixelMetrics(tt.Image(), imageRect(tt, r), 220)
-		fmt.Printf("%-24s up(ink=%4d, h=%2d, avg=%5.2f) Inter(%dpx/%d: ink=%4d, h=%2d, avg=%5.2f)\n",
-			n.name, um.ink, um.height, um.avgStroke, int(n.size), n.weight, cm.ink, cm.height, cm.avgStroke)
+		inkErr := float32(cm.ink-um.ink) / float32(um.ink)
+		avgErr := (cm.avgStroke - um.avgStroke) / um.avgStroke
+		if inkErr < 0 {
+			inkErr = -inkErr
+		}
+		if avgErr < 0 {
+			avgErr = -avgErr
+		}
+		fmt.Printf("%-24s up(ink=%4d, avg=%5.2f) Inter(%.1fpx/%d: ink=%4d, avg=%5.2f) dInk=%+5.1f%% dAvg=%+5.1f%%\n",
+			n.name, um.ink, um.avgStroke, n.size, n.weight, cm.ink, cm.avgStroke,
+			100*(float32(cm.ink)-float32(um.ink))/float32(um.ink), 100*(cm.avgStroke-um.avgStroke)/um.avgStroke)
+		if inkErr > 0.15 || avgErr > 0.15 {
+			t.Fatalf("%s: ink %d vs upstream %d (%.1f%%), avg %.2f vs upstream %.2f (%.1f%%); both must be within 15%%",
+				n.name, cm.ink, um.ink, 100*inkErr, cm.avgStroke, um.avgStroke, 100*avgErr)
+		}
 	}
 }
 

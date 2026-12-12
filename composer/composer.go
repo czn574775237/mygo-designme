@@ -383,7 +383,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 			ctx := ui.MenuBase(ctxOpen)
 			ctx.Trigger.Label("What the agent works on").Style(chipStyle(t)).Children(func() {
 				ui.Icon(glyphs.Get(ctxOpt.Icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
-				ui.Text(ctxOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.TextColor(t.FG2))
+				ui.Text(ctxOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
 				ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 			})
 			ctx.Popup(func(panel ui.Element) {

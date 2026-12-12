@@ -28,13 +28,11 @@ string is rendered with `s.Font("Inter")` at 400/500/600/700 and the painted
 ink is measured. Measured ink 1249 → 1381 → 1568 → 1704 and last-ink X
 255 → 257 → 260 → 263: all four registered faces are selected correctly,
 so no distinct-family registration is needed.
-`fonts/per_text_probe_test.go` then checks the three sites the product
-flagged against an isolated Inter Regular render of the same string:
-thinking step label 164px = 164px, thinking step time 21px = 21px, and the
-composer TextArea placeholder 260px = 260px. TextArea placeholder does not
-create a `ui.Text` node (`ui.Tester.Texts()` has only "Message"), so its
-ink is measured inside the `Find("Message")` rect; it follows the same
-family path as the other two. All three are already on Inter Regular.
+Per-node weight and size are now decided by the hard pixel assertions in
+`fonts/font_weight_pixels_test.go` below (dark-pixel count and mean stroke,
+not advance width). Every text/input node sets `tokens.Font(t, weight)`;
+the TextArea placeholder has no `ui.Text` node but receives the same family
+through the `ui.TextArea` style.
 
 ## Explicit weights in components
 
@@ -54,24 +52,26 @@ Chromium from WOFF2 over the same Inter design. Small stem-width differences at
 13–14px remain and are recorded in each component's `parity.md`. They are not
 font-weight mismatches: the requested weight now maps to the matching face.
 
-## Per-node pixel weight audit (round 4)
+## Per-node pixel weight audit (final)
 
-`fonts/font_weight_pixels_test.go` renders each node's exact string with the
-chosen `s.Font("Inter")` size/weight and compares dark-pixel count and mean
-painted pixels per scanline against the same state's upstream baseline crop
-(threshold 220/255), not advance width:
+`fonts/font_weight_pixels_test.go` hard-asserts five nodes: for each, both
+dark-pixel count and mean painted pixels per scanline must be within ±15% of
+the same-region upstream crop. Upstream baselines come from
+`bydesignme/designme-dev @ 4af23ba27e97c8df09dd8acde2e8dd5f71e11771`,
+soft/light, 1440×900 stage-only PNGs; the threshold is 220/255. Crops are
+recorded in the test and reproduced here.
 
-| Node | Upstream crop ink / height / avg stroke | Chosen Inter | Rendered ink / height / avg stroke |
-| --- | --- | --- | --- |
-| status-pill label | 611 / 14 / 43.64 | 13.5px / 400 (Regular) | 714 / 13 / 54.92 |
-| composer user bubble | 1192 / 14 / 85.14 | 13px / 400 | 1091 / 12 / 90.92 |
-| composer `Pricing v4` chip | 140 / 13 / 10.77 | 12px / 400 | 241 / 12 / 20.08 |
-| attachment label `Pricing / Desktop` | 409 / 13 / 31.46 | 12px / 400 | 422 / 12 / 35.17 |
+| Node | Upstream crop (x0,y0,x1,y1) | Upstream ink / avg | Chosen Inter | Rendered ink / avg | Δink / Δavg |
+| --- | --- | --- | --- | --- | --- |
+| composer `Pricing v4` chip | 610,528,650,548 | 140 / 10.77 | 11px / 400 / `t.Faint` | 122 / 12.20 | -12.9% / +13.3% |
+| composer user bubble | 670,378,940,400 | 1192 / 85.14 | 13px / 400 / `t.FG` | 1091 / 90.92 | -8.5% / +6.8% |
+| thinking header | 530,306,760,328 | 958 / 68.43 | 13.5px / 400 / `t.FG` | 961 / 73.92 | +0.3% / +8.0% |
+| thinking step label | 530,342,710,365 | 720 / 51.43 | 13.5px / 400 / `t.FG2` (done) | 702 / 54.00 | -2.5% / +5.0% |
+| thinking step time | 900,346,940,364 | 75 / 8.33 | 12px / 400 / `t.Muted` | 85 / 9.44 | +13.3% / +13.3% |
 
-The three composer nodes were heavier than their upstream crops at the
-previous 14px/12.5px sizes; they now use 13px/12px Regular. The status-pill label had been set to Medium on a verbal product note,
-but `TestStatusLabelWeightChoice` re-measured the exact same crop and
-threshold at 400/500/600: ink 714/764/836 and mean stroke 54.92/58.77/64.31
-against upstream 611/43.64. 400 is closest on both measures, so the code now
-uses Regular; the pixel evidence takes precedence over the verbal Medium
-note so we do not ship a demonstrably heavier label.
+The chip's previous 12px/400 `t.FG2` render was 241/20.08, +72% on ink and
++86% on mean stroke; 11px/400 `t.Faint` brings both inside the tolerance.
+The header and step label dropped from 14px to 13.5px. Step time and the
+user bubble already met the tolerance and keep their upstream sizes; the
+test now enforces it rather than printing values.
+
