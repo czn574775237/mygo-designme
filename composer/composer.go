@@ -307,6 +307,7 @@ func endDictation(p Props, keep bool) {
 
 func iconButtonStyle(t tokens.Theme) s.Attr {
 	return s.Of(
+		tokens.Font(t, t.WeightRegular),
 		s.Width(32), s.Height(32), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2),
 		s.Background(s.Transparent),
@@ -316,6 +317,7 @@ func iconButtonStyle(t tokens.Theme) s.Attr {
 
 func chipStyle(t tokens.Theme) s.Attr {
 	return s.Of(
+		tokens.Font(t, t.WeightRegular),
 		s.Height(32), s.Padding(0, t.Space3), s.Gap(6), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.FontSize(13), s.TextColor(t.FG2),
 		s.Background(s.Transparent),
@@ -328,13 +330,13 @@ func menuStyle(t tokens.Theme) s.Attr {
 		ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
 		s.Enter(s.Opacity(0), s.Y(-6), s.Scale(0.96)), s.Exit(s.Opacity(0)),
 		s.Width(264), s.Padding(4), s.Background(t.Surface), s.Radius(t.RadiusCard),
-		t.ShadowAttr(), s.FontSize(13),
+		t.ShadowAttr(), s.FontSize(13), tokens.Font(t, t.WeightRegular),
 	)
 }
 
 func menuItem(t tokens.Theme, o Option, selected bool, index int) func() {
 	return func() {
-		ui.Row().Style(s.Of(
+		ui.Row().Style(s.Of(tokens.Font(t, t.WeightRegular),
 			s.Gap(8), s.Padding(8), s.Radius(t.RadiusSm), s.Align(s.Center),
 			ui.Animate(&ui.Transition{Animation: ui.Animation{
 				Duration: motion.Animation(t, "in").Duration, Ease: motion.Ease(t),
@@ -570,6 +572,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 		cardWidth = 300
 	}
 	card := s.Of(
+		tokens.Font(t, t.WeightRegular),
 		s.MaxWidth(cardWidth), s.Align(s.Start), s.Padding(t.Space4),
 		s.Background(t.Hover), s.Radius(t.RadiusCard),
 		s.FontSize(14), s.LineHeight(1.45), s.TextColor(t.FG),
@@ -595,6 +598,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 
 func messageChip(t tokens.Theme, a Attachment) {
 	ui.Row().Style(s.Of(
+		tokens.Font(t, t.WeightRegular),
 		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(chipRadius(t)),
 		s.Background(t.Surface),
 		s.FontSize(12.5), s.FontWeight(s.Regular), s.TextColor(t.FG),

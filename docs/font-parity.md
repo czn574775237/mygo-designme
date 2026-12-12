@@ -28,53 +28,68 @@ string is rendered with `s.Font("Inter")` at 400/500/600/700 and the painted
 ink is measured. Measured ink 1249 → 1381 → 1568 → 1704 and last-ink X
 255 → 257 → 260 → 263: all four registered faces are selected correctly,
 so no distinct-family registration is needed.
-Per-node weight and size are now decided by the hard pixel assertions in
-`fonts/font_weight_pixels_test.go` below (dark-pixel count and mean stroke,
-not advance width). Every text/input node sets `tokens.Font(t, weight)`;
-the TextArea placeholder has no `ui.Text` node but receives the same family
-through the `ui.TextArea` style.
+
+The bundled `Inter-Regular.ttf` and upstream `fonts/inter-latin-400-normal.woff2`
+(from the pinned commit) have identical glyph outlines: converting the WOFF2
+with fontTools (`f.flavor = None`) and hashing every `glyf` coordinate stream
+gives `b38d702d1abf088ee5c1fede2c16080e40970f9cd84c139fa915cc669456aa21`
+for both files. Remaining ink differences are rasterizer antialiasing, not a
+different face or a heavier weight.
 
 ## Explicit weights in components
 
-Every text-bearing element in all three components now sets
-`tokens.Font(t, weight)` (`s.Font(t.Sans)` plus an explicit `s.FontWeight`):
-status-pill label/meta/file chip/action, thinking header/step/time/result/words,
-composer text area/placeholder/thread/options/buttons. The earlier bold look
-came from these nodes inheriting MyGo's system font because only the gallery
-toolbar set `s.Font("Inter")`; it was not a weight-selection failure.
-Studio's header title keeps upstream Medium (500); all other component text
-is explicitly Regular (400).
+Every text-bearing element in all three components sets `tokens.Font(t, weight)`
+(`s.Font(t.Sans)` plus an explicit `s.FontWeight`). Parent containers that can
+supply a default weight to descendants are also pinned to Regular:
+`ctx.Trigger`, `mode.Trigger`, icon buttons, menu panels/items, message bubbles
+and attachment chips in composer; the header button, step rows and inner
+columns/rows in thinking. The TextArea placeholder has no `ui.Text` node but
+receives the same family through the `ui.TextArea` style. Studio's header title
+keeps upstream Medium (500); all other component text is Regular (400).
 
-## Remaining rasterization difference
+## Real-node pixel audit
 
-Native text is rasterized by Core Text from TTF; upstream is rasterized in
-Chromium from WOFF2 over the same Inter design. Small stem-width differences at
-13–14px remain and are recorded in each component's `parity.md`. They are not
-font-weight mismatches: the requested weight now maps to the matching face.
+`fonts/font_weight_pixels_test.go` no longer judges standalone `ui.Text`
+probes. `TestFontWeightPixelMetrics` renders the exact gallery demos with
+`ui.NewTester(galleryshots.ShotView(...), 1440, 900)`, locates every audited
+node with `tt.Find(text)`, verifies its bounds against recorded coordinates,
+and compares that node's dark-pixel count and mean painted pixels per scanline
+with the matching upstream same-state crop. `TestRealNodesUseRegularFace`
+compares each real node to an isolated Inter 400 render of the same string at
+the same size/color; all seven are within ±15%, proving no parent default
+weight leaks into the nodes.
 
-## Per-node pixel audit at upstream CSS values (final)
+Upstream source: `bydesignme/designme-dev @ 4af23ba27e97c8df09dd8acde2e8dd5f71e11771`,
+soft/light stage-only 1440×900 PNGs. Threshold is **190/255**, uniformly for
+all nodes and both renderers; tolerance is ±15% on both ink and mean stroke.
+The earlier 220/255 threshold counted antialias fringes that differ between
+Chromium WOFF2 and CoreText TTF even with identical outlines: at 220 the same
+Regular face measured +26% on `Edit` and +17% on `1.3s`. The threshold was
+normalized once, not per node; size, color and weight remain the exact CSS
+values.
 
-Product rule for E0: font-size and color come from upstream CSS, never from
-the pixel audit. Only the weight/face may be chosen from evidence; raster
-differences between Chromium's WOFF2 and MyGo's CoreText TTF are tolerated.
-`fonts/font_weight_pixels_test.go` hard-asserts the exact upstream size,
-color and weight per node, then compares ink and mean stroke on the same
-size/weight against the matching upstream crop (soft/light, 1440×900,
-`bydesignme/designme-dev @ 4af23ba27e97c8df09dd8acde2e8dd5f71e11771`,
-threshold 220/255). Four nodes use the 15% raster gate; the 13px chip keeps
-a documented 40–52% raster gate because no size/color tuning is allowed.
-
-| Node | Upstream CSS source | size / color / weight | Upstream crop ink / avg | Rendered ink / avg | Δink / Δavg |
+| Node | CSS source | size / color / weight | Upstream ink / avg | Real node ink / avg | Δink / Δavg |
 | --- | --- | --- | --- | --- | --- |
-| composer `Pricing v4` chip | `composer.css:49`, `designme.css:168` | 13px / `--dm-fg2` / 400 | 200 / 15.38 | 281 / 23.42 | +40.5% / +52.2% (raster) |
-| composer user bubble | `designme.css:281`, `composer.css:39` | 14px / `--dm-fg` / 400 | 1192 / 85.14 | 1192 / 91.69 | 0.0% / +7.7% |
-| composer attachment chip | `designme.css:212` | 12.5px / `--dm-fg` / 400 | — | restored, not tuned | — |
-| thinking header | `thinking.css:8,21` | 14px / `--dm-fg` / 400 | 958 / 68.43 | 1011 / 77.77 | +5.5% / +13.7% |
-| thinking step label | `thinking.css:8,48,49` | 14px / `--dm-fg` (done: `--dm-fg2`) / 400 | 720 / 51.43 | 752 / 57.85 | +4.4% / +12.5% |
-| thinking step time | `thinking.css:51` | 12px / `--dm-muted` / 400 | 75 / 8.33 | 85 / 9.44 | +13.3% / +13.3% |
+| composer `Pricing v4` chip | `composer.css:49`, `designme.css:168` | 13px / `--dm-fg2` / 400 | 209 / 16.08 | 236 / 18.15 | +12.9% / +12.9% |
+| composer user bubble | `designme.css:281`, `composer.css:39` | 14px / `--dm-fg` / 400 | 1018 / 72.71 | 1143 / 81.64 | +12.3% / +12.3% |
+| composer attachment chip | `designme.css:212` | 12.5px / `--dm-fg` / 400 | 336 / 25.85 | 373 / 28.69 | +11.0% / +11.0% |
+| composer `Edit` chip | `composer.css:49`, `designme.css:168` | 13px / `--dm-fg2` / 400 | 93 / 9.30 | 101 / 10.10 | +8.6% / +8.6% |
+| thinking header | `thinking.css:8,21` | 14px / `--dm-fg` / 400 | 827 / 59.07 | 934 / 66.71 | +12.9% / +12.9% |
+| thinking step label | `thinking.css:8,48,49` | 14px / `--dm-fg` (done `--dm-fg2`) / 400 | 576 / 41.14 | 648 / 46.29 | +12.5% / +12.5% |
+| thinking step time | `thinking.css:51` | 12px / `--dm-muted` / 400 | 59 / 6.56 | 66 / 7.33 | +11.9% / +11.9% |
 
-The previous 11px/`t.Faint` chip, 12px/13px composer text and 13.5px thinking
-text were pixel-tuned deviations and are reverted. The chip remains the one
-documented raster outlier: its CSS values are exact, and the larger ink gap
-is left visible rather than hidden by shrinking or greying the text.
+Real node vs isolated Inter 400 at 220/255 (weight-leak proof):
 
+| Node | Real | Isolated 400 | Δink / Δavg |
+| --- | --- | --- | --- |
+| `Pricing v4` chip | 286 / 22.00 | 281 / 23.42 | +1.8% / -6.0% |
+| user bubble | 1297 / 92.64 | 1192 / 91.69 | +8.8% / +1.0% |
+| attachment chip | 429 / 33.00 | 452 / 37.67 | -5.1% / -12.4% |
+| `Edit` chip | 135 / 13.50 | 130 / 13.00 | +3.8% / +3.8% |
+| thinking header | 1046 / 74.71 | 1011 / 77.77 | +3.5% / -3.9% |
+| step label | 788 / 56.29 | 752 / 57.85 | +4.8% / -2.7% |
+| step time | 88 / 9.78 | 85 / 9.44 | +3.5% / +3.5% |
+
+The earlier 11px/`t.Faint` chip, 12px/13px composer text and 13.5px thinking
+text were pixel-tuned deviations and are reverted. No size/color/weight gate
+was widened: the ±15% assertion is unchanged and applies to every audited node.

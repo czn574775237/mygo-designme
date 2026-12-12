@@ -91,9 +91,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 	doneOf := func() bool { return !runningOf() && len(stepsOf()) > 0 }
 
 	studio := t.Style == tokens.Studio
-	root := ui.Box().Style(s.Of(s.Width(420), s.FontSize(14), s.LineHeight(1.5)))
+	root := ui.Box().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Width(420), s.FontSize(14), s.LineHeight(1.5)))
 	if studio {
-		root.Style(s.Of(t.CardStyle(), s.Width(420), s.FontSize(14), s.LineHeight(1.5), s.Overflow(s.Clip)))
+		root.Style(s.Of(tokens.Font(t, t.WeightRegular), t.CardStyle(), s.Width(420), s.FontSize(14), s.LineHeight(1.5), s.Overflow(s.Clip)))
 	}
 	root.Children(func() {
 		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle thinking steps").Expanded(openSig).OnClick(func() {
@@ -103,6 +103,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				p.OnOpenChange(v)
 			}
 		}).Style(s.Of(
+			tokens.Font(t, t.WeightRegular),
 			s.Width(s.Fill), s.Padding(6, t.Space2), s.Gap(10), s.Align(s.Center),
 			s.Radius(t.RadiusSm), s.Background(s.Transparent), s.TextColor(t.FG),
 			s.FontWeight(t.WeightRegular),
@@ -130,6 +131,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		ui.Show(openSig, func() {
 			list := ui.Column().Style(s.Of(
+				tokens.Font(t, t.WeightRegular),
 				s.Gap(0), s.Padding(6, 0, 0, 0),
 				s.When(studio, s.Of(s.Padding(10, t.Space4), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line))),
 			))
@@ -264,6 +266,7 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 		enter = s.Of(s.Opacity(0), s.ClipInset(s.Inset{Top: 100, Percent: true}))
 	}
 	root := ui.Row().Style(s.Of(
+		tokens.Font(t, t.WeightRegular),
 		ui.Animate(&ui.Transition{Animation: ui.Animation{
 			Duration: motion.ExactDuration(t, "step-enter"), Ease: motion.Ease(t),
 		}, Opacity: true, Position: true, ClipInset: true}),
@@ -319,8 +322,8 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 			}
 		})
 
-		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
-			ui.Row().Style(s.Of(s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
+		ui.Column().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Grow(1), s.Gap(0))).Children(func() {
+			ui.Row().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
 				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 					s.When(st.State == Done, s.TextColor(t.FG2))))
 				if st.State == Done && st.Time != "" {
