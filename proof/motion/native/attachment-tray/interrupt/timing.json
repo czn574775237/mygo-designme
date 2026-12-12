@@ -1,0 +1,14 @@
+{
+  "component": "attachment-tray",
+  "scenario": "interrupt",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 48,
+  "durationMs": 800,
+  "actions": [
+    "add sample files",
+    "remove all"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:16:31Z"
+}

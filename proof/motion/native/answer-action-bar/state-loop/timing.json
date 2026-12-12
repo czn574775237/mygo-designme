@@ -1,0 +1,15 @@
+{
+  "component": "answer-action-bar",
+  "scenario": "state-loop",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 48,
+  "durationMs": 800,
+  "actions": [
+    "next version",
+    "regenerate",
+    "previous version"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:16:37Z"
+}

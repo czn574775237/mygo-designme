@@ -1,0 +1,26 @@
+{
+  "component": "answer-action-bar",
+  "scenario": "enter-exit",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 250,
+      "click": ".aab-re"
+    },
+    {
+      "at": 1800,
+      "click": ".aab-prev"
+    }
+  ],
+  "frameCount": 165,
+  "spanSeconds": 2.8832309246063232,
+  "fps": 56.9,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T13:19:29.097Z"
+}

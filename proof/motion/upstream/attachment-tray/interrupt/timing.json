@@ -1,0 +1,30 @@
+{
+  "component": "attachment-tray",
+  "scenario": "interrupt",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 250,
+      "click": ".atx-sample"
+    },
+    {
+      "at": 600,
+      "click": ".atx-it .ib"
+    },
+    {
+      "at": 900,
+      "click": ".atx-it .ib"
+    }
+  ],
+  "frameCount": 113,
+  "spanSeconds": 2.366583824157715,
+  "fps": 47.3,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T13:17:42.408Z"
+}

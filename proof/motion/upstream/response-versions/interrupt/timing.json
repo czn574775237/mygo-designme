@@ -1,0 +1,30 @@
+{
+  "component": "response-versions",
+  "scenario": "interrupt",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 250,
+      "click": ".rvx-re"
+    },
+    {
+      "at": 500,
+      "click": ".rvx-prev"
+    },
+    {
+      "at": 900,
+      "click": ".rvx-re"
+    }
+  ],
+  "frameCount": 100,
+  "spanSeconds": 1.9165990352630615,
+  "fps": 51.7,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T13:21:04.910Z"
+}
