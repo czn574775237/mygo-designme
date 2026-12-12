@@ -38,10 +38,10 @@ func buildOutput() []Line {
 	return append(out, Line{Text: "✓ built in 6.1s", Tone: OK})
 }
 
-// GalleryDemo is the settled upstream moment: install, build, a failing test,
+// demoProps is the settled upstream run: install, build, a failing test,
 // the agent's fix, and the passing test, with Passed in the header.
-func GalleryDemo(t tokens.Theme) {
-	New(t, Props{
+func demoProps() Props {
+	return Props{
 		CWD:    "~/acme/web",
 		Status: RunPassed,
 		Entries: []Entry{
@@ -71,11 +71,18 @@ func GalleryDemo(t tokens.Theme) {
 			}},
 		},
 		Summary: "Ran 3 commands",
-	})
+	}
 }
 
-// StageDemo is the 440px centred stage used by the native shot exporter.
+func GalleryDemo(t tokens.Theme) { New(t, demoProps()) }
+
+// StageDemo is the 440px centred stage used by the native shot exporter. The
+// upstream baseline is captured before its foot folds open, so the static
+// stage omits that strip and lets the build rows show at the top of the log.
 func StageDemo(t tokens.Theme) func() {
+	p := demoProps()
+	p.Summary = "-"
+	p.PinScroll = 121
 	return func() {
 		ui.Box().Style(s.Of(
 			s.Width(s.Fill), s.Height(s.Fill), s.Background(t.Page),
@@ -83,7 +90,7 @@ func StageDemo(t tokens.Theme) func() {
 			s.Align(s.Center), s.Justify(s.Center),
 		)).Children(func() {
 			ui.Box().Style(s.Of(s.Width(440), s.Align(s.Center))).Children(func() {
-				GalleryDemo(t)
+				New(t, p)
 			})
 		})
 	}

@@ -118,6 +118,9 @@ type Props struct {
 	Labels   Labels
 	Disabled bool
 	Live     *Live
+	// PinScroll parks the log at a fixed offset instead of following its end.
+	// The static proof uses it to match upstream's captured build-row view.
+	PinScroll float32
 }
 
 func (p Props) entriesOf() []Entry {
@@ -215,7 +218,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	studio := t.Style == tokens.Studio
 	blueprint := t.Style == tokens.Blueprint
 	root := ui.Box().Style(s.Of(
-		s.Width(s.Fill), s.MaxHeight(420), s.Overflow(s.Clip),
+		s.Width(s.Fill), s.Height(420), s.MaxHeight(420), s.Overflow(s.Clip),
 		s.Background(t.Surface), s.Radius(t.RadiusCard),
 	)).Role(ui.RoleRegion).Label("Terminal output")
 	root.Disabled(p.Disabled)
@@ -262,29 +265,34 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// the log: commands, notes and edits, each with a rail on its left
 		log := ui.Column().Style(s.Of(
 			s.Padding(8, 0), s.Gap(4), s.Justify(s.Start),
-			s.Height(295), s.Overflow(s.Scroll),
-		)).Role(ui.RoleLog).Label("Terminal output").FollowEnd()
+			s.Height(s.Fill), s.MinHeight(0), s.Overflow(s.Scroll),
+		)).Role(ui.RoleLog).Label("Terminal output")
 		log.Children(func() {
-			ui.For(func() []Entry { return p.entriesOf() }, func(e Entry) string {
-				if e.Kind == NoteEntry {
-					return e.Text
-				}
-				if e.Kind == EditEntry {
-					return e.File
-				}
-				return e.Command
-			}, func(e Entry) {
-				switch e.Kind {
-				case NoteEntry:
-					note(t, e, p.statusOf() == RunRunning)
-				case EditEntry:
-					edit(t, e, l, studio)
-					_ = blueprint
-				default:
-					command(t, e, p, l, openOf, toggle, studio, blueprint)
-				}
+			ui.Column().Style(s.Of(s.Gap(4), s.Y(-p.PinScroll))).Children(func() {
+				ui.For(func() []Entry { return p.entriesOf() }, func(e Entry) string {
+					if e.Kind == NoteEntry {
+						return e.Text
+					}
+					if e.Kind == EditEntry {
+						return e.File
+					}
+					return e.Command
+				}, func(e Entry) {
+					switch e.Kind {
+					case NoteEntry:
+						note(t, e, p.statusOf() == RunRunning)
+					case EditEntry:
+						edit(t, e, l, studio)
+						_ = blueprint
+					default:
+						command(t, e, p, l, openOf, toggle, studio, blueprint)
+					}
+				})
 			})
 		})
+		if p.PinScroll <= 0 {
+			log.FollowEnd()
+		}
 
 		// the foot folds in once the run is over
 		ui.Show(func() bool { return p.statusOf() != RunRunning && p.Summary != "-" }, func() {
@@ -441,10 +449,10 @@ func edit(t tokens.Theme, e Entry, l Labels, studio bool) {
 						return
 					}
 					ui.Text(line[:1]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Font(t.Mono), s.FontSize(12), s.TextColor(mark),
+						s.Font(t.Mono), s.FontSize(12), s.NoWrap(true), s.TextColor(mark),
 					))
 					ui.Text(line[1:]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Font(t.Mono), s.FontSize(12), s.TextColor(t.FG2),
+						s.Font(t.Mono), s.FontSize(12), s.NoWrap(true), s.TextColor(t.FG2),
 					))
 				})
 			}

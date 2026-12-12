@@ -78,7 +78,7 @@ and outline hashes: [`proof/font/lane4-audit.md`](../../../proof/font/lane4-audi
 | Node | Real 190 | Isolated 190 | Δ190 | Real 220 | Isolated 220 | Δ220 | Upstream raw 190/220 | Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Passed tag 12px/400 | 109/12.11 | 98/10.89 | +11.2% | 109/12.11 | 98/10.89 | +11.2% | 0/0.00 / 0/0.00 | PASS |
-| Exit tag 11.5px/500 | 0/0.00 | 0/0.00 | +0.0% | 54/6.75 | 57/6.33 | +5.3% | 0/0.00 / 45/5.62 | PASS |
+| Exit tag 11.5px/500 | 0/0.00 | 0/0.00 | +0.0% | 55/6.11 | 57/6.33 | +3.5% | 0/0.00 / 45/5.62 | PASS |
 | fold button 12px/400 | 263/29.22 | 260/28.89 | +1.2% | 263/29.22 | 260/28.89 | +1.2% | 210/23.33 / 210/23.33 | PASS |
 | agent note 12.5px/400 | 1371/44.23 | 1371/44.23 | +0.0% | 1371/44.23 | 1371/44.23 | +0.0% | 1116/36.00 / 1116/36.00 | PASS |
 | summary 13px/400 | 235/26.11 | 235/26.11 | +0.0% | 235/26.11 | 235/26.11 | +0.0% | 13/1.44 / 13/1.44 | PASS |
@@ -94,10 +94,15 @@ evidence note in `proof/font/lane4-audit.md`.
 Component-level side-by-side crop:
 [`lane4-terminal-stream-soft-light-pair.png`](../../../proof/structure/lane4-terminal-stream-soft-light-pair.png).
 
+Build-row crop from the upstream static baseline:
+[`lane4-terminal-stream-upstream-build-block-soft-light.png`](../../../proof/structure/lane4-terminal-stream-upstream-build-block-soft-light.png),
+[`soft-dark`](../../../proof/structure/lane4-terminal-stream-upstream-build-block-soft-dark.png).
+
 | Structure | Upstream | Native |
 | --- | --- | --- |
 | header icon | 14px terminal box with `>_` | local `terminalGlyph()` SVG, 14px stroke 1.4 |
 | copy icon | 14px two-sheet copy mark | local `copyGlyph()` SVG, 14px stroke 1.4 |
+| build rows | four `dist/...` rows at y=303-381, mono 12px/21.6px, 40px left inset, 1px rail | same rows at y=303-381; static stage pins the log at 121px (`Props.PinScroll`) with the foot folded, so the block is visible in all six states |
 | folded build output | `--dm-row` tint, `--dm-r-sm` radius, 8px side padding, 21.6px line height | rounded `t.Row` block at 16px inset with `s.Padding(0, 8)`; fold button hover uses 4% FG |
 | diff line background | add 10% green, delete 10% red, 1px/8px padding, clipped block | `alpha(t.OK, 0.10)` / `alpha(t.Bad, 0.10)`, `s.Padding(1, 8)`, `s.Clip` |
 | diff line text | first letter in the tone, rest `--dm-fg2`, mono 12px | first rune in `t.OK`/`t.Bad`, remainder `t.FG2`, mono 12px |

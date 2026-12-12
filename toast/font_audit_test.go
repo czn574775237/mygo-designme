@@ -151,7 +151,9 @@ func TestLane4FontAudit(t *testing.T) {
 		{"terminal-stream", "Exit tag", "Exit 1", "reference/upstream/terminal-stream/soft-light.png", image.Rect(848, 399, 890, 410), 11.5, th.WeightMedium, th.Bad, terminalstream.StageDemo},
 		{"terminal-stream", "fold button", "Show 3 more lines", "reference/upstream/terminal-stream/soft-light.png", image.Rect(558, 421, 663, 430), 12, th.WeightRegular, th.Muted, terminalstream.StageDemo},
 		{"terminal-stream", "agent note", "The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts.", "reference/upstream/terminal-stream/soft-light.png", image.Rect(540, 534, 924, 566), 12.5, th.WeightRegular, th.FG2, terminalstream.StageDemo},
-		{"terminal-stream", "summary", "Ran 3 commands", "reference/upstream/terminal-stream/soft-light.png", image.Rect(541, 629, 646, 641), 13, th.WeightRegular, th.FG, terminalstream.StageDemo},
+		{"terminal-stream", "summary", "Ran 3 commands", "reference/upstream/terminal-stream/soft-light.png", image.Rect(541, 629, 646, 641), 13, th.WeightRegular, th.FG, func(t tokens.Theme) func() {
+			return func() { terminalstream.GalleryDemo(t) }
+		}},
 	}
 
 	// Hard fact: upstream WOFF2 and the bundled TTF have identical glyph
