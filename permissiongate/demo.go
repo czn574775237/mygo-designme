@@ -2,12 +2,9 @@ package permissiongate
 
 import "github.com/czn574775237/mygo-designme/tokens"
 
-// GalleryDemo builds the asking state of upstream permission-gate.html's
-// preview before its scripted story runs: Read frames and Edit frames ticked,
-// Publish library left off with its Risky tag. Copy is transcribed from
-// components/permission-gate.md's example (MIT licensed upstream demo code).
-func GalleryDemo(t tokens.Theme) {
-	New(t, Props{
+// StageProps is the accepted asking state, shared by the gallery and shots.
+func StageProps(t tokens.Theme) Props {
+	return Props{
 		Title:    "Allow the agent to edit Figma?",
 		Subtitle: "It needs this to apply the pricing fixes",
 		Scopes: []Scope{
@@ -26,5 +23,13 @@ func GalleryDemo(t tokens.Theme) {
 		DeclinedTitle:   "The agent will skip the Figma edits",
 		DeclinedDetail:  "It will list the fixes in chat instead",
 		DeclinedSummary: "Nothing allowed in Figma",
-	})
+	}
+}
+
+// GalleryDemo builds the asking state of upstream permission-gate.html's
+// preview before its scripted story runs: Read frames and Edit frames ticked,
+// Publish library left off with its Risky tag. Copy is transcribed from
+// components/permission-gate.md's example (MIT licensed upstream demo code).
+func GalleryDemo(t tokens.Theme) {
+	New(t, StageProps(t))
 }

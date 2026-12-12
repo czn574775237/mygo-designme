@@ -102,29 +102,29 @@ func Demo(t tokens.Theme, component string) {
 			Bubbles:     bubbles,
 		})
 	case "approval-queue":
-		approvalqueue.GalleryDemo(t)
+		approvalqueue.New(t, approvalqueue.StageProps(t))
 	case "permission-gate":
-		permissiongate.GalleryDemo(t)
+		permissiongate.New(t, permissiongate.StageProps(t))
 	case "plan-review":
-		planreview.GalleryDemo(t)
+		planreview.New(t, planreview.StageProps(t))
 	case "attachment-tray":
-		attachmenttray.GalleryDemo(t)
+		attachmenttray.New(t, attachmenttray.StageProps(t))
 	case "answer-action-bar":
-		answeractionbar.GalleryDemo(t)
+		answeractionbar.New(t, answeractionbar.StageProps(t))
 	case "response-versions":
-		responseversions.GalleryDemo(t)
+		responseversions.New(t, responseversions.StageProps(t))
 	case "live-answer":
-		liveanswer.GalleryDemo(t)
+		liveanswer.New(t, liveanswer.StageProps(t))
 	case "reasoning-trail":
-		reasoningtrail.GalleryDemo(t)
+		reasoningtrail.New(t, reasoningtrail.StageProps(t))
 	case "parallel-agents":
-		parallelagents.GalleryDemo(t)
+		parallelagents.New(t, parallelagents.StageProps(t))
 	case "toast":
-		toast.GalleryDemo(t)
+		toast.New(t, toast.StageProps(t))
 	case "toast-stack":
-		toaststack.GalleryDemo(t)
+		toaststack.New(t, toaststack.StageProps(t))
 	case "terminal-stream":
-		terminalstream.GalleryDemo(t)
+		terminalstream.New(t, terminalstream.StageProps(t))
 	default:
 		panic("galleryshots: unknown component " + component)
 	}

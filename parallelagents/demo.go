@@ -37,15 +37,20 @@ var demoLanes = []AgentLane{
 	},
 }
 
-// GalleryDemo is the settled upstream preview: all three agents finished,
-// with Pause all gone and the two hand-offs already delivered.
-func GalleryDemo(t tokens.Theme) {
+// StageProps is the accepted finished run used by the gallery and shots.
+func StageProps(t tokens.Theme) Props {
 	paused := ui.NewSignal(false)
-	New(t, Props{
+	return Props{
 		Lanes:          demoLanes,
 		Seconds:        21,
 		Relayed:        []string{"researcher>designer", "designer>reviewer"},
 		OnPausedChange: paused.Set,
 		Settled:        true,
-	})
+	}
+}
+
+// GalleryDemo is the settled upstream preview: all three agents finished,
+// with Pause all gone and the two hand-offs already delivered.
+func GalleryDemo(t tokens.Theme) {
+	New(t, StageProps(t))
 }

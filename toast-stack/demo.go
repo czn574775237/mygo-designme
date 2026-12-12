@@ -7,10 +7,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GalleryDemo is the settled moment in the upstream story: three cards fanned
-// out under the pointer, the newest (42 tests passed) at the foot.
-func GalleryDemo(t tokens.Theme) {
-	New(t, Props{
+// StageProps is the accepted fanned stack shared by the gallery and shots.
+func StageProps(t tokens.Theme) Props {
+	return Props{
 		Expanded: ui.NewSignal(true),
 		NoMotion: true,
 		Toasts: []*toast.Data{
@@ -59,8 +58,11 @@ func GalleryDemo(t tokens.Theme) {
 				Announce: "42 tests passed. Fixed in cart.ts.",
 			},
 		},
-	})
+	}
 }
+
+// GalleryDemo builds the accepted settled state through the shared props.
+func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }
 
 // StageDemo is the 440px centred stage used by the native shot exporter.
 func StageDemo(t tokens.Theme) func() {

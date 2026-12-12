@@ -27,10 +27,9 @@ func sameStrings(a, b []string) bool {
 	return true
 }
 
-// GalleryDemo is the upstream response-versions demo at its settled frame:
-// the first answer has been written, one regenerate has produced the second,
-// and the pager shows 2 / 2. Regenerate writes the next pool entry.
-func GalleryDemo(t tokens.Theme) {
+// StageProps is the accepted settled frame shared by the gallery and shots:
+// two versions, pager at 2 / 2.
+func StageProps(t tokens.Theme) Props {
 	versions := ui.NewSignalFunc([]string{pool[0], pool[1]}, sameStrings)
 	version := ui.NewSignal(1)
 	streaming := ui.NewSignal(false)
@@ -71,7 +70,7 @@ func GalleryDemo(t tokens.Theme) {
 		cancels = append(cancels, c.After(260*time.Millisecond, tick))
 	}
 
-	New(t, Props{
+	return Props{
 		Prompt:       "Write a headline for the pricing page",
 		Versions:     versions.Peek(),
 		Version:      version.Peek(),
@@ -80,5 +79,8 @@ func GalleryDemo(t tokens.Theme) {
 			Version: version, Versions: versions,
 			Streaming: streaming, Status: status,
 		},
-	})
+	}
 }
+
+// GalleryDemo builds the accepted settled state through the shared props.
+func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }

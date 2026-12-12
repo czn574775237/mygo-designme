@@ -23,9 +23,9 @@ import (
 )
 
 var demos = map[string]func(tokens.Theme){
-	"attachment-tray":   attachmenttray.GalleryDemo,
-	"answer-action-bar": answeractionbar.GalleryDemo,
-	"response-versions": responseversions.GalleryDemo,
+	"attachment-tray":   func(t tokens.Theme) { attachmenttray.New(t, attachmenttray.StageProps(t)) },
+	"answer-action-bar": func(t tokens.Theme) { answeractionbar.New(t, answeractionbar.StageProps(t)) },
+	"response-versions": func(t tokens.Theme) { responseversions.New(t, responseversions.StageProps(t)) },
 }
 
 func stage(t tokens.Theme, inner func()) {

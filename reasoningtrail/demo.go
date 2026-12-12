@@ -28,9 +28,10 @@ var demoEdits = []Edit{
 	{File: "Button.tsx", Detail: "1 line", Removed: []string{"color: #8a8a8a;"}, Added: []string{"color: var(--text-dim);"}},
 }
 
-// GalleryDemo is the settled upstream preview, starting on the plan view.
-func GalleryDemo(t tokens.Theme) {
-	New(t, Props{
+// StageProps is the accepted settled plan view with the grey rail, shared by
+// the gallery and every shot exporter.
+func StageProps(t tokens.Theme) Props {
+	return Props{
 		Running:     false,
 		Seconds:     6,
 		Plan:        demoPlan,
@@ -39,5 +40,10 @@ func GalleryDemo(t tokens.Theme) {
 		Edits:       demoEdits,
 		DefaultView: ViewPlan,
 		Settled:     true,
-	})
+	}
+}
+
+// GalleryDemo is the settled upstream preview, starting on the plan view.
+func GalleryDemo(t tokens.Theme) {
+	New(t, StageProps(t))
 }

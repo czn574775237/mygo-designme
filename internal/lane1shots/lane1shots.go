@@ -25,11 +25,11 @@ var Components = []string{"approval-queue", "permission-gate", "plan-review"}
 func Demo(t tokens.Theme, name string) {
 	switch name {
 	case "approval-queue":
-		approvalqueue.GalleryDemo(t)
+		approvalqueue.New(t, approvalqueue.StageProps(t))
 	case "permission-gate":
-		permissiongate.GalleryDemo(t)
+		permissiongate.New(t, permissiongate.StageProps(t))
 	case "plan-review":
-		planreview.GalleryDemo(t)
+		planreview.New(t, planreview.StageProps(t))
 	default:
 		panic("lane1shots: unknown component " + name)
 	}

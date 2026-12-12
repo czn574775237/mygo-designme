@@ -13,10 +13,9 @@ var samples = []File{
 	{ID: "signups", Name: "signups.csv", Size: 3.2e5, Progress: 100, Detail: "1,204 rows"},
 }
 
-// GalleryDemo is the upstream attachment-tray demo at its settled frame:
-// three sample files have uploaded and the agent has read each one. The
-// sample link replays the upload so the intermediate states can be inspected.
-func GalleryDemo(t tokens.Theme) {
+// StageProps is the accepted settled upload state shared by the gallery and
+// every shot exporter. The sample link still replays the upload.
+func StageProps(t tokens.Theme) Props {
 	files := ui.NewSignalFunc(append([]File(nil), samples...), sameFiles)
 	dragging := ui.NewSignal(false)
 	var cancels []func()
@@ -69,7 +68,7 @@ func GalleryDemo(t tokens.Theme) {
 		}
 	}
 
-	New(t, Props{
+	return Props{
 		Files:   files.Peek(),
 		Title:   "Drop files here",
 		Action:  &Link{Label: "add sample files", OnClick: replay},
@@ -85,8 +84,11 @@ func GalleryDemo(t tokens.Theme) {
 			files.Set(out)
 		},
 		Live: &Live{Files: files, Dragging: dragging},
-	})
+	}
 }
+
+// GalleryDemo builds the accepted settled state through the shared props.
+func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }
 
 // GalleryDemoUploading freezes the upstream replay mid-upload: first file at
 // 42%, two files read. Used for component-level divider/rail proof frames.

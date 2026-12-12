@@ -6,10 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// GalleryDemo is the settled baseline moment: the check stopped on slide 7,
-// so the card is the problem with its fix. The copy is the upstream demo's.
-func GalleryDemo(t tokens.Theme) {
-	New(t, Props{
+// StageProps is the accepted settled slide-7 state shared by the gallery,
+// the shot exporter and the native motion tools.
+func StageProps(t tokens.Theme) Props {
+	return Props{
 		DefaultStepsOpen: false,
 		NoMotion:         true,
 		Countdown:        0,
@@ -31,8 +31,11 @@ func GalleryDemo(t tokens.Theme) {
 			Announce: "Slide 7 doesn’t match the sheet. Fix slide 7 or skip it.",
 			Deck:     &Deck{Phase: DeckChecking, Slides: 12, Made: 12, Active: 6, Flagged: 6},
 		},
-	})
+	}
 }
+
+// GalleryDemo builds the accepted settled state through the shared props.
+func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }
 
 // StageDemo is the 440px centred stage used by the native shot exporter.
 // The coordinator registers GalleryDemo in the shared gallery after merge.

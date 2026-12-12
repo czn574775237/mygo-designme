@@ -24,11 +24,11 @@ var components = []string{"live-answer", "reasoning-trail", "parallel-agents"}
 func demo(t tokens.Theme, name string) {
 	switch name {
 	case "live-answer":
-		liveanswer.GalleryDemo(t)
+		liveanswer.New(t, liveanswer.StageProps(t))
 	case "reasoning-trail":
-		reasoningtrail.GalleryDemo(t)
+		reasoningtrail.New(t, reasoningtrail.StageProps(t))
 	case "parallel-agents":
-		parallelagents.GalleryDemo(t)
+		parallelagents.New(t, parallelagents.StageProps(t))
 	default:
 		log.Fatalf("unknown component %s", name)
 	}

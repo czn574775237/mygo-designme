@@ -49,10 +49,9 @@ func sameAsked(a, b map[int]string) bool {
 	return true
 }
 
-// GalleryDemo is the upstream answer-action-bar demo at its settled frame:
-// the wrong saving was rated down, a reason produced a second version that
-// highlights the correction, and its status confirms the fix.
-func GalleryDemo(t tokens.Theme) {
+// StageProps is the accepted settled frame shared by the gallery and shots:
+// the wrong saving rated down, a reason produced a corrected version.
+func StageProps(t tokens.Theme) Props {
 	first := pool[0]
 	first.Rating = RatingDown
 	versions := ui.NewSignalFunc([]Version{first, pool[1]}, sameVersions)
@@ -109,7 +108,7 @@ func GalleryDemo(t tokens.Theme) {
 		cancels = append(cancels, c.After(260*time.Millisecond, tick))
 	}
 
-	New(t, Props{
+	return Props{
 		Prompt:          "How much do people save on the yearly Pro plan?",
 		Versions:        versions.Peek(),
 		Version:         version.Peek(),
@@ -125,5 +124,8 @@ func GalleryDemo(t tokens.Theme) {
 			Reading: reading, Position: position, Streaming: streaming,
 			Status: status, StatusTone: tone,
 		},
-	})
+	}
 }
+
+// GalleryDemo builds the accepted settled state through the shared props.
+func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }

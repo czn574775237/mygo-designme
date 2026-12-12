@@ -74,6 +74,15 @@ func demoProps() Props {
 	}
 }
 
+// StageProps is the accepted static stage: the foot stays folded and the log
+// is pinned to the build rows, matching the upstream baseline and shots.
+func StageProps(t tokens.Theme) Props {
+	p := demoProps()
+	p.Summary = "-"
+	p.PinScroll = 121
+	return p
+}
+
 func GalleryDemo(t tokens.Theme) { New(t, demoProps()) }
 
 // StageDemo is the 440px centred stage used by the native shot exporter. The

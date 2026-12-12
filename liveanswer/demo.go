@@ -34,15 +34,14 @@ var demoFollowUps = []string{"Show the drop-off by device", "Draft a fix for the
 func sameTurns(a, b []AnswerTurn) bool { return reflect.DeepEqual(a, b) }
 func sameStrings(a, b []string) bool   { return reflect.DeepEqual(a, b) }
 
-// GalleryDemo is the settled upstream preview: a done first turn with three
-// sources and two follow-ups. A follow-up adds the matching upstream turn.
-func GalleryDemo(t tokens.Theme) {
+// StageProps is the accepted settled turn used by the gallery and shots.
+func StageProps(t tokens.Theme) Props {
 	turns := ui.NewSignalFunc([]AnswerTurn{{
 		Key: "0", Question: demoQuestion, State: Done,
 		Text: demoAnswers[""], Thoughts: demoThoughts, ThoughtFor: 2, Sources: demoSources,
 	}}, sameTurns)
 	followUps := ui.NewSignalFunc(demoFollowUps, sameStrings)
-	New(t, Props{
+	return Props{
 		Live:    &Live{Turns: turns, FollowUps: followUps},
 		Settled: true,
 		OnFollowUp: func(q string) {
@@ -60,5 +59,11 @@ func GalleryDemo(t tokens.Theme) {
 				turns.Set(all)
 			}
 		},
-	})
+	}
+}
+
+// GalleryDemo is the settled upstream preview: a done first turn with three
+// sources and two follow-ups. A follow-up adds the matching upstream turn.
+func GalleryDemo(t tokens.Theme) {
+	New(t, StageProps(t))
 }

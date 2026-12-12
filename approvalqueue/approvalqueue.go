@@ -4,6 +4,7 @@
 package approvalqueue
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -50,6 +51,9 @@ type Props struct {
 	OnRetry   func(string)
 	Title     string // defaults to "Inbox"
 	Live      *Live
+	// FrozenSpinner pins the running indicator to phase zero for static
+	// capture; live views leave it false and keep MyGo's turning spinner.
+	FrozenSpinner bool
 }
 
 var groups = []struct {
@@ -232,7 +236,11 @@ func row(t tokens.Theme, r Run, p Props, studio bool, clockOf func(Run) string) 
 					approve(t, studio, r, p.OnApprove)
 				}
 			case Running:
-				ui.Spinner().Style(s.Width(11), s.Height(11), s.TextColor(t.AccentFG))
+				if p.FrozenSpinner {
+					frozenSpinner(t)()
+				} else {
+					ui.Spinner().Style(s.Width(11), s.Height(11), s.TextColor(t.AccentFG))
+				}
 				// .dm-aib-r .dm-num inherits 12.5px / FG2.
 				ui.Text(func() string { return clockOf(r) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.FG2))
 			case Done:
@@ -246,6 +254,26 @@ func row(t tokens.Theme, r Run, p Props, studio bool, clockOf func(Run) string) 
 		})
 	})
 }
+
+// frozenSpinner paints MyGo's 12-spoke spinner at phase zero. Static captures
+// use it so a 1440x900 frame never depends on the wall clock.
+func frozenSpinner(t tokens.Theme) func() {
+	return func() {
+		ui.Box().Style(s.Of(s.Width(11), s.Height(11), s.TextColor(t.AccentFG))).Draw(func(p *ui.Painter, r ui.Rect) {
+			cx, cy := r.X+r.W/2, r.Y+r.H/2
+			in, out, w := r.W*0.22, r.W*0.46, r.W*0.09
+			for i := range 12 {
+				sin, cos := math.Sincos(float64(i) * 2 * math.Pi / 12)
+				sx, sy := float32(sin), -float32(cos)
+				var path ui.Path
+				path.MoveTo(cx+sx*in, cy+sy*in).LineTo(cx+sx*out, cy+sy*out)
+				age := (12 - i) % 12
+				p.StrokePath(&path, w, t.AccentFG.Alpha(1-float32(age)/12*0.85))
+			}
+		})
+	}
+}
+
 func approve(t tokens.Theme, studio bool, r Run, fn func(string)) {
 	bg, fg := lane1tokens.Primary(t)
 	hover := t.Accent2
