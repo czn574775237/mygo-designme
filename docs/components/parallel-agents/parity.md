@@ -1,0 +1,74 @@
+# parallel-agents parity
+
+Upstream: `packages/react/src/components/parallel-agents/{ParallelAgents.tsx,parallel-agents.css}`
+at `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`. Shared
+tokens: `packages/react/src/designme.css`. Static baselines:
+[`reference/upstream/parallel-agents/`](../../../reference/upstream/parallel-agents/)
+with [`provenance.json`](../../../reference/upstream/parallel-agents/provenance.json).
+Native renders: [`shots/parallel-agents/`](../../../shots/parallel-agents/).
+
+## Size and color evidence (upstream `file:line`)
+
+| Part | Size / geometry | Upstream | Color | Upstream |
+| --- | --- | --- | --- | --- |
+| Card padding | 16px sides/top, 4px bottom | `parallel-agents.css:9` | `--dm-surface` | `designme.css:17,555` |
+| Header | gap 10, pad-bottom 8 | `parallel-agents.css:17` | icon `--dm-fg2`, finished `--dm-ok` | `parallel-agents.css:18-19` |
+| Header title | 14px / weight 500 | `parallel-agents.css:20` (root 14px) | `--dm-fg` | `designme.css:16` |
+| Time and step count | 12.5px | `parallel-agents.css:21-23` | `--dm-muted`; dot separator | `parallel-agents.css:22-23` |
+| Lane row | 34px / 1.2fr / 1fr / auto, gap 12, pad 12×8 | `parallel-agents.css:46` | hover `--dm-row` | `parallel-agents.css:32`, `designme.css:17` |
+| Badge | 34×34, radius 11 | `parallel-agents.css:47` | text `--dm-pb/pl/…`, bg `--dm-pb-bg/…` | `parallel-agents.css:47`, `designme.css:36-37,82` |
+| Working badge | 34×34 + hairline | `parallel-agents.css:56` | `--dm-surface` + 22% hue | `parallel-agents.css:56` |
+| Name | 13.5px / weight 500 | `parallel-agents.css:60` | `--dm-fg` | `designme.css:16` |
+| Activity | 12.5px | `parallel-agents.css:61-62` | `--dm-muted`, live `--dm-fg2` | `parallel-agents.css:61-62` |
+| Step track | gap 3, height 10 (Blueprint 8), radius tiny | `parallel-agents.css:64-65,104` | unfilled 16% hue on surface | `parallel-agents.css:65` |
+| Step fill | scale 0→1 | `parallel-agents.css:66-67` | lane mark `--dm-aln-pb/pl/pm` | `parallel-agents.css:12-14` |
+| Status tag | 20px high, pad 0×7, 11.5px/500 (Blueprint 10.5) | `parallel-agents.css:73`, `designme.css:206,501` | `--dm-chip-fill` / `--dm-fg2`, tinted per lane | `designme.css:206-209,220-221` |
+| Status spinner | 9×9 | `parallel-agents.css:74` | inherited tag color | `parallel-agents.css:74` |
+| Log rows | 12.5px, pad 3px 0, left 54, dot 5px | `parallel-agents.css:76-79` | `--dm-fg2`, time `--dm-muted` | `parallel-agents.css:76-79` |
+| Hand-off row | 12.5px / line-height 18, pad 6×8/54 | `parallel-agents.css:82-84` | `--dm-fg2`, names in lane hues | `parallel-agents.css:82-84` |
+| Relay line | 2px (Blueprint 1px dashed), left 24 | `parallel-agents.css:37,98,106` | `--dm-line` / `--dm-rail` | `parallel-agents.css:37,98` |
+| Studio foot strip | 12.5px / line-height 20, min-height 45 | `parallel-agents.css:154` | `--dm-strip`, `--dm-fg2` | `parallel-agents.css:154`, `designme.css:555,599` |
+
+Soft/light tone values are from `designme.css:36-37`, dark from
+`designme.css:82`; the livelier light-mode marks are `parallel-agents.css:12`.
+All eight hues are translated verbatim into `lightTones`/`darkTones`.
+
+## Static comparison
+
+| State | Blueprint L/D | Soft L/D | Studio L/D | Native result |
+| --- | --- | --- | --- | --- |
+| all done | baseline | baseline | baseline | green tags, filled badges, full step tracks; Studio foot |
+| working / paused / waiting / queued | motion proof | motion proof | motion proof | spinner/warn/clock/plain tags and matching badge fills |
+| hand-off line | motion proof | motion proof | motion proof | "Researcher handed the brief to Designer" with tone-colored names |
+| expanded log | motion proof | motion proof | motion proof | 5px lane-colored dot, text and time |
+| pause all | motion proof | motion proof | motion proof | Pause all ↔ Resume with play/pause glyph |
+| reduced motion | `designme.css:419` | same | same | mygo `MotionReduced` |
+
+## Motion proof
+
+| Scenario | Upstream | Native | Evidence |
+| --- | --- | --- | --- |
+| badge breathe | 2.4s `--dm-ease-io` (`parallel-agents.css:49-50`) | declared native keyframes | [`upstream`](../../../proof/motion/upstream/parallel-agents/badge-breathe/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/badge-breathe/timing.json) |
+| step sheen | 1.6s linear (`parallel-agents.css:68-71`) | gradient + low-motion-safe fill | [`upstream`](../../../proof/motion/upstream/parallel-agents/step-sheen/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/step-sheen/timing.json) |
+| relay draw | 800ms `cubic-bezier(.65,0,.35,1)` (`ParallelAgents.tsx:191`) | `ui.Animation` on the lit stroke | [`upstream`](../../../proof/motion/upstream/parallel-agents/relay-draw/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/relay-draw/timing.json) |
+| hand-off open/close | `--dm-t-slow` 700/440/560ms (`parallel-agents.css:81`) | `ui.Show` + `s.Enter/Exit` | [`upstream`](../../../proof/motion/upstream/parallel-agents/handoff-fold/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/handoff-fold/timing.json) |
+| badge ping | 900ms (`parallel-agents.css:52-53`) | declared native keyframes | [`upstream`](../../../proof/motion/upstream/parallel-agents/badge-ping/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/badge-ping/timing.json) |
+| pause / status switch | `--dm-t-fast` and 300–400ms tag/badge color (`parallel-agents.css:47,73`) | `ui.DynamicOn` on status + `ui.Animate` | [`upstream`](../../../proof/motion/upstream/parallel-agents/pause-switch/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/pause-switch/timing.json) |
+| log fold / interrupt | hand-off cancels with the component (`ParallelAgents.tsx:164`) | `ui.Show` keyed by expanded set | [`upstream`](../../../proof/motion/upstream/parallel-agents/log-fold/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/log-fold/timing.json) |
+| reduced motion | `designme.css:419` | `ui.MotionReduced` | [`upstream`](../../../proof/motion/upstream/parallel-agents/reduced-motion/timing.json) · [`native`](../../../proof/motion/native/parallel-agents/reduced-motion/timing.json) |
+
+## Differences (not hidden)
+
+- The relay line is drawn with native 1–2px boxes, including Blueprint's
+  dashed variant, instead of a CSS pseudo-element; it stops 4px short of each
+  badge as upstream does.
+- Lane icons are neutral local glyphs sized 17px; upstream's search/palette/
+  eye icons are licensed icon set artwork. No brand asset is embedded.
+- The working badge breathe and hand-off ping are declared in the timing JSON;
+  mygo's less-motion setting collapses them rather than replaying an infinite
+  CSS keyframe.
+- Studio's foot strip places Pause all inline at the right; upstream pins it
+  in the strip corner. The text, size and color are the same.
+- The static gallery state is the finished run from
+  `components/parallel-agents.md:69-73` at 0:21, matching the settled upstream
+  preview; the scripted beats themselves are external to the component.

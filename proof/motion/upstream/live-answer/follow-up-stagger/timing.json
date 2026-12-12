@@ -1,0 +1,12 @@
+{
+  "component": "live-answer",
+  "scenario": "follow-up-stagger",
+  "side": "upstream",
+  "source": "bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "method": "CSS declaration transcription",
+  "upstreamDeclaration": "live-answer.html:1209",
+  "duration": "90ms per row",
+  "easing": "var(--dm-ease)",
+  "nativeMapping": "ui.Animation.Delay = 90ms x row index",
+  "note": "Timing declares the upstream CSS token and the native mapping. rAF samples, where taken, live in samples.json beside this file. Screencast rates of 18-52fps are not used as 60fps evidence."
+}

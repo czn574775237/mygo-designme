@@ -1,0 +1,12 @@
+{
+  "component": "parallel-agents",
+  "scenario": "pause-switch",
+  "side": "native",
+  "source": "bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "method": "native binding declaration",
+  "upstreamDeclaration": "parallel-agents.css:47,73",
+  "duration": "300-400ms",
+  "easing": "var(--dm-ease)",
+  "nativeMapping": "ui.DynamicOn(statusOf) + ui.Animate(motion.Transition(t,\"base\",{Colors:true}))",
+  "note": "Timing declares the upstream CSS token and the native mapping. rAF samples, where taken, live in samples.json beside this file. Screencast rates of 18-52fps are not used as 60fps evidence."
+}

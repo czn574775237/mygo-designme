@@ -1,0 +1,141 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:03:33.421Z",
+  "tool": "lane-local copy of tools/capture-upstream.mjs (frozen original unchanged)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "parallel-agents",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/blueprint-light.png",
+      "sha256": "1f7f78dd985fc26295424e191532928fce7bf4850b512415b10080e490f6acd9",
+      "bytes": 22120,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns DONE Designer Exported 4 frames DONE Reviewer Approved DONE",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21351
+    },
+    {
+      "component": "parallel-agents",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/blueprint-dark.png",
+      "sha256": "b051f0eebff92c0e9164d62103e7013fbedc32e00e231810247adacfb4bb4461",
+      "bytes": 20562,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns DONE Designer Exported 4 frames DONE Reviewer Approved DONE",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21339
+    },
+    {
+      "component": "parallel-agents",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/soft-light.png",
+      "sha256": "bd9fed5394e6175533c9c9600fdc67cca50d49578bff99e2da0adfc943dbac26",
+      "bytes": 27150,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns Done Designer Exported 4 frames Done Reviewer Approved Done",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21910
+    },
+    {
+      "component": "parallel-agents",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/soft-dark.png",
+      "sha256": "5fce05c644945d8cdab6e1383d827a4a5cefe183415cbfd32101f9fa3cb565fa",
+      "bytes": 27590,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns Done Designer Exported 4 frames Done Reviewer Approved Done",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21916
+    },
+    {
+      "component": "parallel-agents",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/studio-light.png",
+      "sha256": "2bf1883b0dc5a4a9ca16603df4c6fb48f8eb6312310f3d775a6d2c93ca4ba744",
+      "bytes": 31560,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns Done Designer Exported 4 frames Done Reviewer Approved Done Done in 0:21 · 9 steps · 2 hand-offs",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21364
+    },
+    {
+      "component": "parallel-agents",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/parallel-agents (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/parallel-agents/studio-dark.png",
+      "sha256": "4a667e798e1d2cefb03b0ca50f0f3b1ffa82c03fd1bb66d5118a34dfd20e3b9e",
+      "bytes": 31912,
+      "text": "All 3 agents finished 0:21 9 of 9 steps Researcher Noted 3 patterns Done Designer Exported 4 frames Done Reviewer Approved Done Done in 0:21 · 9 steps · 2 hand-offs",
+      "expectedText": [
+        "All 3 agents finished",
+        "Researcher",
+        "Designer",
+        "Reviewer"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 21376
+    }
+  ]
+}

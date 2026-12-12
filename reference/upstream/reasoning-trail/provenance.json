@@ -1,0 +1,135 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:03:33.421Z",
+  "tool": "lane-local copy of tools/capture-upstream.mjs (frozen original unchanged)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "reasoning-trail",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/blueprint-light.png",
+      "sha256": "e4aca306b57fa6fe8ffbece6f7a5fdad0b62b863cd1ef0891016471a7e422d26",
+      "bytes": 25692,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6275
+    },
+    {
+      "component": "reasoning-trail",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/blueprint-dark.png",
+      "sha256": "b3938a88bed320ee46f81e46d655e9f75b2d96ea9e03bccfe1c8e967ef1b42e3",
+      "bytes": 24422,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6254
+    },
+    {
+      "component": "reasoning-trail",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/soft-light.png",
+      "sha256": "54ab367d7fee94e7b1cc1eafb8fc66cb284a64ce71b8d7410da8cb1edcbe8edd",
+      "bytes": 24738,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6464
+    },
+    {
+      "component": "reasoning-trail",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/soft-dark.png",
+      "sha256": "fa972706799ca6b915692dac85a6a04be6c512c76eabddeba7791218a6988996",
+      "bytes": 24826,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6448
+    },
+    {
+      "component": "reasoning-trail",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/studio-light.png",
+      "sha256": "3c909ad7d5973bc3a18554ee2d672ed9cab1ac735a20f3b84f4c9538e80c6f10",
+      "bytes": 31664,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready All 4 steps done 4 sources · 2 edits",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6274
+    },
+    {
+      "component": "reasoning-trail",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/reasoning-trail (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/reasoning-trail/studio-dark.png",
+      "sha256": "b6a50b2390165cdf557b86d0b88d705a71613a583655a157f1120e22d77cdbac",
+      "bytes": 31782,
+      "text": "Reasoned for 6s Open the onboarding file 4 frames Compare it with the design system 12 components Find spacing that breaks the 8px grid 3 frames Draft fixes for review Ready All 4 steps done 4 sources · 2 edits",
+      "expectedText": [
+        "Reasoned for 6s",
+        "Open the onboarding file",
+        "Draft fixes for review"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 6248
+    }
+  ]
+}

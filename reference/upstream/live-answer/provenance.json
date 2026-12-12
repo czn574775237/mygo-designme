@@ -1,0 +1,135 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:03:33.420Z",
+  "tool": "lane-local copy of tools/capture-upstream.mjs (frozen original unchanged)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "live-answer",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/blueprint-light.png",
+      "sha256": "335b076d9df5142cb34218bce2321e7e118dfb5d202bc14bfeea29bc9db751df",
+      "bytes": 32231,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 5183
+    },
+    {
+      "component": "live-answer",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/blueprint-dark.png",
+      "sha256": "c17add893228b5a6835d52bbcd7248ad5601acb96b85e0fcfa7467a4fd1d3cd1",
+      "bytes": 29903,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 4948
+    },
+    {
+      "component": "live-answer",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/soft-light.png",
+      "sha256": "341cde8d1901bdc566d0420dcfce187c3fd7bc5b6e4e4e5d775972b342d1301a",
+      "bytes": 39402,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 5793
+    },
+    {
+      "component": "live-answer",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/soft-dark.png",
+      "sha256": "87806c27e46ef7f0dc9a4168fe0cba882dda414aef1937429f7972e8459b0227",
+      "bytes": 39921,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 5827
+    },
+    {
+      "component": "live-answer",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/studio-light.png",
+      "sha256": "be0164d4a601e4543af6f1858ae444b728d26a6c39f40bb86c78263f1de6f8df",
+      "bytes": 32540,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 5046
+    },
+    {
+      "component": "live-answer",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56507/components/live-answer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/live-answer/studio-dark.png",
+      "sha256": "41a3f8feab6bcc23ab34cbe3e724220f0b64da56a08d52592722a3dcc2fef8fb",
+      "bytes": 31114,
+      "text": "Where are people dropping off in onboarding? 3 steps · 2s Most people leave at the workspace step1. It asks for a team name before anyone has made anything, and five of eight people in interviews paused there2. Moving it after the first project, and filling the name from the email domain, should help3. F N S 3 sources Show the drop-off by device Draft a fix for the workspace step",
+      "expectedText": [
+        "Most people leave at the workspace step",
+        "3 sources",
+        "Show the drop-off by device"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 5027
+    }
+  ]
+}

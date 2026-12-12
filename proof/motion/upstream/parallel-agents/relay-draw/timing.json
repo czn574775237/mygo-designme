@@ -1,0 +1,12 @@
+{
+  "component": "parallel-agents",
+  "scenario": "relay-draw",
+  "side": "upstream",
+  "source": "bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "method": "CSS declaration transcription",
+  "upstreamDeclaration": "ParallelAgents.tsx:191",
+  "duration": "800ms",
+  "easing": "cubic-bezier(.65,0,.35,1)",
+  "nativeMapping": "ui.Animation 800ms with ui.CubicBezier(0.65,0,0.35,1)",
+  "note": "Timing declares the upstream CSS token and the native mapping. rAF samples, where taken, live in samples.json beside this file. Screencast rates of 18-52fps are not used as 60fps evidence."
+}
