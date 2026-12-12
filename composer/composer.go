@@ -4,6 +4,7 @@ package composer
 
 import (
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -215,7 +216,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		} else if len(p.Thread) > 0 {
 			ui.Column().Style(s.Of(s.Gap(6), s.Padding(t.Space4, 0))).Children(func() {
 				for _, line := range p.Thread {
-					ui.Text(line).Style(s.Of(s.TextColor(t.FG2), s.MaxLines(3)))
+					ui.Text(line).Style(s.Of(s.TextColor(t.FG2), s.FontWeight(t.WeightRegular), s.MaxLines(3)))
 				}
 			})
 		}
@@ -249,7 +250,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ta.Style(s.Of(
 				s.Width(s.Fill), s.MinHeight(54), s.MaxHeight(160),
 				s.Background(s.Transparent), s.BorderWidth(0),
-				s.TextColor(t.FG), s.FontSize(14),
+				s.TextColor(t.FG), s.FontSize(14), s.FontWeight(t.WeightRegular),
 			))
 			ta.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key == ui.KeyEnter && k.Mods == 0 {
@@ -330,10 +331,15 @@ func menuStyle(t tokens.Theme) s.Attr {
 	)
 }
 
-func menuItem(t tokens.Theme, o Option, selected bool) func() {
+func menuItem(t tokens.Theme, o Option, selected bool, index int) func() {
 	return func() {
 		ui.Row().Style(s.Of(
 			s.Gap(8), s.Padding(8), s.Radius(t.RadiusSm), s.Align(s.Center),
+			ui.Animate(&ui.Transition{Animation: ui.Animation{
+				Duration: motion.Animation(t, "in").Duration, Ease: motion.Ease(t),
+				Delay: time.Duration(index) * motion.ExactDuration(t, "menu-row"),
+			}, Opacity: true, Pose: true}),
+			s.Enter(s.Opacity(0), s.Y(-6)),
 			s.Hover(s.Background(t.Row)),
 			s.When(selected, s.Background(t.Row)),
 		)).Children(func() {
@@ -360,13 +366,13 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 		})
 		plus.Popup(func(panel ui.Element) {
 			panel.Style(menuStyle(t))
-			for _, o := range p.AddOptions {
+			for i, o := range p.AddOptions {
 				opt := o
 				plus.Item().Label(opt.Label).OnClick(func() {
 					if p.OnAdd != nil {
 						p.OnAdd(opt.Value)
 					}
-				}).Children(menuItem(t, opt, false))
+				}).Children(menuItem(t, opt, false, i))
 			}
 		})
 
@@ -381,14 +387,14 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 			})
 			ctx.Popup(func(panel ui.Element) {
 				panel.Style(menuStyle(t))
-				for _, o := range p.Contexts {
+				for i, o := range p.Contexts {
 					opt := o
 					ctx.Item().Label(opt.Label).OnClick(func() {
 						ctxSig.Set(opt.Value)
 						if p.OnContextChange != nil {
 							p.OnContextChange(opt.Value)
 						}
-					}).Children(menuItem(t, opt, opt.Value == ctxOpt.Value))
+					}).Children(menuItem(t, opt, opt.Value == ctxOpt.Value, i))
 				}
 			})
 		}
@@ -405,14 +411,14 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 		})
 		mode.Popup(func(panel ui.Element) {
 			panel.Style(menuStyle(t))
-			for _, o := range p.Modes {
+			for i, o := range p.Modes {
 				opt := o
 				mode.Item().Label(opt.Label).OnClick(func() {
 					modeSig.Set(opt.Value)
 					if p.OnModeChange != nil {
 						p.OnModeChange(opt.Value)
 					}
-				}).Children(menuItem(t, opt, opt.Value == modeOpt.Value))
+				}).Children(menuItem(t, opt, opt.Value == modeOpt.Value, i))
 			}
 		})
 
@@ -446,7 +452,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 					s.Background(t.Accent), s.TextColor(t.OnAccent),
 					s.Align(s.Center), s.Justify(s.Center),
 					s.Hover(s.Background(t.Accent2)),
-					s.Disabled(s.Background(t.Soft), s.TextColor(t.Disabled)),
+					s.Disabled(disabledSendStyle(t)),
 				)).Children(func() {
 				ui.Icon(glyphs.Get("up", t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
 			})
@@ -598,4 +604,14 @@ func chipRadius(t tokens.Theme) float32 {
 		return 0
 	}
 	return t.RadiusPill
+}
+
+func disabledSendStyle(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Of(
+			ui.GradientFill(ui.Stripes{Color: tokens.HatchColor(t), Width: 1, Gap: 4, Angle: 135}),
+			s.TextColor(t.Disabled),
+		)
+	}
+	return s.Of(s.Background(t.Soft), s.TextColor(t.Disabled))
 }

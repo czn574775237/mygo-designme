@@ -86,3 +86,16 @@ property-for-property match.
 | empty | soft | dark | [motion](../../../proof/motion/upstream/thinking/step-loop/strip.png) | [motion](../../../proof/motion/native/thinking/step-loop/strip.png) | state exercised in motion proof; no separate static baseline |
 | empty | studio | light | [motion](../../../proof/motion/upstream/thinking/step-loop/strip.png) | [motion](../../../proof/motion/native/thinking/step-loop/strip.png) | state exercised in motion proof; no separate static baseline |
 | empty | studio | dark | [motion](../../../proof/motion/upstream/thinking/step-loop/strip.png) | [motion](../../../proof/motion/native/thinking/step-loop/strip.png) | state exercised in motion proof; no separate static baseline |
+
+## Latest fixes (font weight, color, motion)
+
+- Header title (Blueprint `FG2`), step label, step time and result all use
+  `t.WeightRegular`; Inter faces are verified in `docs/font-parity.md`.
+- Finished connector is `Mix(OK 55%, Line 45%)` rather than solid OK.
+- Step entry uses upstream's 460ms Soft / 560ms Studio / 220ms Blueprint;
+  Blueprint steps wipe in via `ClipInset` and the connector is dashed.
+- Results reveal word by word at 45ms/word with 420ms fade/rise and 2px blur
+  outside Studio; Studio header keeps upstream Medium weight.
+- Running halo is 1800ms, not 900ms.
+- Brand glyphs in results are neutral frame/folder shapes for licensing;
+  size and stroke weight match upstream.

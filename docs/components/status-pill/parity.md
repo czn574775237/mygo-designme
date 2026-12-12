@@ -94,3 +94,15 @@ Progress fill: upstream 800ms; native 700ms (Soft slow token).
 | done | soft | dark | [motion](../../../proof/motion/upstream/status-pill/state-loop/strip.png) | [motion](../../../proof/motion/native/status-pill/state-loop/strip.png) | state exercised in motion proof; no separate static baseline |
 | done | studio | light | [motion](../../../proof/motion/upstream/status-pill/state-loop/strip.png) | [motion](../../../proof/motion/native/status-pill/state-loop/strip.png) | state exercised in motion proof; no separate static baseline |
 | done | studio | dark | [motion](../../../proof/motion/upstream/status-pill/state-loop/strip.png) | [motion](../../../proof/motion/native/status-pill/state-loop/strip.png) | state exercised in motion proof; no separate static baseline |
+
+## Latest fixes (font weight, color, motion)
+
+- All label, meta and file-chip text now declares `t.WeightRegular` and the
+  bundled Inter 400 face is selected (see `docs/font-parity.md`).
+- Reading glyph: ring `t.FG2`, center dot `t.FG`, matching upstream's grey
+  radar ring with dark center.
+- Blueprint uses square corners and a hairline shadow (already fixed earlier);
+  disabled states now use `--dm-dis-hatch` via `ui.Stripes`.
+- State label transition: 180ms exit with 4px blur, 320ms enter; progress 800ms.
+  The moving gradient band of upstream's shimmer is not reproducible with
+  MyGo's static gradient attribute; the opacity pulse and gradient tint are.

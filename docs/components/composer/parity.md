@@ -114,3 +114,11 @@ stagger is not reproduced.
 | disabled | soft | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
 | disabled | studio | light | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
 | disabled | studio | dark | [motion](../../../proof/motion/upstream/composer/mode-switch/strip.png) | [motion](../../../proof/motion/native/composer/mode-switch/strip.png) | state exercised in motion proof; no separate static baseline |
+
+## Latest fixes (font weight, color, motion)
+
+- Text area, placeholder, thread line and option labels use `t.WeightRegular`;
+  Inter face mapping is verified in `docs/font-parity.md`.
+- Blueprint disabled Send now uses the `--dm-dis-hatch` stripe fill.
+- Studio menu rows stagger by 30ms; Send press uses the 60ms token.
+- Brand icons are neutral shapes for licensing; size and stroke weight match.

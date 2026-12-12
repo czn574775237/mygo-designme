@@ -72,19 +72,60 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
 - Upstream `prefers-color-scheme` and `data-theme` are pinned to light in the
   motion capture; dark styling is covered by the 18 static baselines.
 
-## Known motion gaps (recorded, not silently omitted)
+## Timing fixes applied in this round
 
-1. Upstream's shimmer is a sweeping gradient; the port pulses opacity.
-2. Upstream's state change fades the old line out with blur before the new
-   line arrives; the port morphs text in place and crossfades the glyph.
-3. Upstream's word-by-word result reveal (45ms/word) and Studio menu row
-   stagger (30ms) are not reproduced.
-4. Upstream Blueprint motion uses steps/wipes and a hatched disabled fill;
-   the port uses continuous easing and MyGo's disabled dimming.
-5. Upstream's `dm-t*` values are CSS transitions on properties the native
-   engine groups differently (e.g. `ContentTransition` for text), so exact
-   interpolation paths differ even where duration and easing match.
+| Effect | Upstream CSS | Native implementation |
+| --- | --- | --- |
+| status-pill state label out/in | 180ms exit with 4px blur, then 320ms enter | `statuspill.go`: `ui.Transition{ExitDuration:180ms, ExitDelay:-180ms, Delay:180ms, Duration:320ms}`, `s.Enter(s.Opacity(0), s.Blur(4))`, `s.Exit(s.Opacity(0), s.Blur(4))` |
+| status-pill ↔ bar | 170ms/430ms | `motion.ExactDuration("status-morph"/"status-morph-total")` |
+| status-pill progress | 800ms | `motion.ExactDuration("status-progress")` on the track transition |
+| thinking step enter | 460ms Soft / 560ms Studio / 220ms Blueprint | `motion.ExactDuration("step-enter")` |
+| thinking result words | 45ms/word, 420ms each | `thinking.go:words()` — split into words, NBSP separator, per-word `Delay: i*45ms` and blur entry outside Studio |
+| thinking running halo | 1800ms | `Keyframes` at 1.8s, `RepeatForever`, `NonMotion:true` |
+| Studio menu rows | 30ms stagger | `composer.go:menuItem()` gets `Delay: i*30ms` |
+| Blueprint step entry | wipe + steps easing | `s.Enter(s.ClipInset(s.Inset{Top:100,Percent:true}))` with `Transition.ClipInset` |
+| Blueprint connector | dashed 1.5px | `s.BorderStyle(s.Dashed)` on the vertical line |
+| Blueprint disabled fill | `--dm-dis-hatch` | `ui.GradientFill(ui.Stripes{Color:tokens.HatchColor(t),Width:1,Gap:4,Angle:135})` on disabled pill and Send |
 
+## Remaining differences with technical evidence
+
+1. **Shimmer sweep.** Upstream animates a CSS gradient across the label text.
+   MyGo's `ui.LinearGradient` (`ui/gradient.go:20-60`) carries static stop
+   values registered as a style attribute (`style/attr.go`), not a signal;
+   there is no mask that follows animated stops. The port uses `ui.LiveOpacity`
+   keyframes plus a static gradient fill on the label. Color, pitch and
+   easing match; the moving highlight band is not reproduced.
+2. **Exact interpolation path.** CSS transitions interpolate each property
+   independently; MyGo's `ui.Transition` groups properties into
+   `Opacity/Colors/Pose/...` flags (`ui/transition.go:46-72`). Duration,
+   easing, delay, order, start/end states, interruption retargeting and loops
+   are aligned; the rasterized midpoint of a composite change can differ.
+3. **Brand glyphs.** Figma and Folder icons are replaced by neutral frame and
+   folder shapes for licensing. Stroke weight and 14px box match upstream;
+   only the glyph artwork differs.
+4. **Upstream frame rate.** The CDP screencast emitted 18–52fps, not 60fps.
+   The `timing.json` files record measured rates; all videos are encoded at
+   a nominal 60fps for playback only. Short effects were additionally
+   sampled at 60Hz via `requestAnimationFrame` computed-style polling:
+   `proof/motion/upstream/60hz/{status-pill-press,composer-send-press}.json`
+   (regenerate with `node tools/sample-short-motion.mjs`). The samples show
+   16.7ms cadence and the 180ms state width change; the `.06s` press was not
+   observable on the sampled parent computed styles, so no claim is made for
+   that sub-frame step.
+5. **Native render path.** `ui.NewTester` and a real window both use MyGo's
+   `internal/engine` and `raster.Render`: `ui.Tester.Frame` calls
+   `newEngine(...).Frame`, and `ui.Tester.Image` calls
+   `raster.Render(e.last(...))`. The proof frames therefore exercise the
+   same layout, style resolution and painter as the window, differing only in
+   the absence of a display compositor and real-time scheduling.
+
+## Failure frames
+
+Every one of the 48 groups (24 scenarios × upstream/native) also contains
+`frames/failure-before.png` and `frames/failure-after.png`, extracted from
+the recording on either side of the first action boundary (32% and 62% of
+the clip). They are the before/after evidence for the failure branch of each
+scenario, not substitutes for the full video or strip.
 
 ## Additional scenarios (focus, enter/exit, interruption, reduced motion)
 

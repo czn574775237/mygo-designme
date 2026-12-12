@@ -303,3 +303,22 @@ func (t Theme) CardStyle() s.Attr {
 		t.ShadowAttr(),
 	)
 }
+
+// Mix returns the sRGB blend of a and b, with weight a's share (0..1).
+func Mix(a, b s.Color, weight float32) s.Color {
+	ma, mb := weight, 1-weight
+	return s.RGBA(
+		uint8(float32(a.R)*ma+float32(b.R)*mb),
+		uint8(float32(a.G)*ma+float32(b.G)*mb),
+		uint8(float32(a.B)*ma+float32(b.B)*mb),
+		255,
+	)
+}
+
+// HatchColor is the grid color used by Blueprint's --dm-dis-hatch.
+func HatchColor(t Theme) s.Color {
+	if t.Mode == Dark {
+		return s.RGBA(255, 255, 255, 0.07)
+	}
+	return s.RGBA(20, 20, 12, 0.09)
+}

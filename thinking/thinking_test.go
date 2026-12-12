@@ -69,8 +69,8 @@ func TestThinkingRetryAndEmpty(t *testing.T) {
 	tt := ui.NewTester(func() {
 		New(th, Props{Steps: []Step{{Key: "1", Label: "Read the file", State: Retry, Result: "Figma didn't answer. Trying again in 2s"}}, Running: true})
 	}, 500, 400)
-	if !tt.HasText("Figma didn't answer. Trying again in 2s") {
-		t.Fatalf("retry text missing: %q", tt.Texts())
+	if !tt.HasText("Figma\u00a0") || !tt.HasText("answer.\u00a0") || !tt.HasText("2s") {
+		t.Fatalf("retry words missing: %q", tt.Texts())
 	}
 
 	empty := ui.NewTester(func() {

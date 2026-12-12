@@ -4,6 +4,7 @@
 package thinking
 
 import (
+	"strings"
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
@@ -245,8 +246,12 @@ func headerTitle(t tokens.Theme, p Props, runningOf func() bool, doneOf func() b
 		}
 		return p.Title
 	}
+	titleColor := t.FG
+	if t.Style == tokens.Blueprint {
+		titleColor = t.FG2
+	}
 	ui.Text(title).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
-		s.Grow(1), s.TextColor(t.FG),
+		s.Grow(1), s.TextColor(titleColor), s.FontWeight(t.WeightRegular),
 		s.When(t.Style == tokens.Studio, s.FontWeight(t.WeightMedium)),
 	))
 }
@@ -257,9 +262,15 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 	if studio {
 		markSize = 16
 	}
+	enter := s.Of(s.Opacity(0), s.Y(6))
+	if t.Style == tokens.Blueprint {
+		enter = s.Of(s.Opacity(0), s.ClipInset(s.Inset{Top: 100, Percent: true}))
+	}
 	root := ui.Row().Style(s.Of(
-		ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Position: true})),
-		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0)),
+		ui.Animate(&ui.Transition{Animation: ui.Animation{
+			Duration: motion.ExactDuration(t, "step-enter"), Ease: motion.Ease(t),
+		}, Opacity: true, Position: true, ClipInset: true}),
+		s.Enter(enter), s.Exit(s.Opacity(0)),
 		s.Gap(10), s.Padding(6, 0), s.Align(s.Start),
 	))
 	root.Children(func() {
@@ -271,7 +282,7 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 			if st.State == Done {
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Left(8.25), s.Top(29), s.Bottom(-5), s.Width(1.5),
-					s.Background(t.OK),
+					s.Background(tokens.Mix(t.OK, t.Line, 0.55)),
 				))
 			}
 		})
@@ -294,7 +305,7 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 		))
 		mark.Children(func() {
 			if st.State == Running {
-				pulse := ui.Keyframes([]ui.Keyframe{{Value: 0.35}, {At: 900000000, Value: 1}},
+				pulse := ui.Keyframes([]ui.Keyframe{{Value: 0.35}, {At: 1800000000, Value: 1}},
 					ui.KeyframeOptions{Repeat: ui.RepeatForever, NonMotion: true})
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Width(markSize), s.Height(markSize),
@@ -313,15 +324,14 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 			ui.Row().Style(s.Of(s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
-				ui.Text(st.Label).Style(s.Of(s.Grow(1), s.TextColor(t.FG),
+				ui.Text(st.Label).Style(s.Of(s.Grow(1), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 					s.When(st.State == Done, s.TextColor(t.FG2))))
 				if st.State == Done && st.Time != "" {
-					ui.Text(st.Time).Style(s.TextColor(t.Muted), s.FontSize(12))
+					ui.Text(st.Time).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))
 				}
 			})
 			if st.Result != "" {
-				ui.Text(st.Result).Style(s.Of(s.FontSize(13), s.TextColor(t.Muted),
-					s.When(st.State == Retry, s.TextColor(t.Warn))))
+				words(t, st.Result, st.State == Retry)
 			}
 		})
 	})
@@ -331,12 +341,15 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 // separate helper so the gallery can place it between rows without a
 // per-step absolute overlay.
 func StepConnector(t tokens.Theme, done bool) ui.Element {
-	line := ui.Box().Style(s.Of(
-		s.Width(1.5), s.Height(11), s.Margin(0, 0, 0, 8.25),
-		s.Background(t.Line),
-	))
+	lineStyle := s.Of(s.Width(1.5), s.Height(11), s.Margin(0, 0, 0, 8.25))
+	if t.Style == tokens.Blueprint {
+		lineStyle = s.Of(lineStyle, s.BorderWidth(0, 0, 0, 1.5), s.BorderStyle(s.Dashed), s.BorderColor(t.Line))
+	} else {
+		lineStyle = s.Of(lineStyle, s.Background(t.Line))
+	}
+	line := ui.Box().Style(lineStyle)
 	if done {
-		line.Style(s.Background(t.OK))
+		line.Style(s.Background(tokens.Mix(t.OK, t.Line, 0.55)))
 	}
 	return line
 }

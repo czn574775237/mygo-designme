@@ -188,10 +188,16 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}))
 
 	root := ui.Box().BaseStyle(base).Style(shape).Role(ui.RoleStatus).Label("Agent status")
+	disabledStyle := s.Of(s.Opacity(0.64))
+	if t.Style == tokens.Blueprint {
+		disabledStyle = s.Of(ui.GradientFill(ui.Stripes{
+			Color: tokens.HatchColor(t), Width: 1, Gap: 4, Angle: 135,
+		}), s.TextColor(t.Disabled))
+	}
 	if p.Live != nil && p.Live.Disabled != nil {
-		root.Disabled(p.Live.Disabled)
+		root.Disabled(p.Live.Disabled).Style(s.Disabled(disabledStyle))
 	} else if p.Disabled {
-		root.Disabled(true)
+		root.Disabled(true).Style(s.Disabled(disabledStyle))
 	}
 	root.Children(func() {
 		ui.Row().Style(rowStyle).Children(func() {
@@ -206,7 +212,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.Text(labelOf).Style(s.TextColor(t.FG), ui.LiveOpacity(pulse)).
 					ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
 			}, func() {
-				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Dynamic(func() s.Attr {
+				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
 					if stateOf() == Idle {
 						return s.TextColor(t.FG2)
 					}
@@ -219,7 +225,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 
 			ui.Show(func() bool { return metaOf() != "" }, func() {
-				ui.Text(metaOf).Style(s.TextColor(t.Muted))
+				ui.Text(metaOf).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted))
 			})
 
 			if p.Action != nil {
@@ -257,7 +263,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				s.Radius(2), s.Background(t.Rail), s.Overflow(s.Clip),
 			)).Children(func() {
 				ui.Box().Style(s.Of(
-					ui.Animate(motion.Transition(t, "slow", ui.Transition{Width: true})),
+					ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-progress"), Ease: motion.Ease(t)}, Width: true}),
 					s.Height(s.Fill),
 					s.Width(func() s.Length {
 						v := progressOf()
@@ -280,6 +286,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 func glyph(t tokens.Theme, st State) {
 	color := t.FG
 	switch st {
+	case Reading:
+		color = t.FG2
 	case Idle:
 		color = t.Faint
 		ui.Icon(glyphs.Get("dot", t.Style == tokens.Studio)).Style(s.Width(6), s.Height(6), s.TextColor(color))
@@ -301,7 +309,7 @@ func glyph(t tokens.Theme, st State) {
 		case Thinking:
 			ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
 		case Reading:
-			radar(t, color)
+			radar(t, color, t.FG)
 		case Working:
 			ui.Spinner().Style(s.Width(12), s.Height(12), s.TextColor(color)).Label("Working")
 		case Waiting:
@@ -314,13 +322,14 @@ func glyph(t tokens.Theme, st State) {
 
 func fileChip(t tokens.Theme, f File) {
 	ui.Row().Style(s.Of(
+		s.FontWeight(t.WeightRegular),
 		s.Height(24), s.Gap(4), s.Padding(0, 6), s.Radius(t.RadiusTag),
 		s.Background(t.Chip), s.FontSize(12), s.TextColor(t.FG2),
 	)).Children(func() {
 		if f.Type != "" {
 			ui.Text(f.Type).Style(s.FontSize(10), s.FontWeight(t.WeightMedium), s.TextColor(t.Muted))
 		}
-		ui.Text(f.Name)
+		ui.Text(f.Name).Style(s.FontWeight(t.WeightRegular))
 	})
 }
 
@@ -335,11 +344,11 @@ func actionRadius(t tokens.Theme) float32 {
 
 // radar is upstream's 13px ring with an open right arc and a solid centre.
 // It is drawn with native boxes so the open arc stays crisp at small sizes.
-func radar(t tokens.Theme, color s.Color) {
+func radar(t tokens.Theme, ring, dot s.Color) {
 	ui.Box().Style(s.Of(s.Width(13), s.Height(13))).Children(func() {
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Width(13), s.Height(13),
-			s.Radius(t.RadiusPill), s.BorderWidth(1.3), s.BorderColor(color),
+			s.Radius(t.RadiusPill), s.BorderWidth(1.3), s.BorderColor(ring),
 		))
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Right(0), s.Top(3.5), s.Width(4), s.Height(6),
@@ -347,7 +356,7 @@ func radar(t tokens.Theme, color s.Color) {
 		))
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Left(4), s.Top(4), s.Width(5), s.Height(5),
-			s.Radius(t.RadiusPill), s.Background(color),
+			s.Radius(t.RadiusPill), s.Background(dot),
 		))
 	})
 }
