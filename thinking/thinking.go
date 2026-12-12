@@ -96,7 +96,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		root.Style(s.Of(t.CardStyle(), s.Width(420), s.FontSize(14), s.LineHeight(1.5), s.Overflow(s.Clip)))
 	}
 	root.Children(func() {
-		ui.ButtonBase().Label("Toggle thinking steps").Expanded(openSig).OnClick(func() {
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle thinking steps").Expanded(openSig).OnClick(func() {
 			v := !openSig.Peek()
 			openSig.Set(v)
 			if p.OnOpenChange != nil {
@@ -112,7 +112,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			headerMark(t, runningOf, doneOf)
 			headerTitle(t, p, runningOf, doneOf)
 			ui.Show(func() bool { return !doneOf() }, func() {
-				ui.Text(func() string { return itoa(secondsOf()) + "s" }).Style(s.Of(
+				ui.Text(func() string { return itoa(secondsOf()) + "s" }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.TextColor(t.Muted), s.FontSize(13),
 					s.When(studio, s.Of(s.Grow(1))),
 				))
@@ -246,12 +246,8 @@ func headerTitle(t tokens.Theme, p Props, runningOf func() bool, doneOf func() b
 		}
 		return p.Title
 	}
-	titleColor := t.FG
-	if t.Style == tokens.Blueprint {
-		titleColor = t.FG2
-	}
-	ui.Text(title).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
-		s.Grow(1), s.TextColor(titleColor), s.FontWeight(t.WeightRegular),
+	ui.Text(title).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
+		s.Grow(1), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 		s.When(t.Style == tokens.Studio, s.FontWeight(t.WeightMedium)),
 	))
 }
@@ -324,10 +320,10 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 			ui.Row().Style(s.Of(s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
-				ui.Text(st.Label).Style(s.Of(s.Grow(1), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
+				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.Grow(1), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
 					s.When(st.State == Done, s.TextColor(t.FG2))))
 				if st.State == Done && st.Time != "" {
-					ui.Text(st.Time).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))
+					ui.Text(st.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))
 				}
 			})
 			if st.Result != "" {
@@ -354,16 +350,10 @@ func StepConnector(t tokens.Theme, done bool) ui.Element {
 	return line
 }
 
-// markRadius is upstream's finished-mark tile: a green disc in Studio, a
-// rounded square in Soft and a square in Blueprint.
+// markRadius follows upstream `.dm-tk-st .dm-mk{border-radius:50%}` in
+// every style: the step mark is always a circle, whatever the card radius.
 func markRadius(t tokens.Theme) float32 {
-	switch t.Style {
-	case tokens.Studio:
-		return t.RadiusPill
-	case tokens.Blueprint:
-		return 0
-	}
-	return 5
+	return t.RadiusPill
 }
 
 // words reveals a finished result one word every 45ms, matching upstream's
@@ -380,7 +370,7 @@ func words(t tokens.Theme, text string, warn bool) {
 			if t.Style != tokens.Studio {
 				entry = s.Of(entry, s.Blur(2))
 			}
-			ui.Text(word).Style(s.Of(
+			ui.Text(word).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(13), s.FontWeight(t.WeightRegular),
 				s.TextColor(func() s.Color {
 					if warn {

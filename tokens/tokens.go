@@ -322,3 +322,10 @@ func HatchColor(t Theme) s.Color {
 	}
 	return s.RGBA(20, 20, 12, 0.09)
 }
+
+// Font returns the audited family and weight attributes for component text.
+// The Inter faces are registered under one family and mygo beta.12 selects
+// the nearest registered weight face (see fonts/face_probe_test.go).
+func Font(t Theme, weight int) s.Attr {
+	return s.Of(s.Font(t.Sans), s.FontWeight(s.Weight(weight)))
+}

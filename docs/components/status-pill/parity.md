@@ -109,10 +109,10 @@ Progress fill: upstream 800ms; native 800ms via `motion.ExactDuration("status-pr
 
 ## Shimmer and label color (bb452a6 follow-up)
 
-- The live label text is `t.FG` with no opacity pulse or static gradient.
-  The earlier grey appearance came from lowering the whole text opacity and
-  painting a static gradient fill over it; both are removed.
-- A clipped 24px highlight band now sweeps across the label in 2200ms linear
+- The live label text is `t.FG2` with no opacity pulse or static gradient.
+  The earlier grey look had been corrected to `t.FG`, but the current
+  same-frame comparison against the upstream baseline shows the label is
+  upstream's `--dm-fg2`; the radar ring is also `t.FG2` and its dot `t.FG`.
+- A clipped 24px highlight band sweeps across the label in 2200ms linear
   with `ui.Keyframes` + `ui.LivePose(X)`, matching upstream `.dm-shim`.
-- Reading's radar keeps its `t.FG2` ring and `t.FG` dot; only the glyph is
-  grey, never the label.
+- All label, meta and chip text sets `tokens.Font(t, t.WeightRegular)`.

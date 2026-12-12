@@ -123,7 +123,9 @@ The port staggers each row by `i*30ms` in `composer.go:menuItem()`; see
 - Studio menu rows stagger by 30ms; Send press uses the 60ms token.
 - Brand icons are neutral shapes for licensing; size and stroke weight match.
 
-## Disabled Send shape (bb452a6 follow-up)
+## Disabled Send shape (current round)
 
-- Blueprint Send is square (`radius:0`) with the hatch fill; Soft keeps the
-  32px circle; Studio uses 6px (`--dm-r-card - 16px`).
+- Blueprint Send is a 32px circle (`border-radius:50%`) with a grey
+  `--dm-dis-hatch` stripe fill over `--dm-dis-fill`; it is not a lime/accent
+  hatch. Soft keeps the 32px circle; Studio uses 6px (`--dm-r-card - 16px`).
+- Context chips use the neutral `frame` glyph; `folder` is no longer used.

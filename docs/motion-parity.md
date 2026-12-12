@@ -98,7 +98,7 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
    transparent) on an absolutely positioned overlay, clipped to the label
    box with `s.ClipInset`, and moves it with `ui.Keyframes` over an
    `ui.AnimatedPose.X` from -24 to 260 in 2200ms with `ui.Linear` and
-   `RepeatForever`; the text itself stays at `t.FG` with no opacity pulse.
+   `RepeatForever`; the label text is `t.FG2` with no opacity pulse.
    The Web Animations sample shows upstream's shim background-position
    moving 100% → 92.9091% in the first 60ms, i.e. the same 2.2s linear
    sweep. Under reduced motion MyGo jumps the band to its end (off the
@@ -110,9 +110,9 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
    `Opacity/Colors/Pose/...` flags (`ui/transition.go:46-72`). Duration,
    easing, delay, order, start/end states, interruption retargeting and loops
    are aligned; the rasterized midpoint of a composite change can differ.
-3. **Brand glyphs.** Figma and Folder icons are replaced by neutral frame and
-   folder shapes for licensing. Stroke weight and 14px box match upstream;
-   only the glyph artwork differs.
+3. **Brand glyphs.** Figma/Folder icons are replaced by neutral frame shapes
+   for licensing. Stroke weight and 14px box match upstream; only the glyph
+   artwork differs.
 4. **Upstream frame rate.** The CDP screencast emitted 18–52fps, not 60fps.
    The `timing.json` files record measured rates; all videos are encoded at
    a nominal 60fps for playback only. Short effects are sampled at fixed

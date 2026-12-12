@@ -76,7 +76,7 @@ func Demo(t tokens.Theme, component string) {
 			bubbles = append(bubbles, composer.Bubble{Role: "agent", Text: "On it. I'll make the changes on a new page in Pricing v4."})
 		}
 		composer.New(t, composer.Props{
-			Contexts:    []composer.Option{{Value: "v4", Label: "Pricing v4", Icon: "folder"}},
+			Contexts:    []composer.Option{{Value: "v4", Label: "Pricing v4", Icon: "frame"}},
 			Context:     "v4",
 			Mode:        "edit",
 			ShowDictate: true,

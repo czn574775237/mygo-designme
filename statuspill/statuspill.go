@@ -222,7 +222,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				}, Angle: 90}
 				label := ui.Box().Style(s.Of(
 					s.Position(s.Relative), s.ClipInset(s.Inset{}),
-					s.FontWeight(t.WeightRegular), s.MaxLines(1), s.TextColor(t.FG),
+					s.FontWeight(t.WeightRegular), s.MaxLines(1), s.TextColor(t.FG2),
 					ui.Animate(&ui.Transition{
 						Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-state-in"), Ease: motion.Ease(t), Delay: motion.ExactDuration(t, "status-out")},
 						Opacity:   true, ExitDuration: motion.ExactDuration(t, "status-out"),
@@ -231,14 +231,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
 				))
 				label.Children(func() {
-					ui.Text(labelOf).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), s.MaxLines(1))).Role(ui.RoleText)
+					ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG2), s.MaxLines(1))).Role(ui.RoleText)
 					ui.Box().Style(s.Of(
 						s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(s.Fill),
 						ui.GradientFill(band), ui.LivePose(ui.AnimatedPose{X: scan}),
 					))
 				})
 			}, func() {
-				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
+				ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
 					if stateOf() == Idle {
 						return s.TextColor(t.FG2)
 					}
@@ -251,7 +251,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 
 			ui.Show(func() bool { return metaOf() != "" }, func() {
-				ui.Text(metaOf).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted))
+				ui.Text(metaOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted))
 			})
 
 			if p.Action != nil {
@@ -260,7 +260,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Box().Style(s.Grow(1))
 				})
 				if studio {
-					ui.Button(action.Label).Label(action.Label).OnClick(func() {
+					ui.Button(action.Label).Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
 						if action.OnClick != nil {
 							action.OnClick()
 						}
@@ -270,7 +270,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						s.Hover(s.Background(t.FG2)),
 					))
 				} else {
-					ui.Button(action.Label).Label(action.Label).OnClick(func() {
+					ui.Button(action.Label).Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
 						if action.OnClick != nil {
 							action.OnClick()
 						}
@@ -353,9 +353,9 @@ func fileChip(t tokens.Theme, f File) {
 		s.Background(t.Chip), s.FontSize(12), s.TextColor(t.FG2),
 	)).Children(func() {
 		if f.Type != "" {
-			ui.Text(f.Type).Style(s.FontSize(10), s.FontWeight(t.WeightMedium), s.TextColor(t.Muted))
+			ui.Text(f.Type).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(10), s.FontWeight(t.WeightMedium), s.TextColor(t.Muted))
 		}
-		ui.Text(f.Name).Style(s.FontWeight(t.WeightRegular))
+		ui.Text(f.Name).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontWeight(t.WeightRegular))
 	})
 }
 

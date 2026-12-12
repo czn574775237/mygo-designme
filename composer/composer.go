@@ -216,7 +216,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		} else if len(p.Thread) > 0 {
 			ui.Column().Style(s.Of(s.Gap(6), s.Padding(t.Space4, 0))).Children(func() {
 				for _, line := range p.Thread {
-					ui.Text(line).Style(s.Of(s.TextColor(t.FG2), s.FontWeight(t.WeightRegular), s.MaxLines(3)))
+					ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.TextColor(t.FG2), s.FontWeight(t.WeightRegular), s.MaxLines(3)))
 				}
 			})
 		}
@@ -248,6 +248,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ta := ui.TextArea(valueSig).Placeholder(placeholder).Lines(1, 7)
 			ta.Label("Message")
 			ta.Style(s.Of(
+				tokens.Font(t, t.WeightRegular),
 				s.Width(s.Fill), s.MinHeight(54), s.MaxHeight(160),
 				s.Background(s.Transparent), s.BorderWidth(0),
 				s.TextColor(t.FG), s.FontSize(14), s.FontWeight(t.WeightRegular),
@@ -345,9 +346,9 @@ func menuItem(t tokens.Theme, o Option, selected bool, index int) func() {
 		)).Children(func() {
 			ui.Icon(glyphs.Get(o.Icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
 			ui.Column().Style(s.Grow(1)).Children(func() {
-				ui.Text(o.Label).Style(s.TextColor(t.FG))
+				ui.Text(o.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.TextColor(t.FG))
 				if o.Detail != "" {
-					ui.Text(o.Detail).Style(s.FontSize(12), s.TextColor(t.Muted))
+					ui.Text(o.Detail).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 				}
 			})
 			if selected {
@@ -382,7 +383,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 			ctx := ui.MenuBase(ctxOpen)
 			ctx.Trigger.Label("What the agent works on").Style(chipStyle(t)).Children(func() {
 				ui.Icon(glyphs.Get(ctxOpt.Icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
-				ui.Text(ctxOpt.Label).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.TextColor(t.FG2))
+				ui.Text(ctxOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.TextColor(t.FG2))
 				ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 			})
 			ctx.Popup(func(panel ui.Element) {
@@ -406,7 +407,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 		mode := ui.MenuBase(modeOpen)
 		mode.Trigger.Label("What the agent may do").Style(chipStyle(t)).Children(func() {
 			ui.Icon(glyphs.Get(modeOpt.Icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
-			ui.Text(modeOpt.Label).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.TextColor(t.FG2))
+			ui.Text(modeOpt.Label).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.TextColor(t.FG2))
 			ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 		})
 		mode.Popup(func(panel ui.Element) {
@@ -423,7 +424,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 		})
 
 		if p.ShowDictate || p.OnDictate != nil {
-			ui.ButtonBase().Label("Dictate").OnClick(func() {
+			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Dictate").OnClick(func() {
 				if p.OnDictate != nil {
 					p.OnDictate()
 				}
@@ -433,7 +434,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 		}
 
 		ui.Show(busyOf, func() {
-			ui.ButtonBase().Label("Stop").OnClick(func() {
+			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Stop").OnClick(func() {
 				if p.OnStop != nil {
 					p.OnStop()
 				}
@@ -444,7 +445,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 				ui.Icon(glyphs.Get("stop", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
 			})
 		}, func() {
-			ui.ButtonBase().Label("Send").Disabled(func() bool { return !canSend() }).OnClick(submit).
+			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Send").Disabled(func() bool { return !canSend() }).OnClick(submit).
 				Style(s.Of(
 					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true, Radius: true})),
 					s.When(t.Style == tokens.Studio, s.Pressed(s.Scale(0.97))),
@@ -463,17 +464,17 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 func voiceBar(t tokens.Theme, p Props, secondsOf func() int) {
 	ui.Row().Style(s.Of(s.Gap(6), s.Padding(4, t.Space4, t.Space4, t.Space4), s.Align(s.Center))).Children(func() {
 		ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusPill), s.Background(t.Bad)))
-		ui.Text("Listening").Style(s.TextColor(t.FG2))
-		ui.Text(func() string { return clock(secondsOf()) }).Style(s.TextColor(t.Muted), s.FontSize(12))
+		ui.Text("Listening").Style(tokens.Font(t, t.WeightRegular)).Style(s.TextColor(t.FG2))
+		ui.Text(func() string { return clock(secondsOf()) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.TextColor(t.Muted), s.FontSize(12))
 		ui.Box().Style(s.Grow(1))
-		ui.ButtonBase().Label("Cancel").OnClick(func() { endDictation(p, false) }).Style(s.Of(
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Cancel").OnClick(func() { endDictation(p, false) }).Style(s.Of(
 			s.Height(28), s.Padding(0, t.Space3), s.Radius(t.RadiusPill), s.TextColor(t.FG2),
 			s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
-		)).Children(func() { ui.Text("Cancel") })
-		ui.ButtonBase().Label("Done").OnClick(func() { endDictation(p, true) }).Style(s.Of(
+		)).Children(func() { ui.Text("Cancel").Style(tokens.Font(t, t.WeightRegular)) })
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Done").OnClick(func() { endDictation(p, true) }).Style(s.Of(
 			s.Height(28), s.Padding(0, t.Space3), s.Radius(t.RadiusPill),
 			s.Background(t.Accent), s.TextColor(t.OnAccent),
-		)).Children(func() { ui.Text("Done") })
+		)).Children(func() { ui.Text("Done").Style(tokens.Font(t, t.WeightRegular)) })
 	})
 }
 
@@ -497,13 +498,13 @@ func attachmentChip(t tokens.Theme, p Props, a Attachment) {
 			}
 			ui.Icon(glyphs.Get(icon, t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
 		}
-		ui.Text(a.Label)
+		ui.Text(a.Label).Style(tokens.Font(t, t.WeightRegular))
 		if a.Status == StatusError && p.OnRetry != nil {
-			ui.ButtonBase().Label("Try again").OnClick(func() { p.OnRetry(a.Key) }).Style(iconButtonStyle(t)).Children(func() {
+			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Try again").OnClick(func() { p.OnRetry(a.Key) }).Style(iconButtonStyle(t)).Children(func() {
 				ui.Icon(glyphs.Get("refresh", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 			})
 		}
-		ui.ButtonBase().Label("Remove " + a.Label).Style(iconButtonStyle(t)).Children(func() {
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Remove " + a.Label).Style(iconButtonStyle(t)).Children(func() {
 			ui.Icon(glyphs.Get("x", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 		})
 	})
@@ -553,7 +554,7 @@ func itoa(v int) string {
 // card with its file chips above the words; an agent message is a quiet line.
 func messageBubble(t tokens.Theme, b Bubble) {
 	if b.Role == "agent" {
-		ui.Text(b.Text).Style(s.Of(s.FontSize(14), s.TextColor(t.FG2), s.Align(s.End)))
+		ui.Text(b.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(14), s.TextColor(t.FG2), s.Align(s.End)))
 		return
 	}
 	cardWidth := float32(374)
@@ -580,7 +581,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 		if t.Style == tokens.Blueprint {
 			textStyle = s.Of(textStyle, s.NoWrap(true))
 		}
-		ui.Text(b.Text).Style(textStyle)
+		ui.Text(b.Text).Style(tokens.Font(t, t.WeightRegular)).Style(textStyle)
 	})
 }
 
@@ -595,7 +596,7 @@ func messageChip(t tokens.Theme, a Attachment) {
 			icon = "clip"
 		}
 		ui.Icon(glyphs.Get(icon, t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
-		ui.Text(a.Label)
+		ui.Text(a.Label).Style(tokens.Font(t, t.WeightRegular))
 	})
 }
 
@@ -609,6 +610,7 @@ func chipRadius(t tokens.Theme) float32 {
 func disabledSendStyle(t tokens.Theme) s.Attr {
 	if t.Style == tokens.Blueprint {
 		return s.Of(
+			s.Background(t.Soft),
 			ui.GradientFill(ui.Stripes{Color: tokens.HatchColor(t), Width: 1, Gap: 4, Angle: 135}),
 			s.TextColor(t.Disabled),
 		)
@@ -616,15 +618,11 @@ func disabledSendStyle(t tokens.Theme) s.Attr {
 	return s.Of(s.Background(t.Soft), s.TextColor(t.Disabled))
 }
 
-// sendRadius follows upstream's .dm-cpx-send: square in Blueprint, a disc
-// in Soft, and the card radius minus the 16px inset in Studio (6px).
+// sendRadius follows upstream's .dm-cpx-send: a 32px disc in Blueprint and
+// Soft, and the card radius minus the 16px inset in Studio (6px).
 func sendRadius(t tokens.Theme) float32 {
-	switch t.Style {
-	case tokens.Blueprint:
-		return 0
-	case tokens.Studio:
+	if t.Style == tokens.Studio {
 		return t.RadiusXs
-	default:
-		return t.RadiusPill
 	}
+	return t.RadiusPill
 }

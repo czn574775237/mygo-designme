@@ -23,18 +23,22 @@ Bundled faces audited with fontTools:
 | JetBrainsMono-Medium.ttf | 500 |
 | JetBrainsMono-Bold.ttf | 700 |
 
-`fonts/fonts_test.go` verifies both families register successfully on this platform.
+`fonts/face_probe_test.go` is the minimal `ui.NewTester` probe: the same
+string is rendered with `s.Font("Inter")` at 400/500/600/700 and the painted
+ink is measured. Measured ink 1249 → 1381 → 1568 → 1704 and last-ink X
+255 → 257 → 260 → 263: all four registered faces are selected correctly,
+so no distinct-family registration is needed.
 
 ## Explicit weights in components
 
-Components no longer rely on MyGo's 400 fallback:
-
-- status-pill: root label, live label, meta, file chip type/name all use
-  `t.WeightRegular`.
-- thinking: header title, step label, step time and step result use
-  `t.WeightRegular` (Studio title keeps upstream Medium).
-- composer: text area, placeholder, thread line and option labels use
-  `t.WeightRegular`.
+Every text-bearing element in all three components now sets
+`tokens.Font(t, weight)` (`s.Font(t.Sans)` plus an explicit `s.FontWeight`):
+status-pill label/meta/file chip/action, thinking header/step/time/result/words,
+composer text area/placeholder/thread/options/buttons. The earlier bold look
+came from these nodes inheriting MyGo's system font because only the gallery
+toolbar set `s.Font("Inter")`; it was not a weight-selection failure.
+Studio's header title keeps upstream Medium (500); all other component text
+is explicitly Regular (400).
 
 ## Remaining rasterization difference
 

@@ -22,9 +22,9 @@ active blur animation. Both are 1440×900 stage-only renders.
 
 ## Differences (not hidden)
 
-- Finished marks now use upstream's tile per style: a green disc in Studio,
-  a 5px rounded square in Soft and a square in Blueprint, each with its
-  check. Header and step marks share the same container.
+- Step marks are circles in every style (`border-radius:50%`), with the
+  per-style colour and check glyph; the header and step marks share the
+  container.
 - A finished result now reveals one word every 45ms with a 420ms fade/rise
   and 2px blur outside Studio, via `thinking.go:words()`.
 - `resultTip` renders as a hover `Tip` upstream; the port keeps the field in
@@ -89,13 +89,15 @@ property-for-property match.
 
 ## Latest fixes (font weight, color, motion)
 
-- Header title (Blueprint `FG2`), step label, step time and result all use
-  `t.WeightRegular`; Inter faces are verified in `docs/font-parity.md`.
+- Header title uses upstream `t.FG` in every style; step label, step time
+  and result use `t.WeightRegular`. Every text node sets
+  `tokens.Font(t, weight)`; the probe is in `docs/font-parity.md`.
 - Finished connector is `Mix(OK 55%, Line 45%)` rather than solid OK.
 - Step entry uses upstream's 460ms Soft / 560ms Studio / 220ms Blueprint;
   Blueprint steps wipe in via `ClipInset` and the connector is dashed.
 - Results reveal word by word at 45ms/word with 420ms fade/rise and 2px blur
   outside Studio; Studio header keeps upstream Medium weight.
 - Running halo is 1800ms, not 900ms.
-- Brand glyphs in results are neutral frame/folder shapes for licensing;
-  size and stroke weight match upstream.
+- Brand glyphs in results are neutral frame shapes for licensing; the
+  composer context chip also uses `frame` instead of `folder`. Size and
+  stroke weight match upstream.

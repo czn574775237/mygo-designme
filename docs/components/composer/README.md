@@ -6,7 +6,7 @@ attachments, context and mode menus, dictation and send/stop.
 ```go
 draft := ui.NewSignal("")
 trace := composer.New(th, composer.Props{
-    Contexts: []composer.Option{{Value: "v4", Label: "Pricing v4", Icon: "folder"}},
+    Contexts: []composer.Option{{Value: "v4", Label: "Pricing v4", Icon: "frame"}},
     Context:  "v4",
     Mode:     "edit",
     Live:     &composer.Live{Value: draft},
