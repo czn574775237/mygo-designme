@@ -371,7 +371,10 @@ func plan(t tokens.Theme, p Props, planOf func() []PlanStep, studio bool) {
 				Opacity:   true, Pose: true,
 			}))
 		}
-		row := ui.Box().Style(s.Of(s.Position(s.Relative), s.PaddingLeft(26), s.Gap(10), enterAttr))
+		// Upstream .dm-rtr-li has 6px vertical padding (css:10); 5px here
+		// compensates for mygo's 1px taller text metrics, restoring the
+		// 51px row pitch so the CSS rail spans 32px from top 25 to bottom -6.
+		row := ui.Box().Style(s.Of(s.Position(s.Relative), s.Padding(5, 0, 5, 26), s.Gap(10), enterAttr))
 		if studio {
 			row = ui.Box().Style(s.Of(s.Position(s.Relative), s.PaddingLeft(28), s.Gap(10), s.FixedLineHeight(20), enterAttr))
 		}

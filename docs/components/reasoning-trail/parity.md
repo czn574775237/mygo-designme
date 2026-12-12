@@ -79,8 +79,10 @@ Soft/light and Studio/light colors resolve from `designme.css:16-17` and
   Studio keeps its green `--dm-ok-mark` disc and `--dm-line-strong` rail fill
   (`reasoning-trail.css:52-53,60`). Geometry and rounding are unchanged; no
   green is applied to Soft/Blueprint marks or rails.
-- Native step rows sit slightly closer together than upstream's 6px row
-  padding in Soft/Blueprint; the connector still spans badge to badge.
+- Soft/Blueprint row pitch is now 51px, matching upstream; the 1px rail
+  spans y+25 to the next row's y−6, i.e. 32px of `--dm-rail` grey between
+  checks in both light and dark. Pixel coordinates are in
+  [`proof/structure/reasoning-trail/rail-pixels.md`](../../../proof/structure/reasoning-trail/rail-pixels.md).
 
 ## Font gate (product ruling)
 
