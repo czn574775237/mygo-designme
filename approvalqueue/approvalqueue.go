@@ -259,14 +259,27 @@ func approve(t tokens.Theme, studio bool, r Run, fn func(string)) {
 }
 
 func action(t tokens.Theme, studio bool, label string, r Run, fn func(string)) {
-	st := s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.Background(t.Surface), s.TextColor(t.FG), lane1tokens.OnTint(t))
+	// Upstream Retry is a .dm-pill shell: 28px tall, pill radius, 0 11px
+	// padding, hairline on-tint ring and a press/hover state. Keep the icon
+	// inside the button, as `<Icon/>Retry` is upstream.
+	st := s.Of(
+		s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Gap(7),
+		s.Background(t.Surface), s.TextColor(t.FG), s.FontSize(12.5),
+		s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.OnTint(t),
+		s.Hover(s.Background(t.Hover)), s.Hover(s.BorderColor(t.LineStrong)),
+	)
 	if studio {
 		top, _ := lane1tokens.Btn2(t)
-		st = s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.Background(top), s.TextColor(t.FG), lane1tokens.Btn2Depth(t), s.Hover(lane1tokens.Btn2Hover(t)))
+		st = s.Of(
+			s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Gap(7),
+			s.Background(top), s.TextColor(t.FG), s.FontSize(12.5),
+			s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.Btn2Depth(t),
+			s.Hover(lane1tokens.Btn2Hover(t)),
+		)
 	}
-	ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(4))).Children(func() {
+	ui.ButtonBase().Label(label + " " + r.Title).OnClick(func() { fn(r.ID) }).Style(st).Children(func() {
 		ui.Icon(glyphs.Get("refresh", studio)).Style(s.Width(12), s.Height(12))
-		ui.Button(label).Style(tokens.Font(t, t.WeightMedium)).Label(label + " " + r.Title).OnClick(func() { fn(r.ID) }).Style(st)
+		ui.Text(label).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5), s.TextColor(t.FG))
 	})
 }
 

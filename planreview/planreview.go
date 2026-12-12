@@ -176,7 +176,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				mark = t.AccentMark
 			}
 			ui.Box().Style(s.Of(s.Width(32), s.Align(s.Center), s.Justify(s.Center), s.TextColor(mark))).Children(func() {
-				ui.Icon(glyphs.Get("think", studio)).Style(s.Width(18), s.Height(18))
+				ui.Icon(lane1icons.Get("think4", studio)).Style(s.Width(14), s.Height(14))
 			})
 			ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 				// .dm-plx-ht b: CSS line 13, 500 / 13.5px.
@@ -239,15 +239,17 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 		stRow = s.Of(stRow, s.Opacity(0.45))
 	}
 	ui.Row().Style(stRow).Children(func() {
-		marker := s.Of(s.Width(20), s.Height(20), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Background(t.Chip), s.TextColor(t.Muted), s.FontSize(11))
+		// .dm-plx-s .dm-n (CSS line 21; Studio :80-83): a 20px circular badge
+		// with its own fill and, in Studio, a hairline ring.
+		marker := s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center), s.Background(t.Chip), s.TextColor(t.Muted), s.FontSize(11))
 		if studio {
-			marker = s.Of(s.Width(20), s.Height(20), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG),
-				s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.LineStrong, 0.5)}))
+			marker = s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
+				s.Background(s.Transparent), s.TextColor(t.FG), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)))
 		}
 		switch st.State {
 		case Run:
 			if studio {
-				marker = s.Of(marker, s.TextColor(t.FG))
+				marker = s.Of(marker, s.TextColor(t.FG), s.BorderWidth(0)) // CSS :80
 			} else {
 				marker = s.Of(marker, s.Background(t.AccentBG), s.TextColor(t.AccentFG))
 			}
@@ -255,7 +257,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			col := t.Warn
 			if studio {
 				col = t.WarnMark
-				marker = s.Of(marker, s.Shadow(s.BoxShadow{Spread: 1, Color: col}))
+				marker = s.Of(marker, s.TextColor(col), s.BorderColor(col)) // CSS :82
 			} else {
 				marker = s.Of(marker, s.Background(t.WarnBg), s.TextColor(col))
 			}
@@ -263,7 +265,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			col := t.OK
 			if studio {
 				col = t.OKMark
-				marker = s.Of(marker, s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: col}))
+				marker = s.Of(marker, s.Background(t.Surface), s.TextColor(col), s.BorderColor(col)) // CSS :83
 			} else {
 				marker = s.Of(marker, s.Background(t.Chip), s.TextColor(col))
 			}
@@ -277,7 +279,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			case Done:
 				ui.Icon(glyphs.Get("check", studio)).Style(s.Width(11), s.Height(11))
 			default:
-				ui.Text(num).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(11))
+				ui.Text(num).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(11), s.FontFeatures("tnum"))
 			}
 		})
 

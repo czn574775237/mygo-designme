@@ -115,3 +115,22 @@ at 220. It is an `ui.TextInputBase` node whose fractional input padding adds
 a few antialias pixels, so it is excluded from the exact outline-hash
 comparison; its typography values are still transcribed from the CSS and its
 copy is asserted in the state test.
+
+## Structure checklist (component-level, not just text)
+
+| Element | Upstream shape / size / stroke | Native | Source |
+| --- | --- | --- | --- |
+| Step number badge | 20×20 circle, chip fill, `1px 6px` margin, 11px/400 tabular, muted; Studio hairline ring, state rings | 20×20 circle with explicit `Radius(10)`, chip/state fill and Studio 1px border | `plan-review.css:21,80-83` |
+| Header mark | `Think`: 14px box, four 3.4px dots at ±3.6px, accent ink (Studio vivid mark) | local 14px SVG with four filled dots in 2×2 | `designme.css:290-295`, `motion.tsx:10`, `plan-review.css:11,72` |
+| Badge connector | none between steps | none | `plan-review.css:19-21` |
+| Divider | footer 1px `--dm-line` 50%; Studio foot strip hairline | same hairline + strip | `plan-review.css:55,90` |
+| Background block | panel surface; Studio `--dm-strip` (#fafafa/#181818) | `t.CardStyle()` + `lane1tokens.Strip` | `designme.css:162,555,599` |
+| Chevron / fold | none | none | — |
+| Skip / add controls | 24px icon button, opacity 0 until hover/focus; plus 12px | same 24px button and 12px plus icon | `plan-review.css:34-38,48` |
+| Icon vectors | check/clock 11px, spinner 10px (Studio 20px ring), x/undo 12px, plus 12px; 1.7 stroke | locally drawn, same sizes and stroke | `internal/glyphs`, `internal/lane1icons` |
+
+Product described the header as five dots. Upstream's frozen source at the
+pinned commit renders **four** `<i>` dots in a 2×2 cluster
+(`motion.tsx:10`, `designme.css:291-292`); the native mark follows that source
+so the component-level comparison stays 1:1. All generic icons keep upstream
+semantics; no brand icon is used in this component.

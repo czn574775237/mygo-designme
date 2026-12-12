@@ -124,3 +124,20 @@ a pass/fail criterion (TTF vs WOFF2); no renderer or font was changed.
 Both hard thresholds are within ±15%. The raster-only upstream deltas come
 from the exact baseline crop `reference/upstream/approval-queue/soft-light.png`;
 the native raster uses the bundled Inter TTF and Chromium uses its WOFF2.
+
+## Structure checklist (component-level, not just text)
+
+| Element | Upstream shape / size / stroke | Native | Source |
+| --- | --- | --- | --- |
+| Header tile | 28×28, `--dm-r-sm`, chip fill, 16px mail glyph, 1.7 stroke | 28×28 tile + local envelope SVG | `approval-queue.css:12`, `designme.css:152` |
+| Agent avatar | 28×28, `--dm-r-sm`, initial 11px/500 | 28×28 circle-tile, same ink keys | `approval-queue.css:23`, `designme.css:43-44` |
+| Row | `8px 0`, 12px gap, `10px * var(--dm-rk)` radius, hover fill | same padding/gap/radius + hover | `approval-queue.css:18` |
+| Badge connector | none between rows or groups | none | `approval-queue.css:15-18` |
+| Divider | none; groups are labelled sections | none | `approval-queue.css:15` |
+| Background block | panel `--dm-surface` + `--dm-shadow` | `t.CardStyle()` per style | `designme.css:162` |
+| Chevron / fold | none | none | — |
+| Retry button shell | 28px pill, `0 11px`, `--dm-on-tint-btn` ring, 12.5px/500, hover/press | explicit 1px border + pill radius + padding + icon inside button + hover states | `designme.css:173,205`, `approval-queue.css:31` |
+| Icon vectors | mail 16px, refresh 12px, check 12px, 11px spinner; 1.7 stroke (1.5 Studio) | locally drawn, same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
+
+Only the mail glyph is a neutral local substitute for a DesignMe vector;
+its semantics (inbox) and geometry match upstream. No brand artwork is used.

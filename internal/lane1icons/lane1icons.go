@@ -14,7 +14,9 @@ var paths = map[string]string{
 	"shield": `<path d="M8 1.8 13.4 4v4c0 3.1-2.1 5.4-5.4 6.2C4.7 13.4 2.6 11.1 2.6 8V4z"/><polyline points="5.6 8 7.3 9.8 10.6 6.2"/>`,
 	"upload": `<polyline points="8 11 8 2.5"/><polyline points="4.5 6 8 2.5 11.5 6"/><path d="M2.5 10v2.5h11V10"/>`,
 	"plus":   `<polyline points="8 3 8 13"/><polyline points="3 8 13 8"/>`,
-	"info":   `<circle cx="8" cy="8" r="6"/><path d="M8 7v4.5M8 4.8v.4"/>`,
+	// think4 is upstream's Think mark: a 14px box with four 3.4px dots at
+	// ±3.6px from centre (designme.css:290-292, motion.tsx:10).
+	"think4": `<circle cx="3.9" cy="3.9" r="1.95" fill="currentColor" stroke="none"/><circle cx="12.1" cy="3.9" r="1.95" fill="currentColor" stroke="none"/><circle cx="12.1" cy="12.1" r="1.95" fill="currentColor" stroke="none"/><circle cx="3.9" cy="12.1" r="1.95" fill="currentColor" stroke="none"/>`,
 	"frame":  `<rect x="2.5" y="2.5" width="11" height="11"/><path d="M8 2.5v11M2.5 8h11"/>`,
 }
 

@@ -115,3 +115,19 @@ pricing fixes` (`permission-gate.css:15`, 13px/400/`t.Muted`) +27.6% at 190
 and +17.0% at 220; its `ui.NewTester` rect includes the header column, so it
 is excluded from the exact outline-hash comparison. Its size/weight/colour
 are still asserted from the CSS citation table above.
+
+## Structure checklist (component-level, not just text)
+
+| Element | Upstream shape / size / stroke | Native | Source |
+| --- | --- | --- | --- |
+| Question tile | 32×32, `9px * var(--dm-rk)`, chip fill, shield 18px | 32×32 tile + local shield SVG, Studio hairline | `permission-gate.css:13`, `designme.css:152` |
+| Checkbox | 18×18, `6px * var(--dm-rk)`, 1.5px inset `--dm-fg2` ring, 12px tick | 18×18 button box, same ring/tick/checked fill | `permission-gate.css:24-27` |
+| Scope row | grid 32px/1fr/auto, 12px gap, 8px padding, `10px * var(--dm-rk)` | same grid/gap/padding/radius + hover | `permission-gate.css:20` |
+| Divider | footer 1px `--dm-line` 50%; Studio scope hairlines and foot strip border | same hairlines + Studio strip | `permission-gate.css:41,93,106` |
+| Background block | panel surface; Studio `--dm-strip` (#fafafa/#181818) | `t.CardStyle()` + `lane1tokens.Strip` | `designme.css:162,555,599` |
+| Chevron / fold | duration icon rotates 180° when open | 12px chevron with `s.Rotate(180)` | `permission-gate.css:45-47` |
+| Risk tag | 20px pill, `--dm-r-tag`, 11.5px/500, warn tint | same tag shape and type | `designme.css:206,209` |
+| Icon vectors | shield, chevron, check, info, upload; 1.7 stroke (1.5 Studio) | locally drawn, same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
+
+Only the Figma brand mark is substituted, by a neutral frame icon; generic
+icons keep their upstream shield/check/chevron/info/upload semantics.
