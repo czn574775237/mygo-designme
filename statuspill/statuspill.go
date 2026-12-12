@@ -65,7 +65,10 @@ type Props struct {
 	Action   *Action
 	Progress float32
 	Disabled bool
-	Live     *Live
+	// NoShimmer keeps the static export free of the moving highlight band.
+	// Motion proofs construct Props without it, so the sweep still animates.
+	NoShimmer bool
+	Live      *Live
 }
 
 func isLive(st State) bool {
@@ -215,6 +218,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 					{At: 0, Value: -24, Ease: ui.Linear},
 					{At: 2200 * time.Millisecond, Value: 260, Ease: ui.Linear},
 				}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+				if p.NoShimmer {
+					scan.Jump(300)
+				}
 				band := ui.LinearGradient{Stops: []ui.GradientStop{
 					{Color: s.Transparent, At: 0},
 					{Color: alpha(t.Faint, 0.55), At: 0.5},
@@ -222,7 +228,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				}, Angle: 90}
 				label := ui.Box().Style(s.Of(
 					s.Position(s.Relative), s.ClipInset(s.Inset{}),
-					s.FontWeight(t.WeightRegular), s.MaxLines(1), s.TextColor(t.FG2),
+					s.FontWeight(t.WeightRegular), s.MaxLines(1), s.TextColor(t.FG),
 					ui.Animate(&ui.Transition{
 						Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-state-in"), Ease: motion.Ease(t), Delay: motion.ExactDuration(t, "status-out")},
 						Opacity:   true, ExitDuration: motion.ExactDuration(t, "status-out"),
@@ -231,11 +237,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
 				))
 				label.Children(func() {
-					ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG2), s.MaxLines(1))).Role(ui.RoleText)
-					ui.Box().Style(s.Of(
-						s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(s.Fill),
-						ui.GradientFill(band), ui.LivePose(ui.AnimatedPose{X: scan}),
-					))
+					ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), s.MaxLines(1))).Role(ui.RoleText)
+					if !p.NoShimmer {
+						ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(s.Fill),
+							ui.GradientFill(band), ui.LivePose(ui.AnimatedPose{X: scan}),
+						))
+					}
 				})
 			}, func() {
 				ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {

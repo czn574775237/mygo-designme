@@ -28,6 +28,13 @@ string is rendered with `s.Font("Inter")` at 400/500/600/700 and the painted
 ink is measured. Measured ink 1249 → 1381 → 1568 → 1704 and last-ink X
 255 → 257 → 260 → 263: all four registered faces are selected correctly,
 so no distinct-family registration is needed.
+`fonts/per_text_probe_test.go` then checks the three sites the product
+flagged against an isolated Inter Regular render of the same string:
+thinking step label 164px = 164px, thinking step time 21px = 21px, and the
+composer TextArea placeholder 260px = 260px. TextArea placeholder does not
+create a `ui.Text` node (`ui.Tester.Texts()` has only "Message"), so its
+ink is measured inside the `Find("Message")` rect; it follows the same
+family path as the other two. All three are already on Inter Regular.
 
 ## Explicit weights in components
 

@@ -618,11 +618,15 @@ func disabledSendStyle(t tokens.Theme) s.Attr {
 	return s.Of(s.Background(t.Soft), s.TextColor(t.Disabled))
 }
 
-// sendRadius follows upstream's .dm-cpx-send: a 32px disc in Blueprint and
-// Soft, and the card radius minus the 16px inset in Studio (6px).
+// sendRadius follows upstream's current static baseline: square in
+// Blueprint, a 32px disc in Soft, and 6px in Studio (card radius - 16px).
 func sendRadius(t tokens.Theme) float32 {
-	if t.Style == tokens.Studio {
+	switch t.Style {
+	case tokens.Blueprint:
+		return 0
+	case tokens.Studio:
 		return t.RadiusXs
+	default:
+		return t.RadiusPill
 	}
-	return t.RadiusPill
 }

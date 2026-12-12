@@ -98,7 +98,8 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
    transparent) on an absolutely positioned overlay, clipped to the label
    box with `s.ClipInset`, and moves it with `ui.Keyframes` over an
    `ui.AnimatedPose.X` from -24 to 260 in 2200ms with `ui.Linear` and
-   `RepeatForever`; the label text is `t.FG2` with no opacity pulse.
+   `RepeatForever`; the label text is `t.FG`. Static shots set
+   `Props.NoShimmer`, motion proofs keep the sweep.
    The Web Animations sample shows upstream's shim background-position
    moving 100% → 92.9091% in the first 60ms, i.e. the same 2.2s linear
    sweep. Under reduced motion MyGo jumps the band to its end (off the

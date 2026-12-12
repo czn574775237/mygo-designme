@@ -45,10 +45,11 @@ func Demo(t tokens.Theme, component string) {
 	switch component {
 	case "status-pill":
 		statuspill.New(t, statuspill.Props{
-			Variant: statuspill.Pill,
-			State:   statuspill.Reading,
-			Label:   "Reading Figma frames",
-			Meta:    "1 of 4",
+			Variant:   statuspill.Pill,
+			State:     statuspill.Reading,
+			Label:     "Reading Figma frames",
+			Meta:      "1 of 4",
+			NoShimmer: true,
 		})
 	case "thinking":
 		thinking.New(t, thinking.Props{

@@ -107,12 +107,12 @@ Progress fill: upstream 800ms; native 800ms via `motion.ExactDuration("status-pr
   Shimmer sweep and the two-beat fade are implemented; see the next section
   and `docs/motion-parity.md`.
 
-## Shimmer and label color (bb452a6 follow-up)
+## Shimmer and label color (current round)
 
-- The live label text is `t.FG2` with no opacity pulse or static gradient.
-  The earlier grey look had been corrected to `t.FG`, but the current
-  same-frame comparison against the upstream baseline shows the label is
-  upstream's `--dm-fg2`; the radar ring is also `t.FG2` and its dot `t.FG`.
-- A clipped 24px highlight band sweeps across the label in 2200ms linear
-  with `ui.Keyframes` + `ui.LivePose(X)`, matching upstream `.dm-shim`.
+- The live label text is `t.FG` and meta remains `t.Muted`; only the radar
+  ring is `t.FG2` with a `t.FG` dot. The label is never carried grey.
+- Static gallery shots set `Props.NoShimmer`, so the moving band is absent
+  from the 1440×900 baselines while motion proofs still animate it.
+- In motion, a clipped 24px band sweeps in 2200ms linear via
+  `ui.Keyframes` + `ui.LivePose(X)`, matching upstream `.dm-shim`.
 - All label, meta and chip text sets `tokens.Font(t, t.WeightRegular)`.

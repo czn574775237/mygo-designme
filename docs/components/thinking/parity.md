@@ -97,7 +97,9 @@ property-for-property match.
   Blueprint steps wipe in via `ClipInset` and the connector is dashed.
 - Results reveal word by word at 45ms/word with 420ms fade/rise and 2px blur
   outside Studio; Studio header keeps upstream Medium weight.
-- Running halo is 1800ms, not 900ms.
 - Brand glyphs in results are neutral frame shapes for licensing; the
   composer context chip also uses `frame` instead of `folder`. Size and
   stroke weight match upstream.
+- The header mark is outline-only (transparent fill) outside Studio;
+  Studio keeps the upstream filled disc. Step marks are circles in every
+  style. Step label/time ink matches Inter Regular exactly (164px/21px).

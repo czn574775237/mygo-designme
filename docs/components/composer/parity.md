@@ -125,7 +125,8 @@ The port staggers each row by `i*30ms` in `composer.go:menuItem()`; see
 
 ## Disabled Send shape (current round)
 
-- Blueprint Send is a 32px circle (`border-radius:50%`) with a grey
-  `--dm-dis-hatch` stripe fill over `--dm-dis-fill`; it is not a lime/accent
-  hatch. Soft keeps the 32px circle; Studio uses 6px (`--dm-r-card - 16px`).
+- Blueprint Send is square (`radius:0`) with a grey `--dm-dis-hatch` stripe
+  fill over `--dm-dis-fill`; it is not a lime/accent hatch and not a circle.
+  Soft keeps the 32px circle; Studio uses 6px (`--dm-r-card - 16px`).
 - Context chips use the neutral `frame` glyph; `folder` is no longer used.
+- Placeholder ink width 260px matches an isolated Inter Regular render.
