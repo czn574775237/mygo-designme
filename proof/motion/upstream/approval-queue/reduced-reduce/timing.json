@@ -1,0 +1,399 @@
+{
+  "component": "approval-queue",
+  "scenario": "reduced-reduce",
+  "source": "https://github.com/bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "frameRate": "12fps stage screenshots; timing from 60Hz rAF computed-style sampling",
+  "frameCount": 12,
+  "actions": [
+    "click"
+  ],
+  "reduceMotion": true,
+  "capturedAt": "2026-12-12T13:26:33.994Z",
+  "selector": "button.pill.primary",
+  "samples": [
+    {
+      "t": 12.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 1e-05s, color 1e-05s, opacity 1e-05s, transform 1e-05s"
+    },
+    {
+      "t": 29,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 1e-05s, color 1e-05s, opacity 1e-05s, transform 1e-05s"
+    },
+    {
+      "t": 45.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 262.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 295.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 312.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 328.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 345.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 362.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 378.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 395.5,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 412.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 428.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 445.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 462.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 479,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 495.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 512.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 528.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 545.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 562.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 578.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 595.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 612.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 628.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 645.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 662.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 678.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 695.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 712.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 728.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 745.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 762.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 778.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 795.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 812.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 828.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 845.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 862.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 878.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 895.5,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 912.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 928.8,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 945.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 962.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 978.9,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 995.5,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1012.2,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    }
+  ]
+}

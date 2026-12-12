@@ -1,0 +1,137 @@
+{
+  "component": "plan-review",
+  "scenario": "hover-press",
+  "source": "https://github.com/bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "frameRate": "12fps stage screenshots; timing from 60Hz rAF computed-style sampling",
+  "frameCount": 12,
+  "actions": [
+    "hover",
+    "down",
+    "up"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:27:45.596Z",
+  "selector": "button.plx-go",
+  "samples": [
+    {
+      "t": 5.37,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 22,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 38.6,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.572912 -0.0392618 -0.21541)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 55.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.565292 -0.0387299 -0.212246)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 72,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.555193 -0.0380249 -0.208052)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 88.6,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.545583 -0.0373541 -0.204061)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 105.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.537696 -0.0368036 -0.200785)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 122,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.531597 -0.0363778 -0.198252)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 138.6,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.526982 -0.0360557 -0.196336)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 171.9,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.52093 -0.0356331 -0.193822)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 188.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.519085 -0.0355044 -0.193056)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 238.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.516893 -0.0353514 -0.192146)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 255.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 272,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 288.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    }
+  ]
+}

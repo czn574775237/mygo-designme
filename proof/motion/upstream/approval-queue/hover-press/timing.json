@@ -1,0 +1,169 @@
+{
+  "component": "approval-queue",
+  "scenario": "hover-press",
+  "source": "https://github.com/bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "frameRate": "12fps stage screenshots; timing from 60Hz rAF computed-style sampling",
+  "frameCount": 12,
+  "actions": [
+    "hover",
+    "down",
+    "up"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:26:09.684Z",
+  "selector": "button.pill.primary",
+  "samples": [
+    {
+      "t": 16.2,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 32.8,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 49.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 66.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.572921 -0.0392625 -0.215414)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 82.9,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.565251 -0.0387271 -0.212229)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 99.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.555271 -0.0380304 -0.208084)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 116.2,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.545545 -0.0373514 -0.204045)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 132.9,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.537666 -0.0368014 -0.200773)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 149.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.531606 -0.0363784 -0.198256)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 699.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 716.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 732.8,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 749.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 766.2,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 782.8,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 799.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 832.8,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 849.5,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.516886 -0.0353509 -0.192143)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 999.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.516886 -0.0353509 -0.192143)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    }
+  ]
+}

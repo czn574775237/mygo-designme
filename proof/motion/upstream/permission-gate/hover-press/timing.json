@@ -1,0 +1,145 @@
+{
+  "component": "permission-gate",
+  "scenario": "hover-press",
+  "source": "https://github.com/bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "frameRate": "12fps stage screenshots; timing from 60Hz rAF computed-style sampling",
+  "frameCount": 12,
+  "actions": [
+    "hover",
+    "down",
+    "up"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:26:35.472Z",
+  "selector": "button.pgx-ok",
+  "samples": [
+    {
+      "t": 4.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 21.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 38.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 54.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.572908 -0.0392616 -0.215409)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 71.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.565286 -0.0387295 -0.212243)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 88.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.555186 -0.0380245 -0.208049)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 104.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.545578 -0.0373537 -0.204058)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 121.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.537692 -0.0368032 -0.200783)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 138,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.531625 -0.0363798 -0.198264)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 154.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.52698 -0.0360555 -0.196335)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 188,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.520928 -0.035633 -0.193822)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 204.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.519093 -0.035505 -0.19306)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 254.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "oklab(0.516893 -0.0353514 -0.192146)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 271.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 288,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 304.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    }
+  ]
+}

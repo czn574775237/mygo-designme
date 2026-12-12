@@ -1,0 +1,141 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:03:01.676Z",
+  "tool": "tools/capture-lane1.mjs (Playwright chromium_headless_shell-1255)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden, scripted story frozen at its initial state",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "permission-gate",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/blueprint-light.png",
+      "sha256": "33ea214f9c7b98daf73dab40c6debbd590bb91f6c3de076ed11e3a9ed1bcf9ac",
+      "bytes": 28462,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files RISKY For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 978
+    },
+    {
+      "component": "permission-gate",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/blueprint-dark.png",
+      "sha256": "86160f10f7af918cdd90a55736af790f80174305ab3d1cb0b7e45574ca064ff0",
+      "bytes": 27705,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files RISKY For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 982
+    },
+    {
+      "component": "permission-gate",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/soft-light.png",
+      "sha256": "3b6043140d3876835ec6ab63e410f647c19a1161674be7b9dde9e37b8c8a8587",
+      "bytes": 30723,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files Risky For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1228
+    },
+    {
+      "component": "permission-gate",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/soft-dark.png",
+      "sha256": "fd058a9b65f77da687ad337c7cf6f056fc769ec855fcbf4efc0a8ffce205fbe2",
+      "bytes": 30984,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files Risky For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1242
+    },
+    {
+      "component": "permission-gate",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/studio-light.png",
+      "sha256": "27160fa83fc614ca60cdb96867c77095a4735bf9774eda8f386ecbb46b7ccdea",
+      "bytes": 32719,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files Risky For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 995
+    },
+    {
+      "component": "permission-gate",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/permission-gate (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/permission-gate/studio-dark.png",
+      "sha256": "4263e4bd67b3bd07af56ec00a1681b58197860fe7ec59b039588753d99b811d2",
+      "bytes": 32863,
+      "text": "Allow the agent to edit Figma? It needs this to apply the pricing fixes Read frames Pricing, Checkout Edit frames Only on a new page Publish library Affects 4 other files Risky For this task Not now Allow 2 scopes",
+      "expectedText": [
+        "Allow the agent to edit Figma?",
+        "Read frames",
+        "Publish library",
+        "Allow 2 scopes"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 993
+    }
+  ]
+}

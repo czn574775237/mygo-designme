@@ -1,0 +1,14 @@
+{
+  "component": "permission-gate",
+  "scenario": "toggle-scopes",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 60,
+  "durationMs": 1000,
+  "actions": [
+    "tick risky",
+    "untick risky"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:16:45Z"
+}

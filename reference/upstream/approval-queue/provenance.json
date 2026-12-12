@@ -1,0 +1,147 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:02:54.677Z",
+  "tool": "tools/capture-lane1.mjs (Playwright chromium_headless_shell-1255)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden, scripted story frozen at its initial state",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "approval-queue",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/blueprint-light.png",
+      "sha256": "1e0980b3d517191a97230e6b144d3255cc10299d8406469501b37593381beb4d",
+      "bytes": 45942,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:42 R Compare 3 competitor pages Reading page 3 of 3 0:38 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 995
+    },
+    {
+      "component": "approval-queue",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/blueprint-dark.png",
+      "sha256": "0926e7725747db673986a49e525a3211ee6d9540dd04788f6d4bdf312d6b781a",
+      "bytes": 44411,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:42 R Compare 3 competitor pages Reading page 3 of 3 0:38 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 974
+    },
+    {
+      "component": "approval-queue",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/soft-light.png",
+      "sha256": "03c2eb12535910459cd761a6d2339b4e541e7e58d9fe9d4e48415ad919bdcd80",
+      "bytes": 49552,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:43 R Compare 3 competitor pages Reading page 3 of 3 0:39 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1156
+    },
+    {
+      "component": "approval-queue",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/soft-dark.png",
+      "sha256": "8a0b8230933aaa55af036e884fed3544a9aa24f3c4c244ec02df2a2ece37d8d8",
+      "bytes": 49440,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:43 R Compare 3 competitor pages Reading page 3 of 3 0:39 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1176
+    },
+    {
+      "component": "approval-queue",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/studio-light.png",
+      "sha256": "589826e57118a6470ea0ea249de70ecb11bb7dc006188a8644439aa00530aafe",
+      "bytes": 50900,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:42 R Compare 3 competitor pages Reading page 3 of 3 0:38 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 955
+    },
+    {
+      "component": "approval-queue",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/approval-queue (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/approval-queue/studio-dark.png",
+      "sha256": "4c4a6ab695679a034c110f0d0528418ab03077e8ec1168cc19c1d8587036ee1a",
+      "bytes": 50861,
+      "text": "Inbox Needs you 2 D Publish the pricing page Waiting for your approval Approve B Export tokens to CSS Failed: rate limited by Figma Retry Running 2 D Rework the plan cards Editing frame 3 of 6 1:42 R Compare 3 competitor pages Reading page 3 of 3 0:38 Done 2 C Rewrite plan descriptions Copy agent 12m ago Q Audit pricing contrast QA agent 25m ago",
+      "expectedText": [
+        "Publish the pricing page",
+        "Waiting for your approval",
+        "Needs you",
+        "Running",
+        "Done"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 976
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T13:03:08.544Z",
+  "tool": "tools/capture-lane1.mjs (Playwright chromium_headless_shell-1255)",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden, scripted story frozen at its initial state",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "plan-review",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/blueprint-light.png",
+      "sha256": "c164052fbd395cf40b9b1f7c1caffa57b410f3dc0a10f5c6329d7f368753881a",
+      "bytes": 36269,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 993
+    },
+    {
+      "component": "plan-review",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/blueprint-dark.png",
+      "sha256": "82a621eed438be2c7505c43efaa5ecf8674564e849bfdc638b76d2f704b8c28f",
+      "bytes": 35358,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 997
+    },
+    {
+      "component": "plan-review",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/soft-light.png",
+      "sha256": "f413e676bd7ea7eeee2e3addaa5b16c1180cebd9db11d297d70ccfe5aba06fb5",
+      "bytes": 38321,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1178
+    },
+    {
+      "component": "plan-review",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/soft-dark.png",
+      "sha256": "a5134d62abc06a48f41e762bb9a53be2b19e6759209853c1df58842eeca49d55",
+      "bytes": 38264,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 1208
+    },
+    {
+      "component": "plan-review",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/studio-light.png",
+      "sha256": "56a4f8bac5367f8efd5dd6b963b3df59382914272c3083001b88bf47d0c81a88",
+      "bytes": 41119,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 964
+    },
+    {
+      "component": "plan-review",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:56183/components/plan-review (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/plan-review/studio-dark.png",
+      "sha256": "d437c0b666c0a97f14f06f4fa0557fcb8f50a321b2bcb4c6fb82d725b9305804",
+      "bytes": 41056,
+      "text": "Plan: redesign the pricing page About 4 min 1 Read the pricing frames and the brand tokens 2 Compare against the three competitor pages 3 Simplify the plan cards to one CTA each 4 Move the FAQ below the comparison table 5 Write a summary of every change Add a step Click a step to edit it Ask for changes Approve plan",
+      "expectedText": [
+        "Plan: redesign the pricing page",
+        "Click a step to edit it",
+        "Approve plan",
+        "About 4 min"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 986
+    }
+  ]
+}
