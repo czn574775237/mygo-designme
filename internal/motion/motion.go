@@ -79,3 +79,34 @@ func Transition(t tokens.Theme, which string, flags ui.Transition) *ui.Transitio
 	flags.Animation = Animation(t, which)
 	return &flags
 }
+
+// ExactDesign returns the upstream CSS duration in ms for a named effect.
+func ExactDuration(t tokens.Theme, name string) time.Duration {
+	switch name {
+	case "status-state-out":
+		return 180 * time.Millisecond
+	case "status-state-in":
+		return 320 * time.Millisecond
+	case "status-morph":
+		return 170 * time.Millisecond
+	case "status-morph-total":
+		return 430 * time.Millisecond
+	case "status-progress":
+		return 800 * time.Millisecond
+	case "step-enter":
+		if t.Style == tokens.Studio {
+			return 560 * time.Millisecond
+		}
+		if t.Style == tokens.Blueprint {
+			return 220 * time.Millisecond
+		}
+		return 460 * time.Millisecond
+	case "halo":
+		return 1800 * time.Millisecond
+	case "word":
+		return 420 * time.Millisecond
+	case "menu-row":
+		return 30 * time.Millisecond
+	}
+	return Animation(t, "base").Duration
+}
