@@ -1,0 +1,330 @@
+{
+  "method": "E0 real-node: ui.NewTester renders the component, tt.Find locates the node; core-ink 190/255 within 15% on ink and mean stroke; strict 220/255 compares the real node with isolated Inter at the same size/weight/color; WOFF2/TTF outlines hash identical.",
+  "nodes": [
+    {
+      "component": "live-answer",
+      "name": "thoughts toggle",
+      "text": "3 steps · 2s",
+      "upstreamBaseline": "reference/upstream/live-answer/soft-light.png",
+      "upstreamCrop": [
+        500,
+        341,
+        574,
+        362
+      ],
+      "size": 13.5,
+      "weight": 400,
+      "color": "muted",
+      "upstreamCore190": {
+        "ink": 196,
+        "avgStroke": 15.076923,
+        "height": 13
+      },
+      "realNodeCore190": {
+        "ink": 249,
+        "avgStroke": 20.75,
+        "height": 12
+      },
+      "deltaInkCore190Pct": 27.040817,
+      "deltaAvgCore190Pct": 37.62755,
+      "upstreamStrict220": {
+        "ink": 265,
+        "avgStroke": 20.384615,
+        "height": 13
+      },
+      "realNodeStrict220": {
+        "ink": 300,
+        "avgStroke": 25,
+        "height": 12
+      },
+      "isolatedInter220": {
+        "ink": 290,
+        "avgStroke": 24.166666,
+        "height": 12
+      },
+      "deltaInkIsolated220Pct": 3.4482758,
+      "deltaAvgIsolated220Pct": 3.4482787,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    },
+    {
+      "component": "live-answer",
+      "name": "citation chip",
+      "text": "1",
+      "upstreamBaseline": "reference/upstream/live-answer/soft-light.png",
+      "upstreamCrop": [
+        770,
+        390,
+        788,
+        408
+      ],
+      "size": 10.5,
+      "weight": 500,
+      "color": "fg2",
+      "upstreamCore190": {
+        "ink": 18,
+        "avgStroke": 2.25,
+        "height": 8
+      },
+      "realNodeCore190": {
+        "ink": 12,
+        "avgStroke": 1.5,
+        "height": 8
+      },
+      "deltaInkCore190Pct": -33.333332,
+      "deltaAvgCore190Pct": -33.333332,
+      "upstreamStrict220": {
+        "ink": 20,
+        "avgStroke": 2.5,
+        "height": 8
+      },
+      "realNodeStrict220": {
+        "ink": 18,
+        "avgStroke": 2.25,
+        "height": 8
+      },
+      "isolatedInter220": {
+        "ink": 20,
+        "avgStroke": 2.5,
+        "height": 8
+      },
+      "deltaInkIsolated220Pct": -10,
+      "deltaAvgIsolated220Pct": -10,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    },
+    {
+      "component": "reasoning-trail",
+      "name": "header title",
+      "text": "Reasoned for 6s",
+      "upstreamBaseline": "reference/upstream/reasoning-trail/soft-light.png",
+      "upstreamCrop": [
+        536,
+        330,
+        641,
+        351
+      ],
+      "size": 13.5,
+      "weight": 400,
+      "color": "fg",
+      "upstreamCore190": {
+        "ink": 401,
+        "avgStroke": 40.1,
+        "height": 10
+      },
+      "realNodeCore190": {
+        "ink": 409,
+        "avgStroke": 37.18182,
+        "height": 11
+      },
+      "deltaInkCore190Pct": 1.9950125,
+      "deltaAvgCore190Pct": -7.277254,
+      "upstreamStrict220": {
+        "ink": 465,
+        "avgStroke": 42.272728,
+        "height": 11
+      },
+      "realNodeStrict220": {
+        "ink": 496,
+        "avgStroke": 45.090908,
+        "height": 11
+      },
+      "isolatedInter220": {
+        "ink": 501,
+        "avgStroke": 45.545456,
+        "height": 11
+      },
+      "deltaInkIsolated220Pct": -0.998004,
+      "deltaAvgIsolated220Pct": -0.99800926,
+      "sameFaceAt220": true,
+      "within15pctAt190": true
+    },
+    {
+      "component": "reasoning-trail",
+      "name": "step detail",
+      "text": "4 frames",
+      "upstreamBaseline": "reference/upstream/reasoning-trail/soft-light.png",
+      "upstreamCrop": [
+        536,
+        391,
+        693,
+        410
+      ],
+      "size": 12,
+      "weight": 400,
+      "color": "muted",
+      "upstreamCore190": {
+        "ink": 149,
+        "avgStroke": 16.555555,
+        "height": 9
+      },
+      "realNodeCore190": {
+        "ink": 176,
+        "avgStroke": 19.555555,
+        "height": 9
+      },
+      "deltaInkCore190Pct": 18.120806,
+      "deltaAvgCore190Pct": 18.120806,
+      "upstreamStrict220": {
+        "ink": 187,
+        "avgStroke": 18.7,
+        "height": 10
+      },
+      "realNodeStrict220": {
+        "ink": 214,
+        "avgStroke": 21.4,
+        "height": 10
+      },
+      "isolatedInter220": {
+        "ink": 203,
+        "avgStroke": 20.3,
+        "height": 10
+      },
+      "deltaInkIsolated220Pct": 5.4187193,
+      "deltaAvgIsolated220Pct": 5.418721,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    },
+    {
+      "component": "parallel-agents",
+      "name": "header title",
+      "text": "All 3 agents finished",
+      "upstreamBaseline": "reference/upstream/parallel-agents/soft-light.png",
+      "upstreamCrop": [
+        540,
+        346,
+        675,
+        368
+      ],
+      "size": 14,
+      "weight": 500,
+      "color": "fg",
+      "upstreamCore190": {
+        "ink": 591,
+        "avgStroke": 42.214287,
+        "height": 14
+      },
+      "realNodeCore190": {
+        "ink": 653,
+        "avgStroke": 50.23077,
+        "height": 13
+      },
+      "deltaInkCore190Pct": 10.490694,
+      "deltaAvgCore190Pct": 18.989977,
+      "upstreamStrict220": {
+        "ink": 686,
+        "avgStroke": 49,
+        "height": 14
+      },
+      "realNodeStrict220": {
+        "ink": 759,
+        "avgStroke": 58.384617,
+        "height": 13
+      },
+      "isolatedInter220": {
+        "ink": 759,
+        "avgStroke": 58.384617,
+        "height": 13
+      },
+      "deltaInkIsolated220Pct": 0,
+      "deltaAvgIsolated220Pct": 0,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    },
+    {
+      "component": "parallel-agents",
+      "name": "step count",
+      "text": "9 of 9 steps",
+      "upstreamBaseline": "reference/upstream/parallel-agents/soft-light.png",
+      "upstreamCrop": [
+        721,
+        349,
+        801,
+        368
+      ],
+      "size": 12.5,
+      "weight": 400,
+      "color": "muted",
+      "upstreamCore190": {
+        "ink": 195,
+        "avgStroke": 16.25,
+        "height": 12
+      },
+      "realNodeCore190": {
+        "ink": 239,
+        "avgStroke": 19.916666,
+        "height": 12
+      },
+      "deltaInkCore190Pct": 22.564102,
+      "deltaAvgCore190Pct": 22.564098,
+      "upstreamStrict220": {
+        "ink": 257,
+        "avgStroke": 19.76923,
+        "height": 13
+      },
+      "realNodeStrict220": {
+        "ink": 292,
+        "avgStroke": 24.333334,
+        "height": 12
+      },
+      "isolatedInter220": {
+        "ink": 285,
+        "avgStroke": 23.75,
+        "height": 12
+      },
+      "deltaInkIsolated220Pct": 2.4561403,
+      "deltaAvgIsolated220Pct": 2.4561431,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    },
+    {
+      "component": "parallel-agents",
+      "name": "lane activity",
+      "text": "Noted 3 patterns",
+      "upstreamBaseline": "reference/upstream/parallel-agents/soft-light.png",
+      "upstreamCrop": [
+        575,
+        410,
+        674,
+        426
+      ],
+      "size": 12.5,
+      "weight": 400,
+      "color": "muted",
+      "upstreamCore190": {
+        "ink": 245,
+        "avgStroke": 22.272728,
+        "height": 11
+      },
+      "realNodeCore190": {
+        "ink": 340,
+        "avgStroke": 30.90909,
+        "height": 11
+      },
+      "deltaInkCore190Pct": 38.77551,
+      "deltaAvgCore190Pct": 38.7755,
+      "upstreamStrict220": {
+        "ink": 316,
+        "avgStroke": 26.333334,
+        "height": 12
+      },
+      "realNodeStrict220": {
+        "ink": 428,
+        "avgStroke": 35.666668,
+        "height": 12
+      },
+      "isolatedInter220": {
+        "ink": 428,
+        "avgStroke": 35.666668,
+        "height": 12
+      },
+      "deltaInkIsolated220Pct": 0,
+      "deltaAvgIsolated220Pct": 0,
+      "sameFaceAt220": true,
+      "within15pctAt190": false
+    }
+  ],
+  "thresholdCore": 190,
+  "thresholdStrict": 220,
+  "tolerancePct": 15
+}

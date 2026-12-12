@@ -74,3 +74,22 @@ Soft/light and Studio/light colors resolve from `designme.css:16-17` and
   video here.
 - `useScript`'s live beat schedule is external to the component; the gallery
   demo uses its settled `END` state from `components/reasoning-trail.md:86`.
+
+## Font weight audit (E0 real-node method)
+
+`ui.NewTester` renders the real trail; `tt.Find` locates each node. Core-ink
+190/255 compares ink/mean-stroke with the upstream crop, strict 220/255
+against isolated Inter proves face identity, and WOFF2/TTF outlines hash
+identically. Sizes/colors are unchanged from upstream
+(`reasoning-trail.css:4,15`):
+
+| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
+| --- | --- | --- | --- | --- | --- |
+| header title, 13.5px/400/`--dm-fg` | 401 / 40.10 | 409 / 37.18 | +2.0% / −7.3% | **yes** | yes |
+| step detail, 12px/400/`--dm-muted` | 149 / 16.56 | 176 / 19.56 | +18.1% / +18.1% | no | yes |
+
+The step detail exceeds the gate but matches isolated Inter 400 at 220; the
+outlines are identical, so this is rasterization, not weight. No size, color
+or weight was tuned. See
+[`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
+[`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).

@@ -310,9 +310,10 @@ func header(t tokens.Theme, p Props, lanesOf func() []AgentLane, pausedOf func()
 		}
 		ui.Text(head).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FontWeight(t.WeightMedium), s.TextColor(t.FG)))
 		ui.Text(func() string { return clock(secondsOf()) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
+		ui.Text("· ").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
 		ui.Text(func() string {
 			done, total := stepsOf(lanesOf())
-			return "· " + strconv.Itoa(done) + " of " + strconv.Itoa(total) + " steps"
+			return strconv.Itoa(done) + " of " + strconv.Itoa(total) + " steps"
 		}).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
 		ui.Box().Style(s.Grow(1))
 		ui.Show(func() bool { return p.OnPausedChange != nil && !finished() }, func() {

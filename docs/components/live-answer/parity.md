@@ -82,12 +82,22 @@ evidence.
 - Brand avatar colors are transcribed from `designme.css:43` (plain CSS hex,
   no artwork); marks F/N/S are letters, not Figma/Notion logos.
 
-## Font weight audit
+## Font weight audit (E0 real-node method)
 
-Bold/Regular choices are made at the upstream size and color only: chips and
-badges use 500 (`live-answer.css:27,44,56`), body text uses the theme's
-regular 400 face. Measured ink counts at the fixed 14px / `--dm-fg` are
-recorded in [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md);
-the first answer line is +17.1% ink in the native rasterizer and was not
-tuned away. Static shots hold the settled state, so no word is caught
-mid-blur.
+Sizes/colors stay at upstream values: toggle 13.5px/400/`--dm-muted`
+(`live-answer.css:18`), citation chip 10.5px/500/`--dm-fg2`
+(`live-answer.css:27`). `ui.NewTester` renders the real component, `tt.Find`
+locates each node, and core-ink 190/255 compares ink/mean-stroke with the
+upstream crop; strict 220/255 plus the WOFF2/TTF outline hash proves face
+identity. Results:
+
+| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
+| --- | --- | --- | --- | --- | --- |
+| thoughts toggle | 196 / 15.08 | 249 / 20.75 | +27.0% / +37.6% | no | yes |
+| citation chip `1` | 18 / 2.25 | 12 / 1.50 | −33.3% / −33.3% | no | yes |
+
+Both nodes exceed the gate but match isolated Inter 400/500 at 220 and the
+bundled TTF outlines hash identically to upstream WOFF2; size, color and
+weight were **not** tuned. Full method, counts and hashes:
+[`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
+[`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).

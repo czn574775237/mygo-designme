@@ -72,3 +72,21 @@ All eight hues are translated verbatim into `lightTones`/`darkTones`.
 - The static gallery state is the finished run from
   `components/parallel-agents.md:69-73` at 0:21, matching the settled upstream
   preview; the scripted beats themselves are external to the component.
+
+## Font weight audit (E0 real-node method)
+
+`ui.NewTester` renders the real agents view; `tt.Find` locates each node.
+Core-ink 190/255 compares ink/mean-stroke with the upstream crop, strict
+220/255 against isolated Inter proves face identity, and WOFF2/TTF outlines
+hash identically. Sizes/colors are unchanged (`parallel-agents.css:20-23,61`):
+
+| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
+| --- | --- | --- | --- | --- | --- |
+| header title, 14px/500/`--dm-fg` | 591 / 42.21 | 653 / 50.23 | +10.5% / +19.0% | no | yes |
+| step count, 12.5px/400/`--dm-muted` | 195 / 16.25 | 239 / 19.92 | +22.6% / +22.6% | no | yes |
+| lane activity, 12.5px/400/`--dm-muted` | 245 / 22.27 | 340 / 30.91 | +38.8% / +38.8% | no | yes |
+
+All three exceed the gate but match isolated Inter at 220 with identical
+outlines; no size, color or weight was tuned. See
+[`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
+[`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).
