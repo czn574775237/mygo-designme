@@ -450,9 +450,12 @@ func stepMark(t tokens.Theme, state StepState, studio bool) {
 		}
 		return
 	}
+	// Soft/Blueprint's done tick is a weak grey check in the mark column
+	// (reasoning-trail.css:11: --dm-muted); the green disc is Studio-only
+	// (reasoning-trail.css:60).
 	switch state {
 	case StepDone:
-		ui.Icon(glyphs.Get("check", true)).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.OK)))
+		ui.Icon(glyphs.Get("check", true)).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.Muted)))
 	case StepNow:
 		ui.Spinner().Style(s.Of(s.Width(11), s.Height(11), s.TextColor(t.FG))).Label("Working")
 	default:
