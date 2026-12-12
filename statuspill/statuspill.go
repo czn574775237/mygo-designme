@@ -208,17 +208,35 @@ func New(t tokens.Theme, p Props) ui.Element {
 			// Live states shimmer in the upstream CSS. A Show keeps the
 			// pulsing opacity out of the label's static style.
 			ui.Show(func() bool { return isLive(stateOf()) && t.Style != tokens.Blueprint }, func() {
-				pulse := ui.Keyframes(shimmerFrames, ui.KeyframeOptions{Repeat: ui.RepeatForever, NonMotion: true})
-				ui.Text(labelOf).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), ui.LiveOpacity(pulse)).
-					Style(ui.GradientFill(ui.LinearGradient{Angle: 90, From: s.Transparent, To: alpha(t.FG, 0.12)})).
-					Style(s.Of(
-						ui.Animate(&ui.Transition{
-							Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-state-in"), Ease: motion.Ease(t), Delay: motion.ExactDuration(t, "status-out")},
-							Opacity:   true, ExitDuration: motion.ExactDuration(t, "status-out"),
-							ExitDelay: -motion.ExactDuration(t, "status-out"),
-						}),
-						s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
-					)).Role(ui.RoleText)
+				// Upstream .dm-shim sweeps a faint band across the text every
+				// 2.2s with linear timing. A clipped overlay follows an
+				// animated X pose; the text itself keeps --dm-fg.
+				scan := ui.Keyframes([]ui.Keyframe{
+					{At: 0, Value: -24, Ease: ui.Linear},
+					{At: 2200 * time.Millisecond, Value: 260, Ease: ui.Linear},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+				band := ui.LinearGradient{Stops: []ui.GradientStop{
+					{Color: s.Transparent, At: 0},
+					{Color: alpha(t.Faint, 0.55), At: 0.5},
+					{Color: s.Transparent, At: 1},
+				}, Angle: 90}
+				label := ui.Box().Style(s.Of(
+					s.Position(s.Relative), s.ClipInset(s.Inset{}),
+					s.FontWeight(t.WeightRegular), s.MaxLines(1), s.TextColor(t.FG),
+					ui.Animate(&ui.Transition{
+						Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-state-in"), Ease: motion.Ease(t), Delay: motion.ExactDuration(t, "status-out")},
+						Opacity:   true, ExitDuration: motion.ExactDuration(t, "status-out"),
+						ExitDelay: -motion.ExactDuration(t, "status-out"),
+					}),
+					s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
+				))
+				label.Children(func() {
+					ui.Text(labelOf).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), s.MaxLines(1))).Role(ui.RoleText)
+					ui.Box().Style(s.Of(
+						s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(s.Fill),
+						ui.GradientFill(band), ui.LivePose(ui.AnimatedPose{X: scan}),
+					))
+				})
 			}, func() {
 				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
 					if stateOf() == Idle {

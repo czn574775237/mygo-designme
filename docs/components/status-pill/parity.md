@@ -106,3 +106,13 @@ Progress fill: upstream 800ms; native 700ms (Soft slow token).
 - State label transition: 180ms exit with 4px blur, 320ms enter; progress 800ms.
   The moving gradient band of upstream's shimmer is not reproducible with
   MyGo's static gradient attribute; the opacity pulse and gradient tint are.
+
+## Shimmer and label color (bb452a6 follow-up)
+
+- The live label text is `t.FG` with no opacity pulse or static gradient.
+  The earlier grey appearance came from lowering the whole text opacity and
+  painting a static gradient fill over it; both are removed.
+- A clipped 24px highlight band now sweeps across the label in 2200ms linear
+  with `ui.Keyframes` + `ui.LivePose(X)`, matching upstream `.dm-shim`.
+- Reading's radar keeps its `t.FG2` ring and `t.FG` dot; only the glyph is
+  grey, never the label.

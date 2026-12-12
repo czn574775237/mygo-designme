@@ -1,0 +1,240 @@
+{
+  "source": "bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "method": "Web Animations: pause element.getAnimations({subtree:true}), set currentTime, read getComputedStyle on the pressed element",
+  "timesMs": [
+    0,
+    16,
+    32,
+    48,
+    60,
+    160,
+    220
+  ],
+  "jobs": [
+    {
+      "name": "composer-send-press",
+      "active": true,
+      "animations": [
+        {
+          "property": "background-color",
+          "duration": 160,
+          "easing": "ease"
+        }
+      ],
+      "samples": [
+        {
+          "t": 0,
+          "transform": "none",
+          "background": "oklab(0.57654 -0.039515 -0.216917)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 16,
+          "transform": "none",
+          "background": "oklab(0.570885 -0.0391203 -0.214568)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 32,
+          "transform": "none",
+          "background": "oklab(0.558927 -0.0382856 -0.209602)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 48,
+          "transform": "none",
+          "background": "oklab(0.545918 -0.0373775 -0.2042)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 60,
+          "transform": "none",
+          "background": "oklab(0.538044 -0.0368278 -0.20093)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 160,
+          "transform": "none",
+          "background": "color(srgb 0.0573333 0.374353 0.836392)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        },
+        {
+          "t": 220,
+          "transform": "none",
+          "background": "color(srgb 0.0573333 0.374353 0.836392)",
+          "boxShadow": "none",
+          "opacity": "1",
+          "childTransform": "none",
+          "childOpacity": "1",
+          "shimPosition": null,
+          "shimFilter": null
+        }
+      ]
+    },
+    {
+      "name": "status-pill-press",
+      "active": true,
+      "animations": [
+        {
+          "property": "width",
+          "duration": 600,
+          "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        {
+          "property": "filter",
+          "duration": 320,
+          "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        {
+          "property": "opacity",
+          "duration": 320,
+          "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        {
+          "property": "width",
+          "duration": 800,
+          "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+        },
+        {
+          "property": "thinkrot",
+          "duration": 1600,
+          "easing": "linear"
+        },
+        {
+          "property": "thinkpulse",
+          "duration": 1600,
+          "easing": "linear"
+        },
+        {
+          "property": "thinkpulse",
+          "duration": 1600,
+          "easing": "linear"
+        },
+        {
+          "property": "thinkpulse",
+          "duration": 1600,
+          "easing": "linear"
+        },
+        {
+          "property": "thinkpulse",
+          "duration": 1600,
+          "easing": "linear"
+        },
+        {
+          "property": "shim",
+          "duration": 2200,
+          "easing": "linear"
+        }
+      ],
+      "samples": [
+        {
+          "t": 0,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "100% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 16,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "98.1091% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 32,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "96.2182% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 48,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "94.3273% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 60,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "92.9091% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 160,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "81.0909% 0px",
+          "shimFilter": "none"
+        },
+        {
+          "t": 220,
+          "transform": "none",
+          "background": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(0, 0, 0, 0.043) 0px 0px 0px 1px, rgba(0, 0, 0, 0.02) 0px 1px 1px 0px, rgba(0, 0, 0, 0.024) 0px 2px 4px -2px, rgba(0, 0, 0, 0.03) 0px 6px 12px -6px, rgba(0, 0, 0, 0.035) 0px 12px 24px -12px",
+          "opacity": "1",
+          "childTransform": null,
+          "childOpacity": null,
+          "shimPosition": "74% 0px",
+          "shimFilter": "none"
+        }
+      ]
+    }
+  ]
+}

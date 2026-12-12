@@ -1,0 +1,90 @@
+{
+  "name": "composer-send-press",
+  "active": true,
+  "animations": [
+    {
+      "property": "background-color",
+      "duration": 160,
+      "easing": "ease"
+    }
+  ],
+  "samples": [
+    {
+      "t": 0,
+      "transform": "none",
+      "background": "oklab(0.57654 -0.039515 -0.216917)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 16,
+      "transform": "none",
+      "background": "oklab(0.570885 -0.0391203 -0.214568)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 32,
+      "transform": "none",
+      "background": "oklab(0.558927 -0.0382856 -0.209602)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 48,
+      "transform": "none",
+      "background": "oklab(0.545918 -0.0373775 -0.2042)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 60,
+      "transform": "none",
+      "background": "oklab(0.538044 -0.0368278 -0.20093)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 160,
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    },
+    {
+      "t": 220,
+      "transform": "none",
+      "background": "color(srgb 0.0573333 0.374353 0.836392)",
+      "boxShadow": "none",
+      "opacity": "1",
+      "childTransform": "none",
+      "childOpacity": "1",
+      "shimPosition": null,
+      "shimFilter": null
+    }
+  ]
+}

@@ -122,3 +122,8 @@ stagger is not reproduced.
 - Blueprint disabled Send now uses the `--dm-dis-hatch` stripe fill.
 - Studio menu rows stagger by 30ms; Send press uses the 60ms token.
 - Brand icons are neutral shapes for licensing; size and stroke weight match.
+
+## Disabled Send shape (bb452a6 follow-up)
+
+- Blueprint Send is square (`radius:0`) with the hatch fill; Soft keeps the
+  32px circle; Studio uses 6px (`--dm-r-card - 16px`).

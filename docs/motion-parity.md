@@ -83,18 +83,28 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
 | thinking result words | 45ms/word, 420ms each | `thinking.go:words()` — split into words, NBSP separator, per-word `Delay: i*45ms` and blur entry outside Studio |
 | thinking running halo | 1800ms | `Keyframes` at 1.8s, `RepeatForever`, `NonMotion:true` |
 | Studio menu rows | 30ms stagger | `composer.go:menuItem()` gets `Delay: i*30ms` |
+| status-pill shimmer | 2200ms linear, 260% sweep | `statuspill.go` clipped band with `ui.Keyframes` + `ui.LivePose(X)` |
 | Blueprint step entry | wipe + steps easing | `s.Enter(s.ClipInset(s.Inset{Top:100,Percent:true}))` with `Transition.ClipInset` |
 | Blueprint connector | dashed 1.5px | `s.BorderStyle(s.Dashed)` on the vertical line |
 | Blueprint disabled fill | `--dm-dis-hatch` | `ui.GradientFill(ui.Stripes{Color:tokens.HatchColor(t),Width:1,Gap:4,Angle:135})` on disabled pill and Send |
 
 ## Remaining differences with technical evidence
 
-1. **Shimmer sweep.** Upstream animates a CSS gradient across the label text.
-   MyGo's `ui.LinearGradient` (`ui/gradient.go:20-60`) carries static stop
-   values registered as a style attribute (`style/attr.go`), not a signal;
-   there is no mask that follows animated stops. The port uses `ui.LiveOpacity`
-   keyframes plus a static gradient fill on the label. Color, pitch and
-   easing match; the moving highlight band is not reproduced.
+1. **Shimmer sweep — implemented.** Upstream `.dm-shim` is a 90deg linear
+   gradient with FG stops at 0/38/62/100% and a faint band at 50%, sized
+   260% of the text, clipped to text, moving from `background-position:100%`
+   to `-160%` in 2.2s linear, repeating forever. The port renders a 24px
+   narrow gradient band (transparent → `--dm-faint` at 55% alpha →
+   transparent) on an absolutely positioned overlay, clipped to the label
+   box with `s.ClipInset`, and moves it with `ui.Keyframes` over an
+   `ui.AnimatedPose.X` from -24 to 260 in 2200ms with `ui.Linear` and
+   `RepeatForever`; the text itself stays at `t.FG` with no opacity pulse.
+   The Web Animations sample shows upstream's shim background-position
+   moving 100% → 92.9091% in the first 60ms, i.e. the same 2.2s linear
+   sweep. Under reduced motion MyGo jumps the band to its end (off the
+   clipped label), matching upstream's `.dm-shim{color:var(--dm-fg);
+   background:none}`.
+
 2. **Exact interpolation path.** CSS transitions interpolate each property
    independently; MyGo's `ui.Transition` groups properties into
    `Opacity/Colors/Pose/...` flags (`ui/transition.go:46-72`). Duration,
@@ -105,13 +115,16 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
    only the glyph artwork differs.
 4. **Upstream frame rate.** The CDP screencast emitted 18–52fps, not 60fps.
    The `timing.json` files record measured rates; all videos are encoded at
-   a nominal 60fps for playback only. Short effects were additionally
-   sampled at 60Hz via `requestAnimationFrame` computed-style polling:
-   `proof/motion/upstream/60hz/{status-pill-press,composer-send-press}.json`
-   (regenerate with `node tools/sample-short-motion.mjs`). The samples show
-   16.7ms cadence and the 180ms state width change; the `.06s` press was not
-   observable on the sampled parent computed styles, so no claim is made for
-   that sub-frame step.
+   a nominal 60fps for playback only. Short effects are sampled at fixed
+   animation times through the Web Animations API on the actual element,
+   not through a screencast: `proof/motion/upstream/60hz/press-webanimations.json`
+   (regenerate with `node tools/sample-press-webanimations.mjs`). It pauses
+   `element.getAnimations({subtree:true})`, sets `currentTime` to 0/16/32/
+   48/60ms and reads `getComputedStyle` on the pressed button. The composer
+   Send shows a 160ms `background-color` transition changing at every 16ms
+   point; the status-pill shim shows a 2200ms linear sweep advancing
+   100% → 92.9091% over 60ms. The earlier parent-node rAF samples remain in
+   the same directory for the 180ms width change.
 5. **Native render path.** `ui.NewTester` and a real window both use MyGo's
    `internal/engine` and `raster.Render`: `ui.Tester.Frame` calls
    `newEngine(...).Frame`, and `ui.Tester.Image` calls

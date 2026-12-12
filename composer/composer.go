@@ -448,7 +448,7 @@ func toolbar(t tokens.Theme, p Props, valueSig *ui.Signal[string], attSig *ui.Si
 				Style(s.Of(
 					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true, Radius: true})),
 					s.When(t.Style == tokens.Studio, s.Pressed(s.Scale(0.97))),
-					s.Width(32), s.Height(32), s.Radius(t.RadiusPill),
+					s.Width(32), s.Height(32), s.Radius(sendRadius(t)),
 					s.Background(t.Accent), s.TextColor(t.OnAccent),
 					s.Align(s.Center), s.Justify(s.Center),
 					s.Hover(s.Background(t.Accent2)),
@@ -614,4 +614,17 @@ func disabledSendStyle(t tokens.Theme) s.Attr {
 		)
 	}
 	return s.Of(s.Background(t.Soft), s.TextColor(t.Disabled))
+}
+
+// sendRadius follows upstream's .dm-cpx-send: square in Blueprint, a disc
+// in Soft, and the card radius minus the 16px inset in Studio (6px).
+func sendRadius(t tokens.Theme) float32 {
+	switch t.Style {
+	case tokens.Blueprint:
+		return 0
+	case tokens.Studio:
+		return t.RadiusXs
+	default:
+		return t.RadiusPill
+	}
 }
