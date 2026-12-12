@@ -120,7 +120,7 @@ copy is asserted in the state test.
 
 | Element | Upstream shape / size / stroke | Native | Source |
 | --- | --- | --- | --- |
-| Step number badge | 20×20 circle, chip fill, `1px 6px` margin, 11px/400 tabular, muted; Studio hairline ring, state rings | 20×20 circle with explicit `Radius(10)`, chip/state fill and Studio 1px border | `plan-review.css:21,80-83` |
+| Step number badge | 20×20 circle, chip fill, `1px 6px` margin, 11px/400 tabular, muted; hairline ring in every style, state rings | 20×20 circle, `Radius(10)`, visible `t.Chip` fill + 1px `--dm-line-strong` 50% ring in all three styles and both modes | `plan-review.css:21,43-46,78-83` |
 | Header mark | `Think`: 14px box, four 3.4px dots at ±3.6px, accent ink (Studio vivid mark) | local 14px SVG with four filled dots in 2×2 | `designme.css:290-295`, `motion.tsx:10`, `plan-review.css:11,72` |
 | Badge connector | none between steps | none | `plan-review.css:19-21` |
 | Divider | footer 1px `--dm-line` 50%; Studio foot strip hairline | same hairline + strip | `plan-review.css:55,90` |
@@ -128,6 +128,14 @@ copy is asserted in the state test.
 | Chevron / fold | none | none | — |
 | Skip / add controls | 24px icon button, opacity 0 until hover/focus; plus 12px | same 24px button and 12px plus icon | `plan-review.css:34-38,48` |
 | Icon vectors | check/clock 11px, spinner 10px (Studio 20px ring), x/undo 12px, plus 12px; 1.7 stroke | locally drawn, same sizes and stroke | `internal/glyphs`, `internal/lane1icons` |
+| Ask for changes | ghost pill, 28px, 12.5px `--dm-fg2`, radius pill (no border upstream) | 28px pill shell: transparent fill, 1px `--dm-line`/`--dm-rail` 50% border, hover row fill, disabled ink/border; size and ink from CSS | `designme.css:173,182,192,205,503` |
+
+The bordered shell is a product-required addition: upstream's `.dm-ghost` has
+no border (`designme.css:192`). Its size, radius and ink still follow the CSS
+citations above; the text gate is unchanged.
+
+Component-level comparisons for all three styles × light/dark are in
+`proof/structure/plan-review/`.
 
 Header mark matches upstream at the pinned commit: four `<i>` dots in a 2×2
 cluster (`motion.tsx:10`, `designme.css:290-292`). The native 14px SVG follows

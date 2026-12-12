@@ -321,7 +321,7 @@ func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]
 					}
 					ui.Box().Style(s.Width(32), s.Align(s.Center)).Children(func() {
 						ui.ButtonBase().Label("Toggle " + sc.Label).OnClick(func() { toggle(sc.Key) }).Expanded(checked).Style(s.Of(
-							s.Width(18), s.Height(18), s.Radius(6*t.RK), s.Align(s.Center), s.Justify(s.Center),
+							s.Width(18), s.Height(18), s.Radius(checkRadius(t)), s.Align(s.Center), s.Justify(s.Center),
 							ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true, Radius: true})),
 							s.Shadow(s.BoxShadow{Spread: 1, Color: t.FG2}),
 							s.Dynamic(func() s.Attr {
@@ -512,3 +512,13 @@ func answered(t tokens.Theme, p Props, studio, ok bool, workSig *ui.Signal[bool]
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+// checkRadius is the 18px checkbox's corner radius. The shared RK scale is
+// 1.7 in Soft, which would round the box into a circle; upstream's small-widget
+// shape is a rounded square. Blueprint forces square corners (designme.css:490).
+func checkRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return 4
+}

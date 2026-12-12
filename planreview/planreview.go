@@ -239,12 +239,14 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 		stRow = s.Of(stRow, s.Opacity(0.45))
 	}
 	ui.Row().Style(stRow).Children(func() {
-		// .dm-plx-s .dm-n (CSS line 21; Studio :80-83): a 20px circular badge
-		// with its own fill and, in Studio, a hairline ring.
-		marker := s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center), s.Background(t.Chip), s.TextColor(t.Muted), s.FontSize(11))
+		// .dm-plx-s .dm-n (CSS line 21; Studio :78-83): a 20px circular badge
+		// with a visible neutral fill and hairline ring in every style.
+		marker := s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
+			s.Background(t.Chip), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)),
+			s.TextColor(t.Muted), s.FontSize(11))
 		if studio {
 			marker = s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(s.Transparent), s.TextColor(t.FG), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)))
+				s.Background(t.Chip), s.TextColor(t.FG), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)))
 		}
 		switch st.State {
 		case Run:
@@ -369,11 +371,20 @@ func footer(t tokens.Theme, p Props, studio bool, phaseOf func() Phase) {
 			bg, fg := lane1tokens.Primary(t)
 			switch ph {
 			case Review:
+				// Ghost pill shell: size/radius from designme.css:173,205; the
+				// border follows designme.css:182,503, ink from :192.
+				askEdge := alpha(t.Line, 0.5)
+				if t.Style == tokens.Blueprint {
+					askEdge = alpha(t.Rail, 0.5)
+				}
 				ui.Button("Ask for changes").Style(tokens.Font(t, t.WeightRegular)).Label("Ask for changes").OnClick(func() {
 					if p.OnRequestChanges != nil {
 						p.OnRequestChanges()
 					}
-				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG2), s.Hover(s.Background(t.Row))))
+				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
+					s.Background(s.Transparent), s.BorderWidth(1), s.BorderColor(askEdge), s.TextColor(t.FG2),
+					s.Hover(s.Background(t.Row), s.BorderColor(alpha(t.LineStrong, 0.5))),
+					s.Disabled(s.Background(s.Transparent), s.TextColor(t.Disabled), s.BorderColor(alpha(t.Line, 0.25)))))
 				ui.Button("Approve plan").Style(tokens.Font(t, t.WeightMedium)).Label("Approve plan").OnClick(func() {
 					if p.OnApprove != nil {
 						p.OnApprove()
