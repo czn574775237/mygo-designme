@@ -85,3 +85,30 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 Upstream timing files record their measured CDP frame rate; native timing
 files record the virtual 60Hz tester clock. The old-text fade is 0.3s and the
 regenerate spin 0.7s, from `response-versions.css:16-17,28`.
+
+## Icon parity (structure gate)
+
+Generic icons render upstream `SHAPES` markup verbatim from
+`packages/react/src/lib/icons.tsx` at the pinned commit (14/14 lane-2 names
+compared against `internal/lane2/icons.go`); viewBox `0 0 24 24`, stroke 1.7px
+(`designme.css:152`) and 1.5px in Studio (`designme.css:656`). No brand mark is
+used.
+
+| Icon / semantics | Upstream SVG and source | Native | Size / stroke |
+| --- | --- | --- | --- |
+| Previous / next version | `<path d="m15 6-6 6 6 6"/>` / `<path d="m9 6 6 6-6 6"/>` — `icons.tsx:13,12`, `ResponseVersions.tsx:90,92` | `lane2.Icon("chev-l"/"chev-r")` | 16px |
+| Regenerate | `<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/>` — `icons.tsx:44`, `ResponseVersions.tsx:94` | `lane2.Icon("refresh")` | 16px |
+| Copy / copied | `<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>` ↔ `<path d="m5 12.5 4.5 4.5L19 7.5"/>` — `icons.tsx:45,11`, `ResponseVersions.tsx:95` | `lane2.Icon("copy"/"check")` | 16px |
+
+## Structure checklist
+
+| Element | Upstream | Native | Evidence |
+| --- | --- | --- | --- |
+| Badge | none (version count is 12px text, `.dm-rvx-n`) | none; same count text | `response-versions.css:26`, `responseversions.go:225` |
+| Connector / divider | Studio card bar top 1px `--dm-line` (`response-versions.css:41`) | 1px top border on the bar | `responseversions.go:161` |
+| Background block | Studio answer card: surface, radius, shadow (`response-versions.css:40`) | same card | `responseversions.go:140` |
+| Chevron / fold | pager chevrons; no fold control (`ResponseVersions.tsx:90,92`) | pager chevrons | `responseversions.go:212-220` |
+| Icon vectors | chevrons, refresh, copy/check (table above) | local SVG nodes | `responseversions.go:187,212,219,250,252` |
+| Question bubble | host page, not this component | demo host | `demo.go`, gallery baseline |
+
+Component-level side-by-side crops (upstream left, native right): [blueprint light](../../../proof/structure/response-versions/blueprint-light.png), [blueprint dark](../../../proof/structure/response-versions/blueprint-dark.png), [soft light](../../../proof/structure/response-versions/soft-light.png), [soft dark](../../../proof/structure/response-versions/soft-dark.png), [studio light](../../../proof/structure/response-versions/studio-light.png), [studio dark](../../../proof/structure/response-versions/studio-dark.png).

@@ -7,7 +7,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane2"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -169,7 +168,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 			ui.Text(summaryOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted),
-				s.Align(s.Center), s.MinHeight(18), s.Padding(0, 0, 2, 0),
+				s.TextAlign(s.Center), s.MinHeight(18), s.Padding(0, 0, 2, 0),
 			))
 		}
 	})
@@ -211,7 +210,7 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 			}),
 			s.TextColor(t.FG2),
 		)).Children(func() {
-			ui.Icon(glyphs.Get("up", t.Style == tokens.Studio)).Style(s.Width(18), s.Height(18))
+			ui.Icon(lane2.Icon("upload", t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
 		})
 		ui.Text(p.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
@@ -376,10 +375,10 @@ func item(t tokens.Theme, p Props, f File, studio bool) {
 						s.Width(16), s.Height(16), s.Radius(t.RadiusPill),
 						s.Background(t.OKMark), s.Align(s.Center), s.Justify(s.Center),
 					)).Children(func() {
-						ui.Icon(glyphs.Get("check", true)).Style(s.Width(10), s.Height(10), s.TextColor(t.Surface))
+						ui.Icon(lane2.Icon("atx-okc", true)).Style(s.Width(10), s.Height(10), s.TextColor(t.Surface))
 					})
 				} else {
-					ui.Icon(lane2.Icon("check", false)).Style(s.Width(16), s.Height(16))
+					ui.Icon(lane2.Icon("ok", false)).Style(s.Width(16), s.Height(16))
 				}
 			})
 		}
@@ -390,7 +389,7 @@ func item(t tokens.Theme, p Props, f File, studio bool) {
 				s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2),
 				s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 			)).Children(func() {
-				ui.Icon(glyphs.Get("x", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
+				ui.Icon(lane2.Icon("x", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 			})
 		}
 	})
@@ -432,7 +431,7 @@ func empty(t tokens.Theme, p Props) {
 				s.Radius(t.RadiusPill), s.Background(t.Surface),
 				s.FontSize(12.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
 			)).Children(func() {
-				ui.Icon(glyphs.Get("plus", true)).Style(s.Width(12), s.Height(12))
+				ui.Icon(lane2.Icon("plus", true)).Style(s.Width(12), s.Height(12))
 				ui.Text(label).Style(tokens.Font(t, t.WeightMedium))
 			})
 		}
@@ -446,7 +445,7 @@ func foot(t tokens.Theme, p Props, summary func() string) {
 	)).Children(func() {
 		ui.Show(func() bool { return summary() != "" }, func() {
 			ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center))).Children(func() {
-				ui.Icon(glyphs.Get("check", true)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
+				ui.Icon(lane2.Icon("check", true)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
 				ui.Text(summary).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.FontSize(12.5), s.LineHeight(18/12.5), s.TextColor(t.FG2),
 				))
@@ -462,7 +461,7 @@ func foot(t tokens.Theme, p Props, summary func() string) {
 			s.Background(t.Surface), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
 			s.TextColor(t.FG),
 		)).Children(func() {
-			ui.Icon(glyphs.Get("plus", true)).Style(s.Width(12), s.Height(12))
+			ui.Icon(lane2.Icon("plus", true)).Style(s.Width(12), s.Height(12))
 			ui.Text("Add files").Style(tokens.Font(t, t.WeightMedium))
 		})
 	})

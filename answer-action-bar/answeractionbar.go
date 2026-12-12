@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane2"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -470,7 +469,7 @@ func readControl(t tokens.Theme, p Props, wordsOf func() []string,
 					return lane2.Icon("play", t.Style == tokens.Studio)
 				}
 				return lane2.Icon("vol", t.Style == tokens.Studio)
-			}).Style(s.Width(14), s.Height(14))
+			}).Style(s.Width(12), s.Height(12))
 		})
 		ui.Show(func() bool { return readingSig.Get() != ReadingIdle }, func() {
 			ui.Box().Style(s.Of(s.Width(56), s.Height(3), s.Radius(t.RadiusTiny), s.Background(alpha(t.FG2, 0.22)), s.Margin(0, 0, 0, 8))).Children(func() {
@@ -553,7 +552,7 @@ func reasons(t tokens.Theme, p Props, at func() int, asked *ui.Signal[map[int]st
 func statusLine(t tokens.Theme, status func() string, tone func() string, streaming func() bool) {
 	ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.MinHeight(0))).Children(func() {
 		if tone() == "ok" {
-			ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OK))
+			ui.Icon(lane2.Icon("ok", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OK))
 		}
 		ui.Text(status).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.FontSize(12.5), s.LineHeight(1.5),

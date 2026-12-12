@@ -95,3 +95,33 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 Upstream videos are CDP screencasts; their actual fps is in each timing file.
 Native videos use a virtual 60Hz clock. Word fade uses 0.42s (Studio 0.44s,
 no blur) and the regenerate spin 0.7s, from `answer-action-bar.css:18,30,75`.
+
+## Icon parity (structure gate)
+
+All generic icons are upstream `SHAPES` markup verbatim from
+`packages/react/src/lib/icons.tsx` at the pinned commit (14/14 compared against
+`internal/lane2/icons.go`); 24x24 viewBox, stroke 1.7px (`designme.css:152`),
+1.5px in Studio (`designme.css:656`). No brand mark is used.
+
+| Icon / semantics | Upstream SVG and source | Native | Size / stroke |
+| --- | --- | --- | --- |
+| Copy ↔ copied | `<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>` ↔ `<path d="m5 12.5 4.5 4.5L19 7.5"/>` — `icons.tsx:45,11`, `AnswerActionBar.tsx:164` | `lane2.Icon("copy"/"check")`, `answeractionbar.go:291-293` | 16px |
+| Regenerate | `<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/>` — `icons.tsx:44`, `AnswerActionBar.tsx:165` | `lane2.Icon("refresh")`, `answeractionbar.go:298` | 16px |
+| Previous / next version | `<path d="m15 6-6 6 6 6"/>` / `<path d="m9 6 6 6-6 6"/>` — `icons.tsx:13,12`, `AnswerActionBar.tsx:167,169` | `lane2.Icon("chev-l"/"chev-r")`, `answeractionbar.go:319,327` | xs 12px |
+| Good / bad answer | `<path d="M7.5 10.5V20H5a1.5 1.5 0 0 1-1.5-1.5V12A1.5 1.5 0 0 1 5 10.5zM7.5 10.5 11 3.5a2.2 2.2 0 0 1 2.4 2.6L13 9.5h5.3a2 2 0 0 1 2 2.4l-1.3 6.3a2.2 2.2 0 0 1-2.2 1.8H7.5"/>` / `<path d="M16.5 13.5V4H19a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5zM16.5 13.5 13 20.5a2.2 2.2 0 0 1-2.4-2.6l.4-3.4H5.7a2 2 0 0 1-2-2.4L5 5.8A2.2 2.2 0 0 1 7.2 4h9.3"/>` — `icons.tsx:60-61`, `AnswerActionBar.tsx:172-173` | `lane2.Icon("up-thumb"/"down-thumb")`, `answeractionbar.go:335-336,408` | 16px |
+| Read idle / playing / paused | `<path d="M5 9.5h3.5L13 5v14l-4.5-4.5H5zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>` / `<path d="M8 5v14M16 5v14"/>` / `<path d="M7 5v14l12-7z"/>` — `icons.tsx:120,42,41`, `AnswerActionBar.tsx:179` | `lane2.Icon("vol"/"pause"/"play")`, `answeractionbar.go:467-472` | xs 12px in 14px slot |
+| Status ok | `<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/>` — `icons.tsx:39`, `AnswerActionBar.tsx:196` | `lane2.Icon("ok")`, `answeractionbar.go:555` | xs 12px |
+
+## Structure checklist
+
+| Element | Upstream | Native | Evidence |
+| --- | --- | --- | --- |
+| Badge | none (rating buttons carry `aria-pressed`, not a badge) | none; same pressed state | `answeractionbar.go:335-336` |
+| Connector / separator | `.dm-aab-sep` 1x16px `--dm-line` with 4px side margins (`answer-action-bar.css:34`) | 1x16px t.Line box, 4px margins | `answeractionbar.go:333,338,351-352` |
+| Divider | pager + rating separated by the same divider; read slot is a separate pill | same order and slots | `answeractionbar.go:317-340,463-474` |
+| Background block | toolbar `dm-aab-bar` pill: surface, shadow, 28px icon buttons (`answer-action-bar.css:26-28`) | surface pill + shadow, 28px buttons | `answeractionbar.go:263-268` |
+| Chevron / fold | pager chevrons; "What was off?" reveal folds open (`AnswerActionBar.tsx:167-169,180-190`) | chevrons; reveal via `ui.Show` (fold motion parity in Motion section) | `answeractionbar.go:319-328,515-536` |
+| Icon vectors | copy/check, refresh, chevrons, thumbs, vol/pause/play, ok (table above) | local SVG nodes | `answeractionbar.go:291-293,298,319,327,335-336,408,467-472,555` |
+| Progress / meta | 56x3px read progress, 12px meta (`answer-action-bar.css:49,51`) | 56x3px progress, 12px meta | `answeractionbar.go:475-483`, `statusLine` |
+
+Component-level side-by-side crops (upstream left, native right): [blueprint light](../../../proof/structure/answer-action-bar/blueprint-light.png), [blueprint dark](../../../proof/structure/answer-action-bar/blueprint-dark.png), [soft light](../../../proof/structure/answer-action-bar/soft-light.png), [soft dark](../../../proof/structure/answer-action-bar/soft-dark.png), [studio light](../../../proof/structure/answer-action-bar/studio-light.png), [studio dark](../../../proof/structure/answer-action-bar/studio-dark.png).
