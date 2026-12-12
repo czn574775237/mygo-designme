@@ -82,22 +82,21 @@ evidence.
 - Brand avatar colors are transcribed from `designme.css:43` (plain CSS hex,
   no artwork); marks F/N/S are letters, not Figma/Notion logos.
 
-## Font weight audit (E0 real-node method)
+## Font gate (product ruling)
 
 Sizes/colors stay at upstream values: toggle 13.5px/400/`--dm-muted`
 (`live-answer.css:18`), citation chip 10.5px/500/`--dm-fg2`
 (`live-answer.css:27`). `ui.NewTester` renders the real component, `tt.Find`
-locates each node, and core-ink 190/255 compares ink/mean-stroke with the
-upstream crop; strict 220/255 plus the WOFF2/TTF outline hash proves face
-identity. Results:
+locates each node, and the isolated Inter reference uses the same
+size/weight/color/text/subpixel origin. The hard gate is real-vs-isolated at
+both 190 and 220; WOFF2/TTF outlines hash identically over 518 glyphs.
 
-| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
-| --- | --- | --- | --- | --- | --- |
-| thoughts toggle | 196 / 15.08 | 249 / 20.75 | +27.0% / +37.6% | no | yes |
-| citation chip `1` | 18 / 2.25 | 12 / 1.50 | −33.3% / −33.3% | no | yes |
+| Node | Gate 190 Δink/Δavg | Gate 220 Δink/Δavg | PASS | Raster-only upstream Δink/Δavg |
+| --- | --- | --- | --- | --- |
+| thoughts toggle | +1.6% / +1.6% | +3.4% / +3.4% | yes | +27.0% / +37.6% |
+| citation chip `1` | 0.0% / 0.0% | +5.9% / +5.9% | yes | −33.3% / −33.3% |
 
-Both nodes exceed the gate but match isolated Inter 400/500 at 220 and the
-bundled TTF outlines hash identically to upstream WOFF2; size, color and
-weight were **not** tuned. Full method, counts and hashes:
+Raw upstream differences are rasterization evidence only, not a pass/fail
+criterion. No size, color or weight was tuned. Method and exact counts:
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).

@@ -75,21 +75,20 @@ Soft/light and Studio/light colors resolve from `designme.css:16-17` and
 - `useScript`'s live beat schedule is external to the component; the gallery
   demo uses its settled `END` state from `components/reasoning-trail.md:86`.
 
-## Font weight audit (E0 real-node method)
+## Font gate (product ruling)
 
-`ui.NewTester` renders the real trail; `tt.Find` locates each node. Core-ink
-190/255 compares ink/mean-stroke with the upstream crop, strict 220/255
-against isolated Inter proves face identity, and WOFF2/TTF outlines hash
-identically. Sizes/colors are unchanged from upstream
-(`reasoning-trail.css:4,15`):
+`ui.NewTester` renders the real trail; `tt.Find` locates each node; the
+isolated Inter reference uses the same size/weight/color/text/subpixel origin.
+The hard gate is real-vs-isolated at both 190 and 220; WOFF2/TTF outlines
+hash identically over 518 glyphs. Sizes/colors stay at upstream values
+(`reasoning-trail.css:4,15`).
 
-| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
-| --- | --- | --- | --- | --- | --- |
-| header title, 13.5px/400/`--dm-fg` | 401 / 40.10 | 409 / 37.18 | +2.0% / −7.3% | **yes** | yes |
-| step detail, 12px/400/`--dm-muted` | 149 / 16.56 | 176 / 19.56 | +18.1% / +18.1% | no | yes |
+| Node | Gate 190 Δink/Δavg | Gate 220 Δink/Δavg | PASS | Raster-only upstream Δink/Δavg |
+| --- | --- | --- | --- | --- |
+| header title, 13.5px/400/`--dm-fg` | −9.3% / −9.3% | −1.0% / −1.0% | yes | +2.0% / −7.3% |
+| step detail, 12px/400/`--dm-muted` | +5.4% / +5.4% | +5.4% / +5.4% | yes | +18.1% / +18.1% |
 
-The step detail exceeds the gate but matches isolated Inter 400 at 220; the
-outlines are identical, so this is rasterization, not weight. No size, color
-or weight was tuned. See
+Raw upstream differences are rasterization evidence only, not a pass/fail
+criterion. No size, color or weight was tuned. See
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).

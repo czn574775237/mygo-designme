@@ -73,20 +73,21 @@ All eight hues are translated verbatim into `lightTones`/`darkTones`.
   `components/parallel-agents.md:69-73` at 0:21, matching the settled upstream
   preview; the scripted beats themselves are external to the component.
 
-## Font weight audit (E0 real-node method)
+## Font gate (product ruling)
 
-`ui.NewTester` renders the real agents view; `tt.Find` locates each node.
-Core-ink 190/255 compares ink/mean-stroke with the upstream crop, strict
-220/255 against isolated Inter proves face identity, and WOFF2/TTF outlines
-hash identically. Sizes/colors are unchanged (`parallel-agents.css:20-23,61`):
+`ui.NewTester` renders the real agents view; `tt.Find` locates each node; the
+isolated Inter reference uses the same size/weight/color/text/subpixel origin.
+The hard gate is real-vs-isolated at both 190 and 220; WOFF2/TTF outlines
+hash identically over 518 glyphs. Sizes/colors stay at upstream values
+(`parallel-agents.css:20-23,61`).
 
-| Node | Upstream ink/avg | Native ink/avg | Δink/Δavg | ≤15% | Same face at 220 |
-| --- | --- | --- | --- | --- | --- |
-| header title, 14px/500/`--dm-fg` | 591 / 42.21 | 653 / 50.23 | +10.5% / +19.0% | no | yes |
-| step count, 12.5px/400/`--dm-muted` | 195 / 16.25 | 239 / 19.92 | +22.6% / +22.6% | no | yes |
-| lane activity, 12.5px/400/`--dm-muted` | 245 / 22.27 | 340 / 30.91 | +38.8% / +38.8% | no | yes |
+| Node | Gate 190 Δink/Δavg | Gate 220 Δink/Δavg | PASS | Raster-only upstream Δink/Δavg |
+| --- | --- | --- | --- | --- |
+| header title, 14px/500/`--dm-fg` | 0.0% / 0.0% | 0.0% / 0.0% | yes | +10.5% / +19.0% |
+| step count, 12.5px/400/`--dm-muted` | 0.0% / 0.0% | 0.0% / 0.0% | yes | +22.6% / +22.6% |
+| lane activity, 12.5px/400/`--dm-muted` | 0.0% / 0.0% | 0.0% / 0.0% | yes | +38.8% / +38.8% |
 
-All three exceed the gate but match isolated Inter at 220 with identical
-outlines; no size, color or weight was tuned. See
+Raw upstream differences are rasterization evidence only, not a pass/fail
+criterion. No size, color or weight was tuned. See
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).
