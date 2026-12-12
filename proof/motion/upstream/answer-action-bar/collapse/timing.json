@@ -1,0 +1,22 @@
+{
+  "component": "answer-action-bar",
+  "scenario": "collapse",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 250,
+      "click": ".aab-dn"
+    }
+  ],
+  "frameCount": 17,
+  "spanSeconds": 1.0999610424041748,
+  "fps": 14.5,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T13:19:09.752Z"
+}

@@ -1,0 +1,22 @@
+{
+  "component": "answer-action-bar",
+  "scenario": "focus",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "at": 0,
+      "focus": ".aab-cp"
+    }
+  ],
+  "frameCount": 38,
+  "spanSeconds": 0.6166448593139648,
+  "fps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T13:18:52.106Z"
+}

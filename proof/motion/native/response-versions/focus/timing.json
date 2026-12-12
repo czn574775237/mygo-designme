@@ -1,0 +1,13 @@
+{
+  "component": "response-versions",
+  "scenario": "focus",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 48,
+  "durationMs": 800,
+  "actions": [
+    "focus Copy"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:16:41Z"
+}
