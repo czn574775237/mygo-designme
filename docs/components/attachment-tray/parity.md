@@ -40,9 +40,25 @@ same size and weight, never a reason to change size or color.
 | Studio empty line | 12.5px / 1.5 | 400 | `--dm-muted` | `attachment-tray.css:78` |
 | Studio foot count | 12.5px / 18px | 400 | `--dm-fg2` | `attachment-tray.css:124` |
 
-Native glyphs use `tokens.Font(t, weight)` with the same weight as the table;
-the Inter mapping is verified by `fonts/font_weight_pixels_test.go` (ink and
-mean-stroke comparison at unchanged size/face).
+Native glyphs use `tokens.Font(t, weight)` with the same weight as the table.
+The **actual node** gate is `proof/font/lane2-audit.md`: `ui.NewTester` renders
+the real `GalleryDemo`, `tt.Find` locates each node, core-ink at 190/255 and
+mean stroke must stay within 15% of isolated Inter at the same size/weight;
+the strict 220/255 check confirms the face. E0's
+`fonts/font_weight_pixels_test.go` only covers E0's three components.
+
+### Actual node audit (Soft/Light, real GalleryDemo)
+
+| Node | Size / weight | 190 core ink actual / isolated | Δink / Δavg | 220 strict actual / isolated | Δink / Δavg |
+| --- | --- | --- | --- | --- | --- |
+| Drop files here | 13.5 / 500 | 453 / 437 | +3.7% / +3.7% | 499 / 485 | +2.9% / +4.5% |
+| add sample files | 13.5 / 500 | 536 / 535 | +0.2% / +0.2% | 614 / 597 | +2.8% / +2.8% |
+| brief.pdf | 13.0 / 400 | 250 / 245 | +2.0% / +5.8% | 287 / 276 | +4.0% / +4.0% |
+| 2.4 MB · 12 pages | 12.0 / 400 | 334 / 321 | +4.0% / +4.6% | 421 / 397 | +6.0% / +2.8% |
+| The agent can read 3 files now | 12.5 / 400 | 612 / 583 | +5.0% / +3.1% | 724 / 694 | +4.3% / +3.7% |
+
+All deltas ≤15%; no size or color was changed to pass. Reproduce with
+`go test -run TestLane2NodeFontWeights -v ./proof/font`.
 
 ## Layout and behavior differences
 

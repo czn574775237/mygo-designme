@@ -36,8 +36,23 @@ same size and weight only and never changes a size or a color.
 | status | 12px / 18px | 400 | `--dm-muted` (`--dm-faint` while shimmering) | `response-versions.css:29` |
 | Studio answer padding | 16px | — | `--dm-surface`, hairline `--dm-line` | `response-versions.css:40-42` |
 
-Native glyphs use the same weights through `tokens.Font(t, weight)`; the Inter
-face check is in `fonts/font_weight_pixels_test.go`.
+Native glyphs use the same weights through `tokens.Font(t, weight)`.
+The **actual node** gate is `proof/font/lane2-audit.md`: `ui.NewTester` renders
+the real `GalleryDemo`, `tt.Find` locates each node, core-ink at 190/255 and
+mean stroke must stay within 15% of isolated Inter at the same size/weight;
+the strict 220/255 check confirms the face. E0's
+`fonts/font_weight_pixels_test.go` only covers E0's three components.
+
+### Actual node audit (Soft/Light, real GalleryDemo)
+
+| Node | Size / weight | 190 core ink actual / isolated | Δink / Δavg | 220 strict actual / isolated | Δink / Δavg |
+| --- | --- | --- | --- | --- | --- |
+| Write a headline for the pricing page | 14.0 / 400 | 1142 / 1044 | +9.4% / +1.6% | 1278 / 1181 | +8.2% / +0.5% |
+| One (answer) | 14.0 / 400 | 126 / 123 | +2.4% / +2.4% | 140 / 136 | +2.9% / +2.9% |
+| 2 / 2 | 12.0 / 400 | 66 / 65 | +1.5% / +1.5% | 82 / 76 | +7.9% / +7.9% |
+
+All deltas ≤15%; no size or color was changed to pass. Reproduce with
+`go test -run TestLane2NodeFontWeights -v ./proof/font`.
 
 ## Differences (not hidden)
 
