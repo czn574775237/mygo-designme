@@ -126,7 +126,7 @@ copy is asserted in the state test.
 | Divider | footer 1px `--dm-line` 50%; Studio foot strip hairline | same hairline + strip | `plan-review.css:55,90` |
 | Background block | panel surface; Studio `--dm-strip` (#fafafa/#181818) | `t.CardStyle()` + `lane1tokens.Strip` | `designme.css:162,555,599` |
 | Chevron / fold | none | none | — |
-| Skip / add controls | 24px icon button, opacity 0 until hover/focus; plus 12px | same 24px button and 12px plus icon | `plan-review.css:34-38,48` |
+| Skip / add controls | 24px icon button, opacity 0 until hover/focus; `Add a step` 12px icon centred in a 32px column on the list's left edge (`margin-inline: -8px`) | same 24px button; add row `Justify(Start)` with `-8px` side margins and centered 12px plus, so the plus shares the step badge's left edge | `plan-review.css:34-38,48-49` |
 | Icon vectors | check/clock 11px, spinner 10px (Studio 20px ring), x/undo 12px, plus 12px; 1.7 stroke | locally drawn, same sizes and stroke | `internal/glyphs`, `internal/lane1icons` |
 | Ask for changes | ghost pill, 28px, 12.5px `--dm-fg2`, radius pill, no border | 28px ghost button: transparent fill, no border, hover row fill, disabled ink; size/radius/ink from CSS | `designme.css:173,192,205` |
 

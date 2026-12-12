@@ -206,10 +206,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 				list = append(list, Step{ID: "new-" + strconv.Itoa(len(list)+1), Text: "New step"})
 				write(list)
 			}).Style(s.Of(
-				s.Width(s.Fill), s.Align(s.Center), s.Gap(10), s.Padding(6, t.Space2), s.Radius(10*t.RK),
+				s.Width(s.Fill), s.Justify(s.Start), s.Align(s.Center), s.Gap(10),
+				s.Margin(0, -t.Space2, 0, -t.Space2), s.Padding(6, t.Space2), s.Radius(10*t.RK),
 				s.FontSize(12.5), s.TextColor(t.FG2), s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 			)).Children(func() {
-				ui.Box().Style(s.Width(32), s.Align(s.Center)).Children(func() {
+				ui.Box().Style(s.Width(32), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 					ui.Icon(lane1icons.Get("plus", studio)).Style(s.Width(12), s.Height(12))
 				})
 				ui.Text("Add a step").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.FG2))

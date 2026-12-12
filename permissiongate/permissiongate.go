@@ -271,16 +271,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 func header(t tokens.Theme, p Props, studio bool) {
 	ui.Row().Style(s.Of(s.Gap(t.Space3), s.Align(s.Center))).Children(func() {
-		icon := "shield"
-		if p.FollowUp {
-			icon = "frame" // neutral stand-in, never a brand logo
-		}
+		// The pinned demo passes Icon name="figma" (components/permission-gate.html:319);
+		// icons.tsx:131 gives its default 14px size in the 32px tile.
 		tile := s.Of(s.Width(32), s.Height(32), s.Radius(9*t.RK), s.Background(t.Chip), s.TextColor(t.FG2), s.Align(s.Center), s.Justify(s.Center))
 		if studio {
 			tile = s.Of(tile, s.Shadow(s.BoxShadow{Spread: 1, Color: lane1tokens.Hair(t)}))
 		}
 		ui.Box().Style(tile).Children(func() {
-			ui.Icon(lane1icons.Get(icon, studio)).Style(s.Width(18), s.Height(18))
+			ui.Icon(lane1icons.Figma()).Style(s.Width(14), s.Height(14))
 		})
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 			// .dm-pgx-ht b: CSS line 14, 500 / 14px.

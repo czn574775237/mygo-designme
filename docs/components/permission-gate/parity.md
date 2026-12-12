@@ -120,19 +120,21 @@ are still asserted from the CSS citation table above.
 
 | Element | Upstream shape / size / stroke | Native | Source |
 | --- | --- | --- | --- |
-| Question tile | 32×32, `9px * var(--dm-rk)`, chip fill, shield 18px | 32×32 tile + local shield SVG, Studio hairline | `permission-gate.css:13`, `designme.css:152` |
+| Question tile | 32×32, `9px * var(--dm-rk)`, chip fill, demo header glyph 14px | 32×32 tile with the exact upstream filled glyph at 14px, Studio hairline | `permission-gate.css:12`, `components/permission-gate.html:319`, `icons.tsx:91,131` |
 | Checkbox | 18×18 rounded square, `6px * var(--dm-rk-s)` (Studio `4px * ...`, Blueprint square), 1.5px inset `--dm-fg2` ring, 12px tick, accent fill when checked | 18×18 rounded-square `ButtonBase`: static 4px radius in Soft/Studio, 0 in Blueprint, same ring, 12px tick, `t.Accent`/Studio ink checked fill; no radius animation or inherited pill | `permission-gate.css:24-27,94`, `designme.css:490` |
 | Scope row | grid 32px/1fr/auto, 12px gap, 8px padding, `10px * var(--dm-rk)` | same grid/gap/padding/radius + hover | `permission-gate.css:20` |
 | Divider | footer 1px `--dm-line` 50%; Studio scope hairlines and foot strip border | same hairlines + Studio strip | `permission-gate.css:41,93,106` |
 | Background block | panel surface; Studio `--dm-strip` (#fafafa/#181818) | `t.CardStyle()` + `lane1tokens.Strip` | `designme.css:162,555,599` |
 | Chevron / fold | duration icon rotates 180° when open | 12px chevron with `s.Rotate(180)` | `permission-gate.css:45-47` |
 | Risk tag | 20px pill, `--dm-r-tag`, 11.5px/500, warn tint | same tag shape and type | `designme.css:206,209` |
-| Icon vectors | shield, chevron, check, info, upload; 1.7 stroke (1.5 Studio) | locally drawn, same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
+| Icon vectors | demo header mark, chevron, check, info, upload; header filled, rest 1.7 stroke (1.5 Studio) | exact upstream header path; other icons locally drawn at the same sizes and stroke | `internal/lane1icons`, `internal/glyphs` |
 
 Component-level comparisons for all three styles × light/dark are in
 `proof/structure/permission-gate/`; `checkbox-shapes.png` there is a 4×
 crop of the checked box from each of the six shots, with measured corner
 radii in `checkbox-shape.md`.
 
-Only the Figma brand mark is substituted, by a neutral frame icon; generic
-icons keep their upstream shield/check/chevron/info/upload semantics.
+The header mark is the exact path the pinned demo passes as `icon`
+(`Icon name="figma"`, `components/permission-gate.html:319`); no generic
+symbol is substituted. Other icons keep their upstream
+check/chevron/info/upload semantics.

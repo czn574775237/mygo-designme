@@ -1,6 +1,8 @@
 // Package lane1icons holds the small, locally drawn icons used by the lane 1
-// components. No third-party icon set or DesignMe brand artwork is embedded:
-// "figma" is a neutral frame stand-in, not the Figma mark.
+// components. Most are stroke glyphs; Figma is the exact path transcribed
+// from the upstream MIT source (icons.tsx:91) that the permission-gate demo
+// passes as its `icon` prop, so no neutral stand-in is used for that header.
+
 package lane1icons
 
 import (
@@ -39,3 +41,12 @@ func svg(name string, thin bool) *ui.SVG {
 
 // Get returns a locally drawn icon. "frame" stands in for a brand mark.
 func Get(name string, thin bool) *ui.SVG { return svg(name, thin) }
+
+// Figma is the header glyph used by the pinned upstream demo
+// (components/permission-gate.html:319, icons.tsx:91). It is the exact
+// upstream path, filled rather than stroked; the caller sets 14px, the
+// default `Icon size="s"` in icons.tsx:131.
+var figmaMark = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none"><path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/></svg>`))
+
+// Figma returns the upstream header mark.
+func Figma() *ui.SVG { return figmaMark }
