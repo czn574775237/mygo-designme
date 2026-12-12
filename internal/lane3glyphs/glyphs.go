@@ -43,3 +43,9 @@ func svg(name string, thin bool) *ui.SVG {
 
 // Get returns a parsed icon by the upstream icon name.
 func Get(name string, thin bool) *ui.SVG { return svg(name, thin) }
+
+// Tick is upstream ReasoningTrail's 24-unit tick: 10px on screen with a
+// 3.2-unit stroke (reasoning-trail.css:61).
+var tick = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`))
+
+func Tick() *ui.SVG { return tick }

@@ -74,6 +74,14 @@ Soft/light and Studio/light colors resolve from `designme.css:16-17` and
   video here.
 - `useScript`'s live beat schedule is external to the component; the gallery
   demo uses its settled `END` state from `components/reasoning-trail.md:86`.
+- The pinned upstream CSS draws the rail in `--dm-rail` (Soft/Blueprint) and
+  `--dm-line` / `--dm-line-strong` (Studio), i.e. grey. Product review asked
+  for a green connector between finished steps, so the done segment uses the
+  upstream green `--dm-ok-mark` already used by the step tick
+  (`reasoning-trail.css:60,80`), with CSS geometry and width unchanged. This
+  is a deliberate product-requested deviation, not a token invention.
+- Native step rows sit slightly closer together than upstream's 6px row
+  padding in Soft/Blueprint; the connector still spans badge to badge.
 
 ## Font gate (product ruling)
 
@@ -92,3 +100,21 @@ Raw upstream differences are rasterization evidence only, not a pass/fail
 criterion. No size, color or weight was tuned. See
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).
+
+## Structure checklist (component-level)
+
+Side-by-side component crops:
+[`proof/structure/reasoning-trail/`](../../../proof/structure/reasoning-trail/)
+(six style/theme pairs, upstream left / native right).
+
+| Part | Upstream | Native |
+| --- | --- | --- |
+| Step badge | 16px disc; done `--dm-ok-mark`, now 1.5px ring, next 1px hairline (`reasoning-trail.css:57-60`) | 16px disc with same token colors; now uses `ui.Spinner` inside the column (spoke geometry differs) |
+| Connector | 1px `--dm-rail` at left 7.5, top 25, bottom −6; Studio 1.5px `--dm-line` at top 28, bottom −4, 1px rounding; Studio done fill (`:14,50-53,168-170`); Blueprint dash (`designme.css:98`) | Same geometry/width/rounding; done segment uses upstream green `--dm-ok-mark` from `:60,80` so a finished step has a green vertical link; Blueprint base is a striped dash |
+| Divider | Studio body top hairline `--dm-line` (`:44`); foot strip border-top (`:78`) | 1px borders with the same tokens |
+| Background blocks | Studio card `--dm-surface` + `--dm-shadow` + `--dm-r-card` (`:28`); foot `--dm-strip` (`designme.css:555,599`); edit block `--dm-chip` (`:17`) | Same surfaces/radii/shadow via `t.CardStyle()` and local strip color |
+| Chevron / fold | 14px `chev-d`, rotate −90 when closed (`:9-10`); Studio 14px disc with 7px hover halo and no header hover (`:39-40`) | Same size/rotation; Studio hover fills the chevron disc |
+| Icon vectors | Think 14px (`:8,35`); tick 10px with 24-unit viewBox and stroke 3.2 (`:61`); edit `xs` (`:17`) | Local neutral SVG: Think 16-unit 4-dot, `Tick()` 24-unit stroke 3.2 at 10px, edit 16-unit stroke 1.7 at 12px; no brand marks |
+
+Only generic glyphs are used; any brand-shaped source icon is replaced by a
+neutral frame/file/web glyph at the upstream size and weight.

@@ -351,7 +351,7 @@ func plan(t tokens.Theme, p Props, planOf func() []PlanStep, studio bool) {
 		}
 		row := ui.Box().Style(s.Of(s.Position(s.Relative), s.PaddingLeft(26), s.Gap(10), enterAttr))
 		if studio {
-			row = ui.Box().Style(s.Of(s.Position(s.Relative), s.PaddingLeft(28), s.Gap(10), s.LineHeight(20), enterAttr))
+			row = ui.Box().Style(s.Of(s.Position(s.Relative), s.PaddingLeft(28), s.Gap(10), s.FixedLineHeight(20), enterAttr))
 		}
 		row.Children(func() {
 			if hasNext {
@@ -381,24 +381,35 @@ func plan(t tokens.Theme, p Props, planOf func() []PlanStep, studio bool) {
 }
 
 func planRail(t tokens.Theme, studio, done bool) {
-	// reasoning-trail.css:14, :50-53: a hairline from under each mark to the
-	// next; in Studio the part crossed by a finished step fills.
-	st := s.Of(
-		s.Position(s.Absolute), s.Left(7), s.Top(25), s.Bottom(-6), s.Width(1),
-		s.Background(t.Rail),
-	)
+	// Geometry from reasoning-trail.css:14 and :50,168-170: hairline under
+	// each mark, left 7.5, top 25, bottom -6, 1px; Studio top 28, bottom
+	// -4, 1.5px with 1px rounding; Blueprint's rail is a dash pattern.
+	left, top, width, radius := float32(7.5), float32(25), float32(1), float32(0)
+	bottom := float32(-6)
+	baseColor := t.Rail
 	if studio {
-		st = s.Of(
-			s.Position(s.Absolute), s.Left(7.5), s.Top(28), s.Bottom(-4), s.Width(1.5),
-			s.Background(t.Line),
-		)
-		if done {
-			st = s.Of(st, s.Background(t.LineStrong))
-		}
-	} else if t.Style == tokens.Blueprint {
-		st = s.Of(st, ui.GradientFill(ui.Stripes{Color: t.Rail, Width: 1, Gap: 2, Angle: 180}))
+		top, bottom, width, radius = 28, -4, 1.5, 1
+		baseColor = t.Line
 	}
-	ui.Box().Style(st)
+	base := s.Of(
+		s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
+		s.Width(width), s.Radius(radius), s.Background(baseColor),
+	)
+	if t.Style == tokens.Blueprint {
+		base = s.Of(base, ui.GradientFill(ui.Stripes{Color: t.Rail, Width: 1, Gap: 2, Angle: 180}))
+	}
+	ui.Box().Style(base)
+
+	// A completed step carries the trail forward in the same green as its
+	// tick: --dm-ok-mark, reasoning-trail.css:60 and :80. Studio's CSS fills
+	// the rail with --dm-line-strong; the product-gated connector uses the
+	// upstream green token for the done segment while keeping CSS geometry.
+	if done {
+		ui.Box().Style(s.Of(
+			s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
+			s.Width(width), s.Radius(radius), s.Background(t.OKMark),
+		))
+	}
 }
 
 func stepMark(t tokens.Theme, state StepState, studio bool) {
@@ -409,7 +420,7 @@ func stepMark(t tokens.Theme, state StepState, studio bool) {
 		switch state {
 		case StepDone:
 			ui.Box().Style(s.Of(st, s.Background(t.OKMark), s.TextColor(t.Surface), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-				ui.Icon(glyphs.Get("check", true)).Style(s.Width(10), s.Height(10))
+				ui.Icon(lane3glyphs.Tick()).Style(s.Width(10), s.Height(10))
 			})
 		case StepNow:
 			ui.Spinner().Style(s.Of(s.Width(10), s.Height(10), s.TextColor(t.FG))).Label("Working")
@@ -555,7 +566,7 @@ func foot(t tokens.Theme, p Props, planOf func() []PlanStep, runningOf func() bo
 		)).Children(func() {
 			if allDone {
 				ui.Box().Style(s.Of(s.Width(16), s.Height(16), s.Radius(t.RadiusPill), s.Background(t.OKMark), s.TextColor(t.Surface), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-					ui.Icon(glyphs.Get("check", true)).Style(s.Width(10), s.Height(10))
+					ui.Icon(lane3glyphs.Tick()).Style(s.Width(10), s.Height(10))
 				})
 			}
 			ui.Text(left).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5))

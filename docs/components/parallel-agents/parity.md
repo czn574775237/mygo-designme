@@ -91,3 +91,21 @@ Raw upstream differences are rasterization evidence only, not a pass/fail
 criterion. No size, color or weight was tuned. See
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).
+
+## Structure checklist (component-level)
+
+Side-by-side component crops:
+[`proof/structure/parallel-agents/`](../../../proof/structure/parallel-agents/)
+(six style/theme pairs, upstream left / native right).
+
+| Part | Upstream | Native |
+| --- | --- | --- |
+| Badge | 34×34, 11px radius; working `--dm-surface` + hue hairline, done tinted fill (`parallel-agents.css:47,56,58`); Blueprint inset hue ring (`:100-102`) | Same box/color states; working badge uses a border hairline instead of an inner box-shadow ring |
+| Connector | Relay line 2px at left 24, short 8px cap, stops at last badge (`:37-42`); Blueprint 1px dashed (`:98`); lit stroke is a from→to gradient (`:89`) | Native boxes at left 24/24.5 with the same widths and dash; lit segments use the two lane hues as a gradient, no second line under it |
+| Divider | Studio card strip border-top and 45px foot (`:115,154`); lane row has no divider | Same 1px `--dm-line` strip border and foot height |
+| Background blocks | Card `--dm-surface` + shadow (`designme.css:162`); status tag tone tint (`:73`); step track 16% hue on surface (`:65`); Studio rail `--dm-rail` (`:175`) | Same tokens and radii; tone tables transcribe `designme.css:36-37,82` |
+| Chevron / fold | Lane row toggles an expanded log with no chevron glyph (`ParallelAgents.tsx:116-135`) | Same: `ui.ButtonBase` toggles `ui.Show`; no chevron added |
+| Icon vectors | Header `users`/`ok` 14px, lane `search`/`palette`/`eye` 17px, status `check`/`clock` 10px, pause/play `xs` (`ParallelAgents.tsx:212,118,101-107`) | Local neutral SVG, 16-unit viewBox, stroke 1.7 at those sizes; identical silhouettes and semantics |
+
+No brand icon is embedded; the eight lane hues are plain CSS colors from the
+upstream token table.

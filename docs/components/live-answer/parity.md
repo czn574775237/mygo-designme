@@ -100,3 +100,21 @@ Raw upstream differences are rasterization evidence only, not a pass/fail
 criterion. No size, color or weight was tuned. Method and exact counts:
 [`proof/font/lane3-audit.md`](../../../proof/font/lane3-audit.md) and
 [`proof/font/lane3-node-audit.json`](../../../proof/font/lane3-node-audit.json).
+
+## Structure checklist (component-level)
+
+Side-by-side component crops:
+[`proof/structure/live-answer/`](../../../proof/structure/live-answer/)
+(six style/theme pairs, upstream left / native right).
+
+| Part | Upstream | Native |
+| --- | --- | --- |
+| Badge | Source avatar 18×18, 5px radius, 9.5px/500 white letter on the avatar fill; Studio uses `--dm-chip` + `--dm-hair` (`live-answer.css:44,68`) | Same size/type/color tokens; marks are letters on CSS fills, no Figma/Notion artwork |
+| Citation chip | 17px min width × 17px height, 2px side margin, 5px radius, 10.5px/500 (`live-answer.css:27`) | Same box; picked/hover tint from `--dm-accent-bg` / `--dm-accent-fg` |
+| Divider | Thoughts list 1px left border at 50% `--dm-rail` (`live-answer.css:23`); follow-up pills have 50% `--dm-line` inset hairline (`:63`) | Same 1px borders and tokens, padding 12 / 10×12 |
+| Background blocks | Question bubble `--dm-hover`, Blueprint `--dm-chip` + hairline (`designme.css:280,507`); hover rows `--dm-row` (`live-answer.css:20,35,53`); Studio source badges `--dm-chip` (`:68`) | Same surfaces and radii; word boxes use a 4px column gap for spacing (see differences above) |
+| Chevron / fold | Thoughts toggle rotates 180° when expanded (`live-answer.css:22`); sources chevron 350ms rotate (`:38-39`); both fold on a grid transition (`designme.css:325-331`) | Same rotations via `s.Rotate(180)` and `ui.Show` enter/exit with the style's `--dm-t` |
+| Icon vectors | `copy`, `up-thumb`, `down-thumb`, `refresh`, `chev-r`, `external` at 14px, 16-unit viewBox, ~1.7 stroke (`LiveAnswer.tsx:147-155,179`); source chip has no icon | Locally drawn neutral SVG at 14px, 16-unit viewBox, stroke 1.7; same silhouettes and semantics, no brand icon replaced |
+
+All icons are generic actions; the only upstream brand-adjacent marks are the
+avatar initials, which are plain letters, so no neutral substitution is needed.
