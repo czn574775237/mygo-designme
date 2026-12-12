@@ -96,10 +96,10 @@
     <section class="section" aria-labelledby="desktop-heading">
       <h2 id="desktop-heading">Desktop reference</h2>
       <figure class="shot">
-        <img src="/{{.Component.DesktopShot}}" alt="Native {{.Component.Name}} render at 1440 by 900, Soft / light" width="1440" height="900">
-        <figcaption>Native 1440 × 900 render · <code>{{.Component.DesktopShot}}</code> · all six style/theme pairs in <code>{{.Component.DesktopReference}}</code></figcaption>
+        <img src="../{{.Component.DesktopShot}}" alt="Native {{.Component.Name}} render at 1440 by 900, Soft / light" width="1440" height="900">
+        <figcaption>Native 1440 × 900 render · <code>{{.Component.DesktopShot}}</code> · all six style/theme pairs ship in <code>{{.Component.DesktopReference}}</code></figcaption>
       </figure>
-      <p class="desktop-note">To see the live native gallery on this machine: <code>go run ./cmd/gallery</code>. Motion frames and timing pairs: <a href="/{{.Component.Motion}}">{{.Component.Motion}}</a>.</p>
+      <p class="desktop-note">To see the live native gallery on this machine: <code>go run ./cmd/gallery</code>. Motion frames and timing pairs: <a href="{{.Component.Motion}}" target="_blank" rel="noopener noreferrer">Motion parity on GitHub</a>.</p>
     </section>
 
     <footer class="doc-foot">

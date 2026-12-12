@@ -65,7 +65,7 @@
       ],
       "desktopReference": "shots/status-pill/",
       "desktopShot": "shots/status-pill/soft-light.png",
-      "motion": "docs/motion-parity.md#status-pill",
+      "motion": "https://github.com/czn574775237/mygo-designme/blob/main/docs/motion-parity.md#scenario-table",
       "preview": "wasm/index.html"
     },
     {
@@ -125,7 +125,7 @@
       ],
       "desktopReference": "shots/thinking/",
       "desktopShot": "shots/thinking/soft-light.png",
-      "motion": "docs/motion-parity.md#thinking",
+      "motion": "https://github.com/czn574775237/mygo-designme/blob/main/docs/motion-parity.md#scenario-table",
       "preview": "wasm/index.html"
     },
     {
@@ -241,7 +241,7 @@
       ],
       "desktopReference": "shots/composer/",
       "desktopShot": "shots/composer/soft-light.png",
-      "motion": "docs/motion-parity.md#composer",
+      "motion": "https://github.com/czn574775237/mygo-designme/blob/main/docs/motion-parity.md#scenario-table",
       "preview": "wasm/index.html"
     }
   ]

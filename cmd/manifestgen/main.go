@@ -228,7 +228,7 @@ func readComponent(root, name string, md meta) (component, error) {
 		Example:          md.example,
 		DesktopReference: "shots/" + name + "/",
 		DesktopShot:      "shots/" + name + "/soft-light.png",
-		Motion:           "docs/motion-parity.md#" + name,
+		Motion:           "https://github.com/czn574775237/mygo-designme/blob/main/docs/motion-parity.md#scenario-table",
 		Preview:          "wasm/index.html",
 	}
 	for _, decl := range f.Decls {
