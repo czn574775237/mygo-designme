@@ -1,0 +1,1689 @@
+{
+  "component": "toast",
+  "scenario": "steps-escape",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "capture": "Playwright screenshots for the strip; 60Hz requestAnimationFrame getAnimations() sampling for timing",
+  "actions": [
+    "auto demo beat (interaction unavailable: locator.click: Timeout 2000ms exceeded.\nCall log:\n  - waitin)"
+  ],
+  "frameCount": 12,
+  "sampleCount": 73,
+  "waapiSamples": [
+    [
+      {
+        "t": 8,
+        "name": {},
+        "cur": 317,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 300,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 200,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 183,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 183,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 183,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 183,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 67,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 50,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 50,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 50,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": {},
+        "cur": 50,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-ti sw shim out",
+        "cur": 50,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-ti sw shim out",
+        "cur": 50,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-ti sw shim out",
+        "cur": 50,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-de sw out",
+        "cur": 50,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-de sw out",
+        "cur": 50,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "tst-de sw out",
+        "cur": 50,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "fold tst-ft",
+        "cur": 33,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 9,
+        "name": "shim",
+        "cur": 8466,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 29,
+        "name": {},
+        "cur": 317,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 217,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 200,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 200,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 200,
+        "dur": 208,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 200,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 83,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 67,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 67,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 67,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": {},
+        "cur": 67,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-ti sw shim out",
+        "cur": 67,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-ti sw shim out",
+        "cur": 67,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-ti sw shim out",
+        "cur": 67,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-de sw out",
+        "cur": 67,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-de sw out",
+        "cur": 67,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "tst-de sw out",
+        "cur": 67,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "fold tst-ft",
+        "cur": 50,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 29,
+        "name": "shim",
+        "cur": 8483,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 41,
+        "name": {},
+        "cur": 233,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 217,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 100,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 83,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 83,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 83,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": {},
+        "cur": 83,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-ti sw shim out",
+        "cur": 83,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-ti sw shim out",
+        "cur": 83,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-ti sw shim out",
+        "cur": 83,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-de sw out",
+        "cur": 83,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-de sw out",
+        "cur": 83,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "tst-de sw out",
+        "cur": 83,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "fold tst-ft",
+        "cur": 67,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 41,
+        "name": "shim",
+        "cur": 8500,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 60,
+        "name": {},
+        "cur": 250,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 233,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 117,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 100,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 100,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 100,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": {},
+        "cur": 100,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-ti sw shim out",
+        "cur": 100,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-ti sw shim out",
+        "cur": 100,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-ti sw shim out",
+        "cur": 100,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-de sw out",
+        "cur": 100,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-de sw out",
+        "cur": 100,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "tst-de sw out",
+        "cur": 100,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "fold tst-ft",
+        "cur": 83,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 60,
+        "name": "shim",
+        "cur": 8516,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 76,
+        "name": {},
+        "cur": 267,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 250,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 133,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 117,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 117,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 117,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": {},
+        "cur": 117,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-ti sw shim out",
+        "cur": 117,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-ti sw shim out",
+        "cur": 117,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-ti sw shim out",
+        "cur": 117,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-de sw out",
+        "cur": 117,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-de sw out",
+        "cur": 117,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "tst-de sw out",
+        "cur": 117,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "fold tst-ft",
+        "cur": 100,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 76,
+        "name": "shim",
+        "cur": 8533,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 92,
+        "name": {},
+        "cur": 283,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 267,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 150,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 133,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 133,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 133,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": {},
+        "cur": 133,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-ti sw shim out",
+        "cur": 133,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-ti sw shim out",
+        "cur": 133,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-ti sw shim out",
+        "cur": 133,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-de sw out",
+        "cur": 133,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-de sw out",
+        "cur": 133,
+        "dur": 200,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "tst-de sw out",
+        "cur": 133,
+        "dur": 250,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "fold tst-ft",
+        "cur": 117,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 92,
+        "name": "shim",
+        "cur": 8550,
+        "dur": 2200,
+        "ease": "linear"
+      }
+    ],
+    [
+      {
+        "t": 112,
+        "name": {},
+        "cur": 300,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 283,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 167,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 150,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 150,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 150,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": {},
+        "cur": 150,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-ti sw",
+        "cur": 0,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-ti sw",
+        "cur": 0,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-ti sw",
+        "cur": 0,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-de sw",
+        "cur": 0,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-de sw",
+        "cur": 0,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "tst-de sw",
+        "cur": 0,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 112,
+        "name": "fold tst-ft",
+        "cur": 133,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 124,
+        "name": {},
+        "cur": 317,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 300,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 183,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 167,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 167,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 167,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": {},
+        "cur": 167,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-ti sw",
+        "cur": 17,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-ti sw",
+        "cur": 17,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-ti sw",
+        "cur": 17,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-de sw",
+        "cur": 17,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-de sw",
+        "cur": 17,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "tst-de sw",
+        "cur": 17,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 124,
+        "name": "fold tst-ft",
+        "cur": 150,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 143,
+        "name": {},
+        "cur": 317,
+        "dur": 323,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": {},
+        "cur": 200,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": {},
+        "cur": 183,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": {},
+        "cur": 183,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": {},
+        "cur": 183,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": {},
+        "cur": 183,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-ti sw",
+        "cur": 33,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-ti sw",
+        "cur": 33,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-ti sw",
+        "cur": 33,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-de sw",
+        "cur": 33,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-de sw",
+        "cur": 33,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "tst-de sw",
+        "cur": 33,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 143,
+        "name": "fold tst-ft",
+        "cur": 167,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 156,
+        "name": {},
+        "cur": 217,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": {},
+        "cur": 200,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": {},
+        "cur": 200,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": {},
+        "cur": 200,
+        "dur": 213,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": {},
+        "cur": 200,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-ti sw",
+        "cur": 50,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-ti sw",
+        "cur": 50,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-ti sw",
+        "cur": 50,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-de sw",
+        "cur": 50,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-de sw",
+        "cur": 50,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "tst-de sw",
+        "cur": 50,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 156,
+        "name": "fold tst-ft",
+        "cur": 183,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 179,
+        "name": {},
+        "cur": 233,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": {},
+        "cur": 217,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-ti sw",
+        "cur": 67,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-ti sw",
+        "cur": 67,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-ti sw",
+        "cur": 67,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-de sw",
+        "cur": 67,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-de sw",
+        "cur": 67,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "tst-de sw",
+        "cur": 67,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 179,
+        "name": "fold tst-ft",
+        "cur": 200,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 191,
+        "name": {},
+        "cur": 250,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": {},
+        "cur": 233,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-ti sw",
+        "cur": 83,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-ti sw",
+        "cur": 83,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-ti sw",
+        "cur": 83,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-de sw",
+        "cur": 83,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-de sw",
+        "cur": 83,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "tst-de sw",
+        "cur": 83,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 191,
+        "name": "fold tst-ft",
+        "cur": 217,
+        "dur": 220,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 211,
+        "name": {},
+        "cur": 267,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": {},
+        "cur": 250,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-ti sw",
+        "cur": 100,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-ti sw",
+        "cur": 100,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-ti sw",
+        "cur": 100,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-de sw",
+        "cur": 100,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-de sw",
+        "cur": 100,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 211,
+        "name": "tst-de sw",
+        "cur": 100,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 227,
+        "name": {},
+        "cur": 283,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": {},
+        "cur": 267,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-ti sw",
+        "cur": 117,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-ti sw",
+        "cur": 117,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-ti sw",
+        "cur": 117,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-de sw",
+        "cur": 117,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-de sw",
+        "cur": 117,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 227,
+        "name": "tst-de sw",
+        "cur": 117,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 240,
+        "name": {},
+        "cur": 300,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": {},
+        "cur": 283,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-ti sw",
+        "cur": 133,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-ti sw",
+        "cur": 133,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-ti sw",
+        "cur": 133,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-de sw",
+        "cur": 133,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-de sw",
+        "cur": 133,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 240,
+        "name": "tst-de sw",
+        "cur": 133,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 257,
+        "name": {},
+        "cur": 317,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": {},
+        "cur": 300,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-ti sw",
+        "cur": 150,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-ti sw",
+        "cur": 150,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-ti sw",
+        "cur": 150,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-de sw",
+        "cur": 150,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-de sw",
+        "cur": 150,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 257,
+        "name": "tst-de sw",
+        "cur": 150,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 279,
+        "name": {},
+        "cur": 333,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": {},
+        "cur": 317,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-ti sw",
+        "cur": 167,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-ti sw",
+        "cur": 167,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-ti sw",
+        "cur": 167,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-de sw",
+        "cur": 167,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-de sw",
+        "cur": 167,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 279,
+        "name": "tst-de sw",
+        "cur": 167,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 293,
+        "name": {},
+        "cur": 350,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": {},
+        "cur": 333,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-ti sw",
+        "cur": 183,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-ti sw",
+        "cur": 183,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-ti sw",
+        "cur": 183,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-de sw",
+        "cur": 183,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-de sw",
+        "cur": 183,
+        "dur": 199,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 293,
+        "name": "tst-de sw",
+        "cur": 183,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 309,
+        "name": {},
+        "cur": 350,
+        "dur": 350,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 309,
+        "name": "tst-ti sw",
+        "cur": 200,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 309,
+        "name": "tst-de sw",
+        "cur": 200,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 326,
+        "name": "tst-ti sw",
+        "cur": 217,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 326,
+        "name": "tst-de sw",
+        "cur": 217,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [
+      {
+        "t": 343,
+        "name": "tst-ti sw",
+        "cur": 233,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      {
+        "t": 343,
+        "name": "tst-de sw",
+        "cur": 233,
+        "dur": 246,
+        "ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "sampledAt": "2026-12-12T13:12:52.727Z"
+}

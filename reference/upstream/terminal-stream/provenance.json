@@ -1,0 +1,130 @@
+{
+  "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "sourceRepo": "https://github.com/bydesignme/designme-dev",
+  "capturedAt": "2026-12-12T12:48:21.666Z",
+  "tool": "Playwright chromium_headless_shell-1255",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
+  "files": [
+    {
+      "component": "terminal-stream",
+      "style": "blueprint",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/blueprint-light.png",
+      "sha256": "f226e87f92b73930e3d637b9ec7636e3939a9d7d2c76d1dfdb3c15742686afbc",
+      "bytes": 56774,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test EXIT 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18763
+    },
+    {
+      "component": "terminal-stream",
+      "style": "blueprint",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/blueprint-dark.png",
+      "sha256": "9def358f2d3219bafb7a26bbb72b1d0050a8f77425eb653e47c4acd338ef26fb",
+      "bytes": 55441,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test EXIT 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18751
+    },
+    {
+      "component": "terminal-stream",
+      "style": "soft",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/soft-light.png",
+      "sha256": "56d274913720f9461747d2196891b4594aa851adbab760f1ae2099a9fdd40766",
+      "bytes": 55723,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test Exit 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18725
+    },
+    {
+      "component": "terminal-stream",
+      "style": "soft",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/soft-dark.png",
+      "sha256": "3dc5f99b7a4c16aa248e9c24e112202ea0d07f0c36449a5ad2eccdd62c530c58",
+      "bytes": 54240,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test Exit 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18779
+    },
+    {
+      "component": "terminal-stream",
+      "style": "studio",
+      "theme": "light",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/studio-light.png",
+      "sha256": "1c5de54fcaf0ffbcfcc49c45d5e4fdcfc4f71d05104e4066ebbf3cac472caddf",
+      "bytes": 55445,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test Exit 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18751
+    },
+    {
+      "component": "terminal-stream",
+      "style": "studio",
+      "theme": "dark",
+      "url": "http://127.0.0.1:51440/components/terminal-stream (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "file": "reference/upstream/terminal-stream/studio-dark.png",
+      "sha256": "c386bf6aae238dcc036bc3efd70d8443673319a7802e0760c4cf27de205f4e3f",
+      "bytes": 55926,
+      "text": "~/acme/web Passed $ npm install 1.9 s added 412 packages in 1.9s found 0 vulnerabilities $ npm run build 6.1 s Show 24 more lines dist/assets/vendor-8c1e.js 98.12 kB dist/assets/index-4f2a.js 42.31 kB dist/assets/index-9b7d.css 18.92 kB ✓ built in 6.1s $ npm test Exit 1 3.4 s Show 3 more lines × formats a yearly price Expected: \"$240/yr\" Received: \"$240.00/yr\" Tests 1 failed | 23 passed (24) The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts. Edit src/lib/price.ts +2 −1 - return `$${n.toFixed(2)}/${per}` + const v = Number.isInteger(n) ? String(n) : n.toFixed(2) + return `$${v}/${per}` $ npm test 2.9 s ✓ src/lib/cart.test.ts (14 tests) ✓ src/lib/price.test.ts (10 tests) Tests 24 passed (24) Ran 3 commands",
+      "expectedText": [
+        "Passed",
+        "Ran 3 commands"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 18748
+    }
+  ],
+  "component": "terminal-stream"
+}

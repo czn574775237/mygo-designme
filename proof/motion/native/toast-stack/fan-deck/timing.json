@@ -1,0 +1,14 @@
+{
+  "component": "toast-stack",
+  "scenario": "fan-deck",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 84,
+  "durationMs": 1400,
+  "actions": [
+    "14:fan",
+    "54:deck"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:09:55Z"
+}
