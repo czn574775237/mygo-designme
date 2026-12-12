@@ -1,0 +1,14 @@
+{
+  "component": "plan-review",
+  "scenario": "edit-skip",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 60,
+  "durationMs": 1000,
+  "actions": [
+    "skip",
+    "include"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T15:13:37Z"
+}

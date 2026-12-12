@@ -1,0 +1,455 @@
+{
+  "component": "approval-queue",
+  "scenario": "state-loop",
+  "source": "https://github.com/bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "frameRate": "12fps stage screenshots; timing from 60Hz rAF computed-style sampling",
+  "frameCount": 12,
+  "actions": [
+    "click"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T13:26:23.316Z",
+  "selector": "button.pill.primary",
+  "samples": [
+    {
+      "t": 8.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 25.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 42,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 58.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 75.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 92,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 108.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 125.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 142.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 158.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 192,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 208.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 225.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 242.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 258.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 292,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 308.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 342,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 408.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 442,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 475.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 508.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 525.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 558.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 592,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 625.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 642,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 675.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 692,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 708.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 725.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 742,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 758.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 775.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 792.1,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 808.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 825.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 842,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 858.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 875.4,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 892,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 908.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 925.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 942,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 958.7,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 975.3,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 992,
+      "opacity": "1",
+      "transform": "none",
+      "background": "rgb(17, 111, 248)",
+      "radius": "999px",
+      "transition": "background 0.22s, color 0.22s, opacity 0.22s, transform 0.15s"
+    },
+    {
+      "t": 1008.7,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1708.7,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1725.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1742,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1758.7,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1775.3,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1792,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    },
+    {
+      "t": 1808.6,
+      "opacity": "",
+      "transform": "",
+      "background": "",
+      "radius": "",
+      "transition": ""
+    }
+  ]
+}

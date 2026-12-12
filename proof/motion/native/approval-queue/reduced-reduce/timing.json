@@ -1,0 +1,14 @@
+{
+  "component": "approval-queue",
+  "scenario": "reduced-reduce",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 48,
+  "durationMs": 800,
+  "actions": [
+    "approve",
+    "done"
+  ],
+  "reduceMotion": true,
+  "capturedAt": "2026-12-12T14:00:47Z"
+}

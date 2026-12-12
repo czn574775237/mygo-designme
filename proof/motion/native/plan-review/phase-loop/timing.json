@@ -1,0 +1,15 @@
+{
+  "component": "plan-review",
+  "scenario": "phase-loop",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 72,
+  "durationMs": 1200,
+  "actions": [
+    "running",
+    "done",
+    "review"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T15:13:38Z"
+}
