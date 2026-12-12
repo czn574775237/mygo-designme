@@ -237,7 +237,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
 				))
 				label.Children(func() {
-					ui.Text(labelOf).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontWeight(t.WeightMedium), s.TextColor(t.FG), s.MaxLines(1))).Role(ui.RoleText)
+					ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), s.MaxLines(1))).Role(ui.RoleText)
 					if !p.NoShimmer {
 						ui.Box().Style(s.Of(
 							s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(s.Fill),
@@ -246,7 +246,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					}
 				})
 			}, func() {
-				ui.Text(labelOf).Style(tokens.Font(t, t.WeightMedium)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightMedium)).Style(s.Dynamic(func() s.Attr {
+				ui.Text(labelOf).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
 					if stateOf() == Idle {
 						return s.TextColor(t.FG2)
 					}

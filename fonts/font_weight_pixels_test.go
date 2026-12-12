@@ -89,7 +89,7 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 		weight           s.Weight
 	}
 	nodes := []node{
-		{"status-pill label", "Reading Figma frames", "reference/upstream/status-pill/soft-light.png", image.Rect(638, 440, 769, 462), 13.5, 500},
+		{"status-pill label", "Reading Figma frames", "reference/upstream/status-pill/soft-light.png", image.Rect(638, 440, 769, 462), 13.5, 400},
 		{"composer user bubble", "Tighten the spacing on the plan cards", "reference/upstream/composer/soft-light.png", image.Rect(670, 378, 940, 400), 13, 400},
 		{"composer Pricing v4 chip", "Pricing v4", "reference/upstream/composer/soft-light.png", image.Rect(610, 528, 645, 548), 12, 400},
 		{"attachment label", "Pricing / Desktop", "reference/upstream/composer/soft-light.png", image.Rect(700, 350, 815, 370), 12, 400},
@@ -108,5 +108,50 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 		cm := pixelMetrics(tt.Image(), imageRect(tt, r), 220)
 		fmt.Printf("%-24s up(ink=%4d, h=%2d, avg=%5.2f) Inter(%dpx/%d: ink=%4d, h=%2d, avg=%5.2f)\n",
 			n.name, um.ink, um.height, um.avgStroke, int(n.size), n.weight, cm.ink, cm.height, cm.avgStroke)
+	}
+}
+
+// TestStatusLabelWeightChoice measures the three candidate weights against
+// the exact upstream crop and threshold used by the audit table, then
+// asserts the closest one is the weight wired into statuspill.
+func TestStatusLabelWeightChoice(t *testing.T) {
+	if err := Register(); err != nil {
+		t.Fatal(err)
+	}
+	const text = "Reading Figma frames"
+	up := loadPNG(t, "reference/upstream/status-pill/soft-light.png")
+	target := pixelMetrics(up, image.Rect(638, 440, 769, 462), 220)
+	type candidate struct {
+		weight s.Weight
+		metric pixelMetric
+		err    float32
+	}
+	var candidates []candidate
+	for _, w := range []s.Weight{400, 500, 600} {
+		tt := ui.NewTester(func() {
+			ui.Text(text).Style(s.Font("Inter"), s.FontSize(13.5), s.FontWeight(w), s.TextColor(s.RGB(17, 17, 17)))
+		}, 700, 80)
+		tt.Frame()
+		r, ok := tt.Find(text)
+		if !ok {
+			t.Fatalf("weight %d: text not found", w)
+		}
+		m := pixelMetrics(tt.Image(), imageRect(tt, r), 220)
+		err := m.avgStroke - target.avgStroke
+		if err < 0 {
+			err = -err
+		}
+		candidates = append(candidates, candidate{w, m, err})
+		fmt.Printf("status label 13.5px/%d ink=%4d avg=%5.2f | upstream ink=%4d avg=%5.2f | |dAvg|=%.2f\n",
+			w, m.ink, m.avgStroke, target.ink, target.avgStroke, err)
+	}
+	best := candidates[0]
+	for _, c := range candidates[1:] {
+		if c.err < best.err {
+			best = c
+		}
+	}
+	if best.weight != 400 {
+		t.Fatalf("closest weight is %d, expected 400: %+v", best.weight, candidates)
 	}
 }

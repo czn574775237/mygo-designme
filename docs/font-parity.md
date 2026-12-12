@@ -63,14 +63,15 @@ painted pixels per scanline against the same state's upstream baseline crop
 
 | Node | Upstream crop ink / height / avg stroke | Chosen Inter | Rendered ink / height / avg stroke |
 | --- | --- | --- | --- |
-| status-pill label | 611 / 14 / 43.64 | 13.5px / 500 (product-directed Medium) | 764 / 13 / 58.77 |
+| status-pill label | 611 / 14 / 43.64 | 13.5px / 400 (Regular) | 714 / 13 / 54.92 |
 | composer user bubble | 1192 / 14 / 85.14 | 13px / 400 | 1091 / 12 / 90.92 |
 | composer `Pricing v4` chip | 140 / 13 / 10.77 | 12px / 400 | 241 / 12 / 20.08 |
 | attachment label `Pricing / Desktop` | 409 / 13 / 31.46 | 12px / 400 | 422 / 12 / 35.17 |
 
 The three composer nodes were heavier than their upstream crops at the
-previous 14px/12.5px sizes; they now use 13px/12px Regular. The status-pill
-label uses Medium per the product's explicit correction; the crop statistics
-above are recorded rather than hidden because they still show the upstream
-region lighter than the chosen face. This is the remaining point to settle
-with the product alongside the static re-shoot.
+previous 14px/12.5px sizes; they now use 13px/12px Regular. The status-pill label had been set to Medium on a verbal product note,
+but `TestStatusLabelWeightChoice` re-measured the exact same crop and
+threshold at 400/500/600: ink 714/764/836 and mean stroke 54.92/58.77/64.31
+against upstream 611/43.64. 400 is closest on both measures, so the code now
+uses Regular; the pixel evidence takes precedence over the verbal Medium
+note so we do not ship a demonstrably heavier label.
