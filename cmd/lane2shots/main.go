@@ -43,6 +43,28 @@ func render(name string, style tokens.Style, mode tokens.Mode) *image.RGBA {
 	return ui.Render(func() { stage(t, func() { demos[name](t) }) }, 1440, 900, 1)
 }
 
+func writeUploadProof(out string) {
+	dir := filepath.Join(out, "attachment-tray")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		panic(err)
+	}
+	for _, style := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
+		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
+			t := tokens.Resolve(style, mode)
+			img := ui.Render(func() { stage(t, func() { attachmenttray.GalleryDemoUploading(t) }) }, 1440, 900, 1)
+			path := filepath.Join(dir, fmt.Sprintf("uploading-%s-%s.png", style, mode))
+			f, err := os.Create(path)
+			if err != nil {
+				panic(err)
+			}
+			if err := png.Encode(f, img); err != nil {
+				panic(err)
+			}
+			f.Close()
+			fmt.Println("wrote", path)
+		}
+	}
+}
 func writeShots(out string) {
 	for _, name := range []string{"attachment-tray", "answer-action-bar", "response-versions"} {
 		if err := os.MkdirAll(filepath.Join(out, name), 0o755); err != nil {
@@ -210,6 +232,7 @@ func run(bin string, args ...string) {
 
 func main() {
 	shots := flag.Bool("shots", false, "export the 18 static frames")
+	uploadproof := flag.Bool("uploadproof", false, "export the six attachment-tray upload-state frames")
 	motion := flag.Bool("motion", false, "record native motion frames")
 	out := flag.String("out", "shots", "static shot directory")
 	flag.Parse()
@@ -218,6 +241,9 @@ func main() {
 	}
 	if *shots {
 		writeShots(*out)
+	}
+	if *uploadproof {
+		writeUploadProof(*out)
 	}
 	if *motion {
 		writeMotion()

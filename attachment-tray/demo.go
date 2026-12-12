@@ -88,6 +88,16 @@ func GalleryDemo(t tokens.Theme) {
 	})
 }
 
+// GalleryDemoUploading freezes the upstream replay mid-upload: first file at
+// 42%, two files read. Used for component-level divider/rail proof frames.
+func GalleryDemoUploading(t tokens.Theme) {
+	New(t, Props{Files: []File{
+		{ID: "brief", Name: "brief.pdf", Size: 2.4e6, Progress: 42},
+		{ID: "pricing", Name: "Pricing.fig", Size: 8.1e6, Progress: 100, Detail: "6 frames"},
+		{ID: "signups", Name: "signups.csv", Size: 3.2e5, Progress: 100, Detail: "1,204 rows"},
+	}, Title: "Drop files here"})
+}
+
 func detail(id string) string {
 	for _, f := range samples {
 		if f.ID == id {

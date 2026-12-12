@@ -121,7 +121,7 @@ component uses no brand icon.
 | Element | Upstream | Native | Evidence |
 | --- | --- | --- | --- |
 | File-type badge | `.dm-atx-ti` 30x30, radius `9*RK`, 9.5px/500 letters in per-type colors (`attachment-tray.css:39`) | 30x30 (Studio 32 pill), 9.5px/500, same per-type colors | `attachmenttray.go:302-318` |
-| Connector / progress rail | `.dm-atx-ln` absolute `left:44px;right:0;bottom:0`, 1px hairline / 2px rail while uploading, progress fill, transparent on last row (`attachment-tray.css:102-106`) | row-level absolute box at `Left(44)/Right(0)/Bottom(0)`, same 1px/2px colors, last row transparent | `attachmenttray.go:391-409`; Blueprint 2px rail `attachmenttray.go:297-301` |
+| Connector / progress rail | `.dm-atx-ln` absolute `left:44px;right:0;bottom:0`, 1px hairline / 2px rail while uploading, progress fill, transparent on last row (`attachment-tray.css:102-106`) | row-level absolute box at `Left(44)/Right(0)/Bottom(0)`, same 1px/2px colors, last row transparent; card surface restored to `t.Surface` so the hairline keeps upstream contrast | `attachmenttray.go:145-153,391-409`; Blueprint 2px rail `attachmenttray.go:297-301` |
 | Divider | Studio foot strip top 1px `--dm-line` (`attachment-tray.css:91`) | strip with same 1px top border | `attachmenttray.go:456-460`, `internal/lane2/common.go:62` |
 | Background block | Card surface + shadow in Studio (`attachment-tray.css:72`), dashed drop zone, file-color wash (`attachment-tray.css:36`), empty-state art card | Same card, dashed 1.5px border, wash overlay, 136x70 art card | `attachmenttray.go:145-150,193-198,288-301,415` |
 | Chevron / fold | none in this component | none | upstream TSX has no chevron/fold call |
@@ -129,3 +129,23 @@ component uses no brand icon.
 | Summary alignment | `.dm-atx-sum` centered (`attachment-tray.css:55`) | `s.TextAlign(s.Center)` | `attachmenttray.go:171` |
 
 Component-level side-by-side crops (upstream left, native right, 640x420 of the 1440x900 frame, icons and structure included): [blueprint light](../../../proof/structure/attachment-tray/blueprint-light.png), [blueprint dark](../../../proof/structure/attachment-tray/blueprint-dark.png), [soft light](../../../proof/structure/attachment-tray/soft-light.png), [soft dark](../../../proof/structure/attachment-tray/soft-dark.png), [studio light](../../../proof/structure/attachment-tray/studio-light.png), [studio dark](../../../proof/structure/attachment-tray/studio-dark.png).
+
+## Divider pixel proof
+
+Root cause of the invisible line: the Studio card's `Dynamic` style returned
+`s.Background(s.Transparent)`, so the card showed page `#f7f7f7` instead of
+upstream `--dm-surface` `#ffffff`; the 1px `#e5e5e5` hairline had only 18
+levels of contrast. `attachmenttray.go:147-152` now returns `t.Surface` (or
+`t.Row` while dragging), matching `designme.css:555,599` and
+`attachment-tray.css:72`.
+
+| State | Upstream pixels (1440x900) | Native pixels (1440x900) | Result |
+| --- | --- | --- | --- |
+| Studio light | line x=561-922, y=390 `#e5e5e5`, y=447 `#dfdfdf`; row 3 none | line x=561-922, y=390 and y=448 `#e5e5e5`; row 3 none | same extent/color; second line 1px lower from raster rounding |
+| Studio dark | line x=561-922, y=390 `#2a2a2a`, y=447 `#343434`; row 3 none | line x=561-922, y=390 and y=448 `#2a2a2a`; row 3 none | same extent/color; second line 1px lower |
+| Studio light uploading | CSS rail 2px `--dm-rail` with ink clipped to 42% | rail x=561-922, y=389-390 `#d4d4d4`; ink x=561-710 `#0a0a0a`; hairline y=448; row 3 none | rail, progress and last-row transparency visible |
+| Studio dark uploading | CSS rail 2px `--dm-rail` with ink clipped to 42% | rail x=561-922, y=389-390 `#2e2e2e`; ink x=561-710; hairline y=448; row 3 none | same |
+| Soft / Blueprint, light / dark | no `.dm-atx-ln` (`AttachmentTray.tsx:85` renders it only when Studio) | no divider node | match by construction |
+
+Crop coordinates are full-frame minus `(400,240)`: x=161-522, y=150/208
+(native). Zoom proofs: [studio light](../../../proof/structure/attachment-tray/divider-zoom-studio-light.png), [studio dark](../../../proof/structure/attachment-tray/divider-zoom-studio-dark.png), [uploading light](../../../proof/structure/attachment-tray/divider-zoom-uploading-studio-light.png), [uploading dark](../../../proof/structure/attachment-tray/divider-zoom-uploading-studio-dark.png). Upload-state frames: [studio light](../../../proof/structure/attachment-tray/uploading-studio-light.png), [studio dark](../../../proof/structure/attachment-tray/uploading-studio-dark.png), plus soft/blueprint variants in the same directory. All 18 component-level crops now carry the divider coordinates in their caption strip.

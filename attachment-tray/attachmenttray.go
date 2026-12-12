@@ -145,10 +145,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 		root.Style(s.Of(
 			s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(),
 			s.Dynamic(func() s.Attr {
-				return s.Of(
-					s.Background(s.Transparent),
-					s.When(draggingOf(), s.Background(t.Row)),
-				)
+				if draggingOf() {
+					return s.Background(t.Row)
+				}
+				return s.Background(t.Surface)
 			}),
 		))
 	}
