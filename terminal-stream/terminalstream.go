@@ -13,6 +13,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
 // The panel header uses a terminal prompt and the copy button a two-sheet
 // copy mark; neither is in the shared glyph registry, so they live locally.
 var (
@@ -49,10 +50,10 @@ const (
 type CmdStatus string
 
 const (
-	Running CmdStatus = "running"
-	OKDone  CmdStatus = "ok"
-	Failed  CmdStatus = "failed"
-	Stopped CmdStatus = "stopped"
+	Running  CmdStatus = "running"
+	OKDone   CmdStatus = "ok"
+	Failed   CmdStatus = "failed"
+	Stopped  CmdStatus = "stopped"
 	EditDone CmdStatus = "done"
 )
 

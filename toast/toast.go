@@ -399,7 +399,6 @@ func New(t tokens.Theme, p Props) ui.Element {
 	return card
 }
 
-
 func iconButtonStyle(t tokens.Theme) s.Attr {
 	return s.Of(
 		s.Width(28), s.Height(28), s.Radius(t.RadiusPill),
@@ -566,10 +565,21 @@ func deck(t tokens.Theme, d Deck, noMotion bool) {
 		if i != d.Flagged && i != d.Active {
 			order = append(order, i)
 		}
-		for i := range shown {
-			idx := i
-			col := t.Faint
-			dy := float32(0)
+	}
+	if d.Active >= 0 && d.Active < slides {
+		order = append(order, d.Active)
+	}
+	if d.Flagged >= 0 && d.Flagged < slides {
+		order = append(order, d.Flagged)
+	}
+	ui.Box().Style(s.Of(s.Width(64), s.Height(40), s.Position(s.Relative))).Children(func() {
+		for _, idx := range order {
+			ang := -32 + float32(idx)*64/float32(max(slides-1, 1))
+			rad := float64(ang) * math.Pi / 180
+			left := float32(32 + 40*math.Sin(rad) - 6)
+			top := float32(56 - 40*math.Cos(rad) - 10)
+			stroke, fill, lift := t.Faint, s.Transparent, float32(0)
+			line := t.Faint
 			switch {
 			case idx == d.Flagged:
 				stroke, fill, line, lift = t.BadMark, t.BadMark, s.RGBA(255, 255, 255, 1), -4

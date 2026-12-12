@@ -3,8 +3,8 @@
 package toaststack
 
 import (
-	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/czn574775237/mygo-designme/toast"
+	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,15 +20,15 @@ type Live struct {
 
 // Props is the static configuration of the stack.
 type Props struct {
-	Toasts     []*toast.Data
-	OnDismiss  func(id string, reason toast.DismissReason)
-	Expanded   *ui.Signal[bool]
-	StepsOpen  *ui.Signal[bool]
-	Max        int
+	Toasts      []*toast.Data
+	OnDismiss   func(id string, reason toast.DismissReason)
+	Expanded    *ui.Signal[bool]
+	StepsOpen   *ui.Signal[bool]
+	Max         int
 	ReturnFocus func()
-	Disabled   bool
-	NoMotion   bool
-	Live       *Live
+	Disabled    bool
+	NoMotion    bool
+	Live        *Live
 }
 
 func (p Props) toastsOf() []*toast.Data {
