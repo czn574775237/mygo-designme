@@ -52,9 +52,9 @@ native: [`shots/composer/`](../../../shots/composer/), provenance:
 | send hover/press | [`video`](../../../proof/motion/upstream/composer/send-hover-press/video.mp4) · [`strip`](../../../proof/motion/upstream/composer/send-hover-press/strip.png) · [`timing`](../../../proof/motion/upstream/composer/send-hover-press/timing.json) | [`video`](../../../proof/motion/native/composer/send-hover-press/video.mp4) · [`strip`](../../../proof/motion/native/composer/send-hover-press/strip.png) · [`timing`](../../../proof/motion/native/composer/send-hover-press/timing.json) |
 | attachment appear | [`video`](../../../proof/motion/upstream/composer/attachment-appear/video.mp4) · [`strip`](../../../proof/motion/upstream/composer/attachment-appear/strip.png) · [`timing`](../../../proof/motion/upstream/composer/attachment-appear/timing.json) | [`video`](../../../proof/motion/native/composer/attachment-appear/video.mp4) · [`strip`](../../../proof/motion/native/composer/attachment-appear/strip.png) · [`timing`](../../../proof/motion/native/composer/attachment-appear/timing.json) |
 
-Upstream menu rows glide in Studio (30ms stagger) and fade without blur;
-MyGo's `MenuBase` popup uses a single `s.Enter` with opacity/y/scale. The
-stagger is not reproduced.
+Upstream menu rows glide in Studio (30ms stagger) and fade without blur.
+The port staggers each row by `i*30ms` in `composer.go:menuItem()`; see
+`docs/motion-parity.md`.
 
 ## State × style × theme matrix
 

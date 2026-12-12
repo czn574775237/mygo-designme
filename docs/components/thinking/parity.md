@@ -25,8 +25,8 @@ active blur animation. Both are 1440×900 stage-only renders.
 - Finished marks now use upstream's tile per style: a green disc in Studio,
   a 5px rounded square in Soft and a square in Blueprint, each with its
   check. Header and step marks share the same container.
-- Upstream writes a finished result one word every 45ms with a 3px/2px blur;
-  the port shows the whole result and fades it in with `s.Enter`.
+- A finished result now reveals one word every 45ms with a 420ms fade/rise
+  and 2px blur outside Studio, via `thinking.go:words()`.
 - `resultTip` renders as a hover `Tip` upstream; the port keeps the field in
   `Step` for API parity but does not render a tooltip.
 - Upstream's header hover extends 8px beyond the trace on either side; the
@@ -35,8 +35,8 @@ active blur animation. Both are 1440×900 stage-only renders.
   the port implements the 2500ms fold when `CollapseWhenDone` is set and a
   caller-supplied `Open` signal. The 16s demo reopen is site behavior, not a
   component prop.
-- Blueprint uses stepped/blink motion and a dashed connector; the port uses
-  a continuous connector and a stepped-compatible easing but not a dash.
+- Blueprint steps wipe in with `ClipInset` and the connector is dashed
+  (`s.BorderStyle(s.Dashed)`); see `docs/motion-parity.md`.
 
 ## Motion proof
 

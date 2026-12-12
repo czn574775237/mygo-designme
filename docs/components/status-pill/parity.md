@@ -22,20 +22,20 @@ output, not display captures.
 | done | reference images | reference images | reference images | green check |
 | pill / bar | 40px square hairline / `row+45` | 40px rounded soft shadow / `row+45` | 36px hairline pill / `row+45` | matched per style; Blueprint uses radius 0 and a 1px hairline shadow |
 | file chip, action | 24px chip, 28px button | same | 28px ink button | matched |
-| disabled | hatch in upstream | half opacity | half opacity | MyGo dims; no hatch |
+| disabled | hatch in upstream | half opacity | half opacity | `--dm-dis-hatch` via `ui.Stripes` in Blueprint |
 
 ## Differences (not hidden)
 
-- Upstream's Blueprint disabled controls use a diagonal `--dm-dis-hatch`;
-  MyGo's disabled state dims uniformly. A striped background is not drawn.
+- Blueprint's disabled hatch is drawn with `ui.Stripes` (`--dm-dis-hatch`);
+  Soft and Studio keep upstream's half-opacity disabled fill. See the
+  "Latest fixes" section below.
 - The reading radar is now drawn with native boxes (13px ring with an open
   right arc plus a solid centre), not a clock-like SVG. It does not rotate
   in a static 1440×900 render; the rotation is covered by the motion proof.
-- Upstream's shimmer is a moving gradient across the text. The port pulses
-  opacity (`ui.Keyframes`, `NonMotion`) instead; no gradient sweep.
-- Upstream fades a replaced line out over 180ms with a 4px blur before the
-  new line arrives (Studio: 3px rise, 150ms, no blur). The port morphs the
-  label text in place and crossfades the glyph; the two-beat fade is absent.
+- Shimmer now sweeps a clipped 24px highlight band across the label in
+  2200ms linear (`ui.Keyframes` + `ui.LivePose(X)`); the text stays `t.FG`.
+- The replaced line fades out over 180ms with 4px blur before the new line
+  enters over 320ms; the glyph crossfades. See `docs/motion-parity.md`.
 - Tooltip on the action button is not present upstream's pill either (the
   demo shows plain Review). No change.
 - 1440×900 is our gallery format. Upstream's own shipped thumbnails are
@@ -52,7 +52,7 @@ output, not display captures.
 Upstream pill↔bar: 170ms shape change, 430ms total morph, `cubic-bezier(.22,1,.36,1)`
 (Studio 420ms). Native: `ui.Transition` Width/Height/Radius with the matching
 easing and 450ms (Soft) / 300ms (Blueprint) / 340ms (Studio) durations.
-Progress fill: upstream 800ms; native 700ms (Soft slow token).
+Progress fill: upstream 800ms; native 800ms via `motion.ExactDuration("status-progress")`.
 
 ## State × style × theme matrix
 
@@ -104,8 +104,8 @@ Progress fill: upstream 800ms; native 700ms (Soft slow token).
 - Blueprint uses square corners and a hairline shadow (already fixed earlier);
   disabled states now use `--dm-dis-hatch` via `ui.Stripes`.
 - State label transition: 180ms exit with 4px blur, 320ms enter; progress 800ms.
-  The moving gradient band of upstream's shimmer is not reproducible with
-  MyGo's static gradient attribute; the opacity pulse and gradient tint are.
+  Shimmer sweep and the two-beat fade are implemented; see the next section
+  and `docs/motion-parity.md`.
 
 ## Shimmer and label color (bb452a6 follow-up)
 
