@@ -209,8 +209,16 @@ func New(t tokens.Theme, p Props) ui.Element {
 			// pulsing opacity out of the label's static style.
 			ui.Show(func() bool { return isLive(stateOf()) && t.Style != tokens.Blueprint }, func() {
 				pulse := ui.Keyframes(shimmerFrames, ui.KeyframeOptions{Repeat: ui.RepeatForever, NonMotion: true})
-				ui.Text(labelOf).Style(s.TextColor(t.FG), ui.LiveOpacity(pulse)).
-					ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
+				ui.Text(labelOf).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.FG), ui.LiveOpacity(pulse)).
+					Style(ui.GradientFill(ui.LinearGradient{Angle: 90, From: s.Transparent, To: alpha(t.FG, 0.12)})).
+					Style(s.Of(
+						ui.Animate(&ui.Transition{
+							Animation: ui.Animation{Duration: motion.ExactDuration(t, "status-state-in"), Ease: motion.Ease(t), Delay: motion.ExactDuration(t, "status-out")},
+							Opacity:   true, ExitDuration: motion.ExactDuration(t, "status-out"),
+							ExitDelay: -motion.ExactDuration(t, "status-out"),
+						}),
+						s.Enter(s.Opacity(0), s.Blur(4)), s.Exit(s.Opacity(0), s.Blur(4)),
+					)).Role(ui.RoleText)
 			}, func() {
 				ui.Text(labelOf).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontWeight(t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
 					if stateOf() == Idle {

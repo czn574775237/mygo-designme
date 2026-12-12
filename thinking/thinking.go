@@ -365,3 +365,35 @@ func markRadius(t tokens.Theme) float32 {
 	}
 	return 5
 }
+
+// words reveals a finished result one word every 45ms, matching upstream's
+// Words component (420ms fade/rise, 3px blur in Soft and Blueprint).
+func words(t tokens.Theme, text string, warn bool) {
+	all := strings.Split(text, " ")
+	ui.Row().Style(s.Of(s.Wrap(true), s.Gap(0))).Children(func() {
+		for i, w := range all {
+			word := w
+			if i < len(all)-1 {
+				word += "\u00a0"
+			}
+			entry := s.Of(s.Opacity(0), s.Y(3))
+			if t.Style != tokens.Studio {
+				entry = s.Of(entry, s.Blur(2))
+			}
+			ui.Text(word).Style(s.Of(
+				s.FontSize(13), s.FontWeight(t.WeightRegular),
+				s.TextColor(func() s.Color {
+					if warn {
+						return t.Warn
+					}
+					return t.Muted
+				}),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{
+					Duration: motion.ExactDuration(t, "word"), Ease: motion.Ease(t),
+					Delay: time.Duration(i) * 45 * time.Millisecond,
+				}, Opacity: true, Pose: true}),
+				s.Enter(entry),
+			))
+		}
+	})
+}
