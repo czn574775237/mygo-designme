@@ -520,24 +520,32 @@ func command(t tokens.Theme, e Entry, p Props, l Labels, openOf func(int) bool, 
 				}
 				return label
 			}
-			more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle folded output").OnClick(func() {
-				if !p.Disabled {
-					toggle(p.entriesIndex(e))
-				}
-			}).Style(s.Of(
-				s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusSm),
-				s.Justify(s.Start), s.Align(s.Start),
-				s.FontSize(12), s.TextColor(t.Muted), s.Hover(s.Background(alpha(t.FG, 0.05))),
-			))
-			more.Children(func() {
-				ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(10), s.Height(10))
-				ui.Text(moreOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
-			})
-			ui.Show(func() bool { return openOf(p.entriesIndex(e)) }, func() {
-				lines(t, e.Output[:start])
+			// The folded build output sits in a tinted, rounded row block:
+			// --dm-row from designme.css, --dm-r-sm radius, 8px side padding
+			// and 21.6px line height. It keeps the log from flattening to a
+			// single white plane.
+			ui.Column().Style(s.Of(
+				s.MarginLeft(16), s.Radius(t.RadiusSm), s.Background(t.Row), s.Padding(0, 8), s.Gap(0),
+			)).Children(func() {
+				more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle folded output").OnClick(func() {
+					if !p.Disabled {
+						toggle(p.entriesIndex(e))
+					}
+				}).Style(s.Of(
+					s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusSm),
+					s.Justify(s.Start), s.Align(s.Start),
+					s.FontSize(12), s.TextColor(t.Muted), s.Hover(s.Background(alpha(t.FG, 0.04))),
+				))
+				more.Children(func() {
+					ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(10), s.Height(10))
+					ui.Text(moreOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
+				})
+				ui.Show(func() bool { return openOf(p.entriesIndex(e)) }, func() {
+					lines(t, e.Output[:start], 0)
+				})
 			})
 		}
-		lines(t, e.Output[start:])
+		lines(t, e.Output[start:], 24)
 	})
 }
 
@@ -552,8 +560,8 @@ func (p Props) entriesIndex(e Entry) int {
 	return 0
 }
 
-func lines(t tokens.Theme, out []Line) {
-	ui.Column().Style(s.Of(s.Padding(0, 0, 0, 24), s.Gap(0))).Children(func() {
+func lines(t tokens.Theme, out []Line, indent float32) {
+	ui.Column().Style(s.Of(s.Padding(0, 0, 0, indent), s.Gap(0))).Children(func() {
 		for _, ln := range out {
 			ui.Text(ln.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.Font(t.Mono), s.FontSize(12), s.FixedLineHeight(21.6), s.TextColor(lineColor(t, ln.Tone)),
