@@ -68,9 +68,13 @@ func Demo(t tokens.Theme, component string) {
 			Context:     "v4",
 			Mode:        "edit",
 			ShowDictate: true,
-			Thread: []string{
-				"Pricing / Desktop\nTighten the spacing on the plan cards",
-				"On it. I'll make the changes on a new page in Pricing v4.",
+			Bubbles: []composer.Bubble{
+				{
+					Role:        "user",
+					Text:        "Tighten the spacing on the plan cards",
+					Attachments: []composer.Attachment{{Key: "frame", Label: "Pricing / Desktop", Icon: "clip", Status: composer.StatusReady}},
+				},
+				{Role: "agent", Text: "On it. I'll make the changes on a new page in Pricing v4."},
 			},
 		})
 	default:

@@ -1,0 +1,24 @@
+{
+  "component": "composer",
+  "scenario": "focus",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "no-preference",
+  "actions": [
+    {
+      "at": 300,
+      "focus": ".cpx-ta"
+    }
+  ],
+  "frameCount": 87,
+  "spanSeconds": 0.8998749256134033,
+  "measuredFps": 96.7,
+  "playbackFps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:52:01.325Z"
+}

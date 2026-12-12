@@ -1,0 +1,28 @@
+{
+  "component": "status-pill",
+  "scenario": "reduced-no-preference",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "no-preference",
+  "actions": [
+    {
+      "at": 300,
+      "click": "[data-v=\"bar\"]"
+    },
+    {
+      "at": 1200,
+      "click": "[data-v=\"pill\"]"
+    }
+  ],
+  "frameCount": 239,
+  "spanSeconds": 2.1876988410949707,
+  "measuredFps": 109.2,
+  "playbackFps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:52:09.296Z"
+}

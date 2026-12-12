@@ -73,6 +73,14 @@ The 1440×900 Playwright baselines from upstream live in
 `reference/upstream/<name>/<style>-<theme>.png`, with capture provenance in
 [`reference/upstream/provenance.json`](reference/upstream/provenance.json).
 
+The baselines are re-captured from a local clone of upstream pinned at
+`4af23ba27e97c8df09dd8acde2e8dd5f71e11771` with
+`node tools/capture-upstream.mjs` (set `UPSTREAM_ROOT`, `PW` and
+`CHROMIUM_PATH` as needed). The harness refuses a frame unless the expected
+demo text is present, no text is clipped, no blur animation is running and
+the pill width is stable across two samples; the result is recorded in
+`provenance.json`.
+
 ## Scope
 
 E0 covers the scaffold, tokens, gallery and the three components above. The

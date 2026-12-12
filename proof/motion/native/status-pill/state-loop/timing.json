@@ -11,5 +11,6 @@
     "state=waiting",
     "state=done"
   ],
-  "capturedAt": "2026-12-12T10:38:12Z"
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T10:52:40Z"
 }

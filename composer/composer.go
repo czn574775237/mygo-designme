@@ -27,6 +27,14 @@ type Attachment struct {
 	Status string
 }
 
+// Bubble is one message in the conversation above the box. "user" is a
+// right-aligned card, "agent" is a quiet line, as upstream's .bub/.cpx-ag.
+type Bubble struct {
+	Role        string // "user" or "agent"
+	Text        string
+	Attachments []Attachment
+}
+
 // Option is one row of the attach, context or mode menu.
 type Option struct {
 	Value  string
@@ -75,6 +83,7 @@ type Props struct {
 	Placeholder      string
 	Attachments      []Attachment
 	Thread           []string
+	Bubbles          []Bubble
 	Contexts         []Option
 	Context          string
 	AddOptions       []Option
@@ -95,6 +104,8 @@ type Props struct {
 	OnDictationEnd   func(bool)
 	Live             *Live
 }
+
+func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
 func sameAttachments(a, b []Attachment) bool {
 	if len(a) != len(b) {
@@ -195,7 +206,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 		root.Disabled(true)
 	}
 	root.Children(func() {
-		if len(p.Thread) > 0 {
+		if len(p.Bubbles) > 0 {
+			ui.Column().Style(s.Of(s.Gap(t.Space3), s.Padding(t.Space4, 0), s.Align(s.End))).Children(func() {
+				for _, b := range p.Bubbles {
+					messageBubble(t, b)
+				}
+			})
+		} else if len(p.Thread) > 0 {
 			ui.Column().Style(s.Of(s.Gap(6), s.Padding(t.Space4, 0))).Children(func() {
 				for _, line := range p.Thread {
 					ui.Text(line).Style(s.Of(s.TextColor(t.FG2), s.MaxLines(3)))
@@ -520,4 +537,46 @@ func itoa(v int) string {
 		v /= 10
 	}
 	return string(b[i:])
+}
+
+// messageBubble draws the upstream thread hierarchy: a user message is a
+// card with its file chips above the words; an agent message is a quiet line.
+func messageBubble(t tokens.Theme, b Bubble) {
+	if b.Role == "agent" {
+		ui.Text(b.Text).Style(s.Of(s.FontSize(14), s.TextColor(t.FG2), s.Align(s.End)))
+		return
+	}
+	card := s.Of(
+		s.MaxWidth(374), s.Align(s.End), s.Padding(t.Space4),
+		s.Background(t.Hover), s.Radius(t.RadiusCard),
+		s.FontSize(14), s.LineHeight(1.45), s.TextColor(t.FG),
+	)
+	if t.Style == tokens.Blueprint {
+		card = s.Of(card, s.Background(t.Chip), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)))
+	}
+	ui.Box().Style(card).Children(func() {
+		if len(b.Attachments) > 0 {
+			ui.Row().Style(s.Of(s.Gap(6), s.Padding(0, 0, 6, 0), s.Wrap(true), s.Align(s.End))).Children(func() {
+				for _, a := range b.Attachments {
+					messageChip(t, a)
+				}
+			})
+		}
+		ui.Text(b.Text)
+	})
+}
+
+func messageChip(t tokens.Theme, a Attachment) {
+	ui.Row().Style(s.Of(
+		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(t.RadiusPill),
+		s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
+		s.FontSize(12.5), s.TextColor(t.FG),
+	)).Children(func() {
+		icon := a.Icon
+		if icon == "" {
+			icon = "clip"
+		}
+		ui.Icon(glyphs.Get(icon, t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
+		ui.Text(a.Label)
+	})
 }

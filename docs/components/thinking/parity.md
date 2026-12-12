@@ -4,8 +4,8 @@ Upstream: `packages/react/src/components/thinking/{Thinking.tsx,thinking.css}`
 at `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`.
 Baselines: [`reference/upstream/thinking/`](../../../reference/upstream/thinking/),
 native: [`shots/thinking/`](../../../shots/thinking/), provenance:
-[`provenance.json`](../../../reference/upstream/provenance.json). Both are
-1440×900 stage-only renders.
+[`provenance.json`](../../../reference/upstream/provenance.json). Every provenance entry is validated for complete text, no clipping and no
+active blur animation. Both are 1440×900 stage-only renders.
 
 ## Static comparison
 
@@ -22,9 +22,9 @@ native: [`shots/thinking/`](../../../shots/thinking/), provenance:
 
 ## Differences (not hidden)
 
-- Upstream Studio draws a green disc with an animated check on the finished
-  header. Soft and Blueprint use a mark swap; the port uses the disc in all
-  styles; Soft's disc is small.
+- Finished marks now use upstream's tile per style: a green disc in Studio,
+  a 5px rounded square in Soft and a square in Blueprint, each with its
+  check. Header and step marks share the same container.
 - Upstream writes a finished result one word every 45ms with a 3px/2px blur;
   the port shows the whole result and fades it in with `s.Enter`.
 - `resultTip` renders as a hover `Tip` upstream; the port keeps the field in

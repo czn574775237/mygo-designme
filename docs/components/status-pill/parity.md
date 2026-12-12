@@ -5,7 +5,7 @@ at `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`.
 Baselines: [`reference/upstream/status-pill/`](../../../reference/upstream/status-pill/),
 provenance in [`provenance.json`](../../../reference/upstream/provenance.json).
 Native renders: [`shots/status-pill/`](../../../shots/status-pill/).
-Both sets are 1440×900; upstream frames were captured from the locally served
+Every provenance entry has `validated: true`, the expected text, and empty `truncated`/`blurred` lists; a frame taken mid width-animation or with clipped text is rejected. Both sets are 1440×900; upstream frames were captured from the locally served
 static demo with Playwright at 1440×900, clipped to the component stage (site
 header, sidebar and demo switcher hidden). The native frames are `ui.Render`
 output, not display captures.

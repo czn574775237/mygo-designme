@@ -1,0 +1,14 @@
+{
+  "component": "thinking",
+  "scenario": "enter-exit",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 90,
+  "durationMs": 1500,
+  "actions": [
+    "exit steps",
+    "enter steps"
+  ],
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T10:52:53Z"
+}

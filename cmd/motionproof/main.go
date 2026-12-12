@@ -29,14 +29,15 @@ type event struct {
 }
 
 type timing struct {
-	Component  string   `json:"component"`
-	Scenario   string   `json:"scenario"`
-	Source     string   `json:"source"`
-	FrameRate  float64  `json:"frameRate"`
-	FrameCount int      `json:"frameCount"`
-	DurationMs int      `json:"durationMs"`
-	Actions    []string `json:"actions"`
-	CapturedAt string   `json:"capturedAt"`
+	Component    string   `json:"component"`
+	Scenario     string   `json:"scenario"`
+	Source       string   `json:"source"`
+	FrameRate    float64  `json:"frameRate"`
+	FrameCount   int      `json:"frameCount"`
+	DurationMs   int      `json:"durationMs"`
+	Actions      []string `json:"actions"`
+	ReduceMotion bool     `json:"reduceMotion"`
+	CapturedAt   string   `json:"capturedAt"`
 }
 
 func stage(t tokens.Theme, inner func()) {
@@ -70,11 +71,20 @@ func sameAttachments(a, b []composer.Attachment) bool {
 }
 
 func capture(component, scenario string, frames int, view func(), events []event) {
+	captureWith(component, scenario, frames, view, events, false)
+}
+
+func captureWith(component, scenario string, frames int, view func(), events []event, reduce bool) {
 	dir := filepath.Join(outRoot, component, scenario, "frames")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		panic(err)
 	}
-	tt := ui.NewTester(view, 1440, 900)
+	var tt *ui.Tester
+	if reduce {
+		tt = ui.NewTesterWith(view, 1440, 900, ui.TesterOptions{ReduceMotion: true})
+	} else {
+		tt = ui.NewTester(view, 1440, 900)
+	}
 	lastTester = tt
 	tt.Frame()
 	names := make([]string, 0, len(events))
@@ -100,7 +110,7 @@ func capture(component, scenario string, frames int, view func(), events []event
 		Component: component, Scenario: scenario,
 		Source:    "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
 		FrameRate: 60, FrameCount: frames, DurationMs: frames * 1000 / 60,
-		Actions: names, CapturedAt: time.Now().UTC().Format(time.RFC3339),
+		Actions: names, ReduceMotion: reduce, CapturedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 	b, _ := json.MarshalIndent(t, "", "  ")
 	os.WriteFile(filepath.Join(outRoot, component, scenario, "timing.json"), append(b, '\n'), 0o644)
@@ -199,4 +209,93 @@ func main() {
 			{At: 60, Name: "remove", Fn: func() { attachments.Set(nil) }},
 		})
 	}
+
+	// Additional coverage: focus, enter/exit, interruption, reduced motion.
+	{
+		variant := ui.NewSignal(statuspill.Pill)
+		state := ui.NewSignal(statuspill.Waiting)
+		label := ui.NewSignal("Waiting for your approval")
+		progress := ui.NewSignal(float32(72))
+		view := func() {
+			stage(th, func() {
+				statuspill.New(th, statuspill.Props{
+					Variant: statuspill.Pill, State: statuspill.Waiting, Label: "Waiting for your approval", Meta: "8s",
+					Action: &statuspill.Action{Label: "Review"},
+					Live:   &statuspill.Live{Variant: variant, State: state, Label: label, Progress: progress},
+				})
+			})
+		}
+		capture("status-pill", "focus", 90, view, []event{{At: 15, Name: "focus Review", Fn: func() { _ = ttFocus("Review") }}})
+		capture("status-pill", "enter-exit", 90, view, []event{
+			{At: 20, Name: "enter bar", Fn: func() { variant.Set(statuspill.Bar) }},
+			{At: 55, Name: "exit bar", Fn: func() { variant.Set(statuspill.Pill) }},
+		})
+		capture("status-pill", "interrupt", 90, view, []event{
+			{At: 20, Name: "to bar", Fn: func() { variant.Set(statuspill.Bar) }},
+			{At: 26, Name: "redirect pill", Fn: func() { variant.Set(statuspill.Pill) }},
+		})
+		captureWith("status-pill", "reduced-no-preference", 90, view, []event{
+			{At: 20, Name: "to bar", Fn: func() { variant.Set(statuspill.Bar) }},
+			{At: 55, Name: "to pill", Fn: func() { variant.Set(statuspill.Pill) }},
+		}, false)
+		captureWith("status-pill", "reduced-reduce", 90, view, []event{
+			{At: 20, Name: "to bar", Fn: func() { variant.Set(statuspill.Bar) }},
+			{At: 55, Name: "to pill", Fn: func() { variant.Set(statuspill.Pill) }},
+		}, true)
+	}
+	{
+		steps := ui.NewSignalFunc([]thinking.Step{{Key: "1", Label: "Open Pricing v4 in Figma", State: thinking.Done, Result: "6 frames", Time: "1.3s"}}, sameSteps)
+		open := ui.NewSignal(true)
+		view := func() {
+			stage(th, func() {
+				thinking.New(th, thinking.Props{Title: "Checking the pricing page", Summary: "3 cards to fix, 2 changes planned", Running: true, Live: &thinking.Live{Steps: steps, Open: open}})
+			})
+		}
+		capture("thinking", "focus", 90, view, []event{{At: 15, Name: "focus header", Fn: func() { _ = ttFocus("Toggle thinking steps") }}})
+		capture("thinking", "enter-exit", 90, view, []event{
+			{At: 20, Name: "exit steps", Fn: func() { open.Set(false) }},
+			{At: 55, Name: "enter steps", Fn: func() { open.Set(true) }},
+		})
+		capture("thinking", "interrupt", 90, view, []event{
+			{At: 20, Name: "fold", Fn: func() { open.Set(false) }},
+			{At: 26, Name: "redirect unfold", Fn: func() { open.Set(true) }},
+		})
+		captureWith("thinking", "reduced-no-preference", 90, view, []event{
+			{At: 20, Name: "fold", Fn: func() { open.Set(false) }},
+			{At: 55, Name: "unfold", Fn: func() { open.Set(true) }},
+		}, false)
+		captureWith("thinking", "reduced-reduce", 90, view, []event{
+			{At: 20, Name: "fold", Fn: func() { open.Set(false) }},
+			{At: 55, Name: "unfold", Fn: func() { open.Set(true) }},
+		}, true)
+	}
+	{
+		mode := ui.NewSignal("ask")
+		attachments := ui.NewSignalFunc([]composer.Attachment{}, sameAttachments)
+		view := func() {
+			stage(th, func() {
+				composer.New(th, composer.Props{Live: &composer.Live{Mode: mode, Attachments: attachments}})
+			})
+		}
+		capture("composer", "focus", 90, view, []event{{At: 15, Name: "focus Message", Fn: func() { _ = ttFocus("Message") }}})
+		capture("composer", "enter-exit", 90, view, []event{
+			{At: 20, Name: "enter chip", Fn: func() {
+				attachments.Set([]composer.Attachment{{Key: "1", Label: "Pricing / Desktop", Status: composer.StatusReady}})
+			}},
+			{At: 55, Name: "exit chip", Fn: func() { attachments.Set(nil) }},
+		})
+		capture("composer", "interrupt", 90, view, []event{
+			{At: 15, Name: "open menu", Fn: func() { _ = ttClick("What the agent may do") }},
+			{At: 22, Name: "redirect close", Fn: func() { ttEscape() }},
+		})
+		captureWith("composer", "reduced-no-preference", 90, view, []event{
+			{At: 15, Name: "open menu", Fn: func() { _ = ttClick("What the agent may do") }},
+			{At: 45, Name: "pick Edit", Fn: func() { _ = ttClick("Edit") }},
+		}, false)
+		captureWith("composer", "reduced-reduce", 90, view, []event{
+			{At: 15, Name: "open menu", Fn: func() { _ = ttClick("What the agent may do") }},
+			{At: 45, Name: "pick Edit", Fn: func() { _ = ttClick("Edit") }},
+		}, true)
+	}
+
 }

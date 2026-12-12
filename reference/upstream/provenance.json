@@ -1,7 +1,7 @@
 {
   "commit": "4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
   "sourceRepo": "https://github.com/bydesignme/designme-dev",
-  "capturedAt": "2026-12-12T10:18:34.430Z",
+  "capturedAt": "2026-12-12T10:56:02.121Z",
   "tool": "Playwright chromium_headless_shell-1255",
   "viewport": {
     "width": 1440,
@@ -9,186 +9,361 @@
   },
   "deviceScaleFactor": 1,
   "capture": "stage only, site chrome and demo switcher hidden",
+  "validation": "expected text present, no clipped text, no active blur animation, width stable across two samples",
   "files": [
     {
       "component": "status-pill",
-      "style": null,
+      "style": "blueprint",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/blueprint-light.png",
-      "sha256": "24346ec4cef9631c5a49c7833dabea7d5bb0844af6829f67ed167b16a1dc94dd",
-      "bytes": 9096,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "0e8c124fadcd04397b80408bb2dfc7220758466b7b7fe2cc450095707e678226",
+      "bytes": 9760,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 239,
+      "waitMs": 3834
     },
     {
       "component": "thinking",
-      "style": null,
+      "style": "blueprint",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/blueprint-light.png",
-      "sha256": "4882ba9fccdd52a06eb44a2c9813a9466f548834acb4e8f487535044acaf3b96",
-      "bytes": 36164,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "sha256": "0fc03dde583dc7a3c1653e829fce8bd5acd3b4f388cde3f9770b1b5b68c363c6",
+      "bytes": 33734,
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10001
     },
     {
       "component": "composer",
-      "style": null,
+      "style": "blueprint",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/blueprint-light.png",
-      "sha256": "29328c3019069f330f33a189088c7eac0e34bebaa0d2ab16a21354b384d101d5",
-      "bytes": 24490,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "sha256": "b3b8121fd2f973b297a0e0d054b028fdad10df295a7088ff43bb7ce714d2b5d7",
+      "bytes": 19356,
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17008
     },
     {
       "component": "status-pill",
-      "style": null,
+      "style": "blueprint",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/blueprint-dark.png",
-      "sha256": "0169abb18bea19ba51ecfd4ea6794e44fad9d8fb14dda325e4532c0a0c6a22be",
-      "bytes": 8546,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "8257cf9e6d4d0339b067c2a0d811b65253e681659310b6ec85e2bd50b1351a69",
+      "bytes": 9535,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 239,
+      "waitMs": 3813
     },
     {
       "component": "thinking",
-      "style": null,
+      "style": "blueprint",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/blueprint-dark.png",
-      "sha256": "9a47e03e840494cd9a1159c3279ecb94b0d64f077403176b030465563aed63d1",
-      "bytes": 34111,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "sha256": "095ba79bb09721b07d6f87c103a1dff8ac31102b64d1694f8cac145bccbd2a94",
+      "bytes": 33774,
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10035
     },
     {
       "component": "composer",
-      "style": null,
+      "style": "blueprint",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/blueprint-dark.png",
-      "sha256": "6bfb2654d0fcfd5eaa0ff058e1a27dcf6a671d747b3b33d56a58cb8a66aee258",
-      "bytes": 22843,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "sha256": "27846db43a3711ceb8e3ac7653dcbea6103dcfdd1b1578bec2fba84f467fc18d",
+      "bytes": 18382,
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17000
     },
     {
       "component": "status-pill",
       "style": "soft",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/soft-light.png",
-      "sha256": "773fc58bc3787b292913ee1cbb9c7398c193df50fe931b391caa052b7042b8d4",
-      "bytes": 10480,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "6b43966930abe1a48b29f12d2984b3dee0ccfaeee1bb5006e05fc8a2134ac5a1",
+      "bytes": 10345,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 239,
+      "waitMs": 3797
     },
     {
       "component": "thinking",
       "style": "soft",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/soft-light.png",
       "sha256": "b51bae48c8e057789796e432bb6445468867e0310f0df5814370b2bbedb58311",
       "bytes": 35415,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10530
     },
     {
       "component": "composer",
       "style": "soft",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/soft-light.png",
       "sha256": "0e084d5d029e1dce768dabfb6cb99958694adc879b09f0badd4680f74ec006a5",
       "bytes": 24774,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17741
     },
     {
       "component": "status-pill",
       "style": "soft",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/soft-dark.png",
-      "sha256": "5af57cce903f9b7e3b18ae02be386c8f84c67896f6080d9a98473463e2057af4",
-      "bytes": 10562,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "f10c6d60b029741732008b78ba28fb6913e863f24364f60a95eee915c77ff48c",
+      "bytes": 10407,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 239,
+      "waitMs": 3779
     },
     {
       "component": "thinking",
       "style": "soft",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/soft-dark.png",
       "sha256": "54308c5dc8c0a6bb04925bc01a48f896ab17867876f8a63eb61c15e0f16f2517",
       "bytes": 35698,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 10558
     },
     {
       "component": "composer",
       "style": "soft",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/soft-dark.png",
       "sha256": "0a526f77057d9e61b957722f51f99ba8f5e604a8fdf4439a74ab0523aa9653ca",
       "bytes": 24923,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17707
     },
     {
       "component": "status-pill",
       "style": "studio",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/studio-light.png",
-      "sha256": "e0882205c7df609a0a0136e8b9af4872aa4675031c4e74300ee346a04e59d63f",
-      "bytes": 10337,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "0723f26ed6cd188af57097e93d1e53c16c4db005f7c9fa6c56d32fa11f87b050",
+      "bytes": 10519,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 226,
+      "waitMs": 3538
     },
     {
       "component": "thinking",
       "style": "studio",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/studio-light.png",
-      "sha256": "115aaff38641f4518e8b58d509b1ff20e70de7fa17f62900a36c4544a9d3e61b",
-      "bytes": 37026,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "sha256": "c696dd07295a77f030551bfb00a90ee0e14ca6d6c4925619c625c4d3d1a4fc71",
+      "bytes": 37961,
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 9996
     },
     {
       "component": "composer",
       "style": "studio",
       "theme": "light",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/studio-light.png",
-      "sha256": "bc00ddb23b709fc034ae650568c8a6e85ac43d5350f2fea5298b60ec43f10059",
-      "bytes": 24841,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "sha256": "bb1bdab8b4d33c7ade1216bfb6a19e2a3e124b0b6af1587a8d52eee0f452c722",
+      "bytes": 23918,
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17028
     },
     {
       "component": "status-pill",
       "style": "studio",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/status-pill (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/status-pill/studio-dark.png",
-      "sha256": "fcfa51ef173019782b5d6b63042f239c145288e95cb4bc3d9d772fb65767254c",
-      "bytes": 10125,
-      "text": "Reading Figma frames 1 of 4"
+      "sha256": "23c74288f757d30d8e96ad76067bb97be18d3f7d1c77332fc7e76bb52963a8b0",
+      "bytes": 10342,
+      "text": "Reading Figma frames 1 of 4",
+      "expectedText": [
+        "Reading Figma frames 1 of 4"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 226,
+      "waitMs": 3560
     },
     {
       "component": "thinking",
       "style": "studio",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/thinking (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/thinking/studio-dark.png",
-      "sha256": "3119d30e1dfcd81ecc0d0058fee3e92bfbfdb26e72146131a0ddcc64b5c3eaeb",
-      "bytes": 37199,
-      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work"
+      "sha256": "c47336496a86155ad1d319175cd4a2ae6669b86ac7cb11517e2759c6a169b13c",
+      "bytes": 37982,
+      "text": "3 cards to fix, 2 changes planned Open Pricing v4 in Figma 1.3s 6 frames Read the spacing tokens 1.2s tokens.css, 9 spacing values Measure the plan cards 4.3s Off the 8px grid Check text contrast 1.1s All 14 text pairs pass AA Plan the fix 1.2s About 3 minutes of work",
+      "expectedText": [
+        "3 cards to fix, 2 changes planned",
+        "About 3 minutes of work",
+        "Open Pricing v4 in Figma",
+        "Check text contrast"
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 9991
     },
     {
       "component": "composer",
       "style": "studio",
       "theme": "dark",
-      "url": "http://127.0.0.1:56743/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
+      "url": "http://127.0.0.1:62836/components/composer (local static serve of 4af23ba27e97c8df09dd8acde2e8dd5f71e11771)",
       "file": "reference/upstream/composer/studio-dark.png",
-      "sha256": "b8fd080c7cea0fd70e2b4a5577a62415cfe8d8d2c2caeb8d382b7a4a4ec4ddcd",
-      "bytes": 24669,
-      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit"
+      "sha256": "e31f2601c2b36dc25b671ac2911c80baf6fc26acc0254b37ef8da1808b8219bd",
+      "bytes": 23842,
+      "text": "Pricing / Desktop Tighten the spacing on the plan cards On it. I'll make the changes on a new page in Pricing v4. Pricing v4 Edit",
+      "expectedText": [
+        "Pricing / Desktop",
+        "Tighten the spacing on the plan cards",
+        "On it. I'll make the changes on a new page in Pricing v4."
+      ],
+      "validated": true,
+      "truncated": [],
+      "blurred": [],
+      "stageWidth": 440,
+      "waitMs": 17049
     }
   ]
 }

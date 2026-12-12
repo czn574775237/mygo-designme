@@ -9,6 +9,10 @@ func ttHover(label string) error { return lastTester.Hover(label) }
 
 func ttClick(label string) error { return lastTester.Click(label) }
 
+func ttFocus(label string) error { return lastTester.Focus(label) }
+
+func ttEscape() { lastTester.Key(0, ui.KeyEscape) }
+
 func ttPress(label string, down bool) {
 	r, ok := lastTester.Find(label)
 	if !ok {

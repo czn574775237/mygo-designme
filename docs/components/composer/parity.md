@@ -24,9 +24,10 @@ native: [`shots/composer/`](../../../shots/composer/), provenance:
 
 - Upstream's text field has no visible border; the port draws a native
   `ui.TextArea`. Its border is set to width 0.
-- Upstream's thread is a stack of chat bubbles with avatars and file cards;
-  the port renders the same copy as plain text lines. No avatar artwork is
-  reproduced (that would be DesignMe art).
+- Upstream's thread uses chat bubbles with a file chip inside the user card
+  and a quiet line for the agent. `Props.Bubbles` reproduces that hierarchy
+  (right-aligned card, 16px padding, 85% max width, 26px chip above the
+  words). No avatar artwork is reproduced (that would be DesignMe art).
 - Upstream menus open below/above according to space and are clamped to the
   window; MyGo's `MenuBase` handles placement with its own rules.
 - The upstream attach menu offers a Figma frame using the Figma brand icon;

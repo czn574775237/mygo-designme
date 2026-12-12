@@ -23,7 +23,8 @@ The text field is a native `ui.TextArea` with the accessible label
 | --- | --- | --- |
 | `Value`, `Placeholder` | `string` | Placeholder defaults to `Ask the design agent, or attach a frame`. |
 | `Attachments` | `[]Attachment` | Chips with `ready`/`loading`/`error`; error offers Try again, every chip offers Remove. |
-| `Thread` | `[]string` | Conversation lines above the box. |
+| `Thread` | `[]string` | Plain conversation lines above the box. |
+| `Bubbles` | `[]Bubble` | Structured conversation: `Role` (`user`/`agent`), `Text`, `Attachments`. User messages are right-aligned cards with chips above the words; agent messages are quiet lines. |
 | `Contexts`, `Context` | `[]Option`, `string` | "Working on" menu; chip hidden when empty. |
 | `AddOptions`, `Modes`, `Mode` | `[]Option`, `string` | Defaults are upstream's ADD/MODES lists (file, Figma frame, screenshot; Ask, Edit, Plan). |
 | `Busy`, `Dictating`, `DictationSeconds` | `bool`, `int` | Busy swaps Send for Stop; dictating swaps the toolbar for Listening / Cancel / Done. |

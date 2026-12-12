@@ -201,6 +201,7 @@ func headerMark(t tokens.Theme, runningOf func() bool, doneOf func() bool) {
 	ui.Box().Style(s.Of(
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Opacity: true})),
 		s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
+		s.Radius(markRadius(t)),
 		s.Dynamic(func() s.Attr {
 			if doneOf() {
 				if t.Style == tokens.Studio {
@@ -276,7 +277,7 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 		})
 		mark := ui.Box().Style(s.Of(
 			s.Width(markSize), s.Height(markSize), s.Align(s.Center), s.Justify(s.Center),
-			s.Radius(t.RadiusPill), s.Dynamic(func() s.Attr {
+			s.Radius(markRadius(t)), s.Dynamic(func() s.Attr {
 				switch st.State {
 				case Running:
 					return s.Of(s.Background(t.AccentBG), s.TextColor(t.AccentMark))
@@ -338,4 +339,16 @@ func StepConnector(t tokens.Theme, done bool) ui.Element {
 		line.Style(s.Background(t.OK))
 	}
 	return line
+}
+
+// markRadius is upstream's finished-mark tile: a green disc in Studio, a
+// rounded square in Soft and a square in Blueprint.
+func markRadius(t tokens.Theme) float32 {
+	switch t.Style {
+	case tokens.Studio:
+		return t.RadiusPill
+	case tokens.Blueprint:
+		return 0
+	}
+	return 5
 }

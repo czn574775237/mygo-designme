@@ -1,0 +1,24 @@
+{
+  "component": "status-pill",
+  "scenario": "focus",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "no-preference",
+  "actions": [
+    {
+      "at": 200,
+      "focus": ".spl-pill button"
+    }
+  ],
+  "frameCount": 11,
+  "spanSeconds": 0.24510598182678223,
+  "measuredFps": 44.9,
+  "playbackFps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:51:39.024Z"
+}

@@ -1,0 +1,28 @@
+{
+  "component": "thinking",
+  "scenario": "interrupt",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "no-preference",
+  "actions": [
+    {
+      "at": 500,
+      "click": ".tk-h"
+    },
+    {
+      "at": 650,
+      "click": ".tk-h"
+    }
+  ],
+  "frameCount": 194,
+  "spanSeconds": 1.987807035446167,
+  "measuredFps": 97.6,
+  "playbackFps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:51:59.233Z"
+}

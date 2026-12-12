@@ -102,3 +102,18 @@ func TestComposerMenusAttachmentsAndDictation(t *testing.T) {
 		t.Errorf("untracked reads: %v", u)
 	}
 }
+
+func TestComposerBubblesAndAttachmentChip(t *testing.T) {
+	th := tokens.Resolve(tokens.Blueprint, tokens.Light)
+	tt := ui.NewTester(func() {
+		New(th, Props{Bubbles: []Bubble{
+			{Role: "user", Text: "Tighten the spacing on the plan cards", Attachments: []Attachment{{Key: "1", Label: "Pricing / Desktop", Status: StatusReady}}},
+			{Role: "agent", Text: "On it. I'll make the changes on a new page in Pricing v4."},
+		}})
+	}, 520, 420)
+	for _, want := range []string{"Pricing / Desktop", "Tighten the spacing on the plan cards", "On it. I'll make the changes on a new page in Pricing v4."} {
+		if !tt.HasText(want) {
+			t.Errorf("missing %q in %q", want, tt.Texts())
+		}
+	}
+}

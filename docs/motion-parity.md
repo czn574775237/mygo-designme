@@ -58,13 +58,17 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
 
 ## Interruptions, redirection, reduced motion
 
-- Native interruptions are covered by the state-loop and fold-unfold runs:
-  `Open.Set` and `State.Set` are called while earlier transitions are still
-  running; MyGo's `ui.Transition` retargets from the currently shown pose.
+- Interruption and redirection have dedicated `interrupt` scenarios on both
+  sides: variant toggled mid-morph (status-pill), header folded then
+  immediately unfolded (thinking), and menu closed mid-open (composer).
+  MyGo's `ui.Transition` retargets from the currently shown pose.
 - Native reduced-motion behavior comes from MyGo's own preference handling;
   it is not faked by a flag in this repo. Captures above use normal motion.
-- Upstream reduced-motion CSS (`prefers-reduced-motion`) was not exercised in
-  the Playwright capture; this is a known gap, listed here rather than hidden.
+- Reduced motion is now exercised as two families per component:
+  `reduced-no-preference` and `reduced-reduce`. Upstream uses Playwright's
+  `reducedMotion` context option; native uses
+  `ui.TesterOptions{ReduceMotion: true}`. Each family has its own video,
+  strip and timing JSON on both sides.
 - Upstream `prefers-color-scheme` and `data-theme` are pinned to light in the
   motion capture; dark styling is covered by the 18 static baselines.
 
@@ -80,3 +84,23 @@ Paths: `proof/motion/{upstream,native}/<component>/<scenario>/{video.mp4,strip.p
 5. Upstream's `dm-t*` values are CSS transitions on properties the native
    engine groups differently (e.g. `ContentTransition` for text), so exact
    interpolation paths differ even where duration and easing match.
+
+
+## Additional scenarios (focus, enter/exit, interruption, reduced motion)
+
+Each path below is `proof/motion/{upstream,native}/<component>/<scenario>/`
+and contains `video.mp4`, `strip.png` and `timing.json`.
+
+| Component | Scenarios added |
+| --- | --- |
+| status-pill | `focus` (Review button), `enter-exit` (bar appears/disappears), `interrupt` (variant redirected mid-morph), `reduced-no-preference`, `reduced-reduce` |
+| thinking | `focus` (header), `enter-exit` (steps fold/unfold), `interrupt` (fold redirected mid-collapse), `reduced-no-preference`, `reduced-reduce` |
+| composer | `focus` (Message field), `enter-exit` (chip appears/disappears), `interrupt` (menu closed mid-open), `reduced-no-preference`, `reduced-reduce` |
+
+The native reduced-motion runs use MyGo's own preference handling: positions,
+sizes and poses jump to their targets while fades remain. Upstream's
+`prefers-reduced-motion: reduce` CSS disables or shortens its transitions;
+the exact property sets differ, which is recorded here rather than presented
+as pixel parity. Upstream frame rates remain the measured values in each
+`timing.json` (`measuredFps`); all videos are encoded at a nominal 60fps
+(`playbackFps`) for playback only.

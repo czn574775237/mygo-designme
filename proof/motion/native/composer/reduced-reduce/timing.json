@@ -1,0 +1,14 @@
+{
+  "component": "composer",
+  "scenario": "reduced-reduce",
+  "source": "github.com/czn574775237/mygo-designme native MyGo UI, beta.12",
+  "frameRate": 60,
+  "frameCount": 90,
+  "durationMs": 1500,
+  "actions": [
+    "open menu",
+    "pick Edit"
+  ],
+  "reduceMotion": true,
+  "capturedAt": "2026-12-12T10:53:01Z"
+}

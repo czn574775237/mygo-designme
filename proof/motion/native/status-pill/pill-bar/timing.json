@@ -9,5 +9,6 @@
     "variant=bar",
     "variant=pill"
   ],
-  "capturedAt": "2026-12-12T10:38:11Z"
+  "reduceMotion": false,
+  "capturedAt": "2026-12-12T10:52:39Z"
 }

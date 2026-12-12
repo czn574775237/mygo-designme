@@ -1,0 +1,28 @@
+{
+  "component": "composer",
+  "scenario": "reduced-reduce",
+  "source": "upstream static site @4af23ba27e97c8df09dd8acde2e8dd5f71e11771",
+  "style": "soft",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": "reduce",
+  "actions": [
+    {
+      "at": 400,
+      "click": ".cpx-mode"
+    },
+    {
+      "at": 1200,
+      "click": ".pp-mode [data-mode=\"Edit\"]"
+    }
+  ],
+  "frameCount": 29,
+  "spanSeconds": 1.4434659481048584,
+  "measuredFps": 20.1,
+  "playbackFps": 60,
+  "capture": "CDP Page.startScreencast, everyNthFrame=1",
+  "capturedAt": "2026-12-12T10:52:23.061Z"
+}
