@@ -79,17 +79,32 @@ func TestGalleryDeepLink(t *testing.T) {
 	}
 }
 
-func TestSinglePreviewScalesToWindow(t *testing.T) {
-	if got := fitScale("attachment-tray", 1440, 900); got < 1.5 || got > 2.5 {
-		t.Fatalf("1440x900 scale = %v, want a full-size preview", got)
+// The single-component stage renders the demo at 1:1: pixels are the port's
+// own layout, not an enlarged copy of it.
+func TestSinglePreviewRendersAtNaturalSize(t *testing.T) {
+	const text = "Tighten the spacing on the plan cards"
+	for _, size := range [][2]float32{{1440, 900}, {1600, 1000}} {
+		st := NewGalleryState("composer")
+		tt := ui.NewTester(ViewState(st), size[0], size[1])
+		r, ok := tt.Find(text)
+		if !ok {
+			t.Fatalf("%0.fx%0.f: demo text missing: %q", size[0], size[1], tt.Texts())
+		}
+		if r.H < 14 || r.H > 26 {
+			t.Fatalf("%0.fx%0.f: demo text height = %.1f, want its natural size", size[0], size[1], r.H)
+		}
+		if r.W > stageWidth {
+			t.Fatalf("%0.fx%0.f: demo text width = %.1f, wider than the stage %d", size[0], size[1], r.W, stageWidth)
+		}
 	}
-	if got := fitScale("attachment-tray", 1568, 900); got < 1.5 {
-		t.Fatalf("wider window scale = %v, want >= 1.5", got)
-	}
-	if got := fitScale("attachment-tray", 640, 400); got != 0.6 {
-		t.Fatalf("tiny window scale = %v, want floor 0.6", got)
-	}
-	if got := fitScale("unknown", 1440, 900); got <= 0 {
-		t.Fatalf("unknown component scale = %v", got)
+}
+
+// A 1:1 stage grows with its demo, so the last line of a tall component stays
+// visible instead of being clipped by a fixed footprint.
+func TestSinglePreviewShowsWholeDemo(t *testing.T) {
+	st := NewGalleryState("attachment-tray")
+	tt := ui.NewTester(ViewState(st), 1440, 900)
+	if !tt.HasText("The agent can read 3 files now") {
+		t.Fatalf("demo footer clipped: %q", tt.Texts())
 	}
 }

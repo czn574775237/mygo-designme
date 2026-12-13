@@ -283,8 +283,6 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 	if !ok {
 		return
 	}
-	sz := ui.Current().Size().Get()
-	scale := fitScale(name, sz.Width, sz.Height)
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(10, 20), s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Button("← " + group.Label).OnClick(func() { st.Selected.Set("") }).Style(s.Of(
@@ -302,9 +300,9 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 			))
 		})
 		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
-			ui.Box().Style(s.Of(s.Width(s.Fill), s.MinHeight(620), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+			ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Children(func() {
 				ui.Column().Style(s.Of(
-					s.Width(s.Fill), s.MinHeight(620), s.Padding(28, 32),
+					s.Width(stageWidth), s.Padding(28, 32),
 					s.Background(t.Stage), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusLg),
 					s.Gap(14),
 					ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
@@ -314,21 +312,16 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 					ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))).Children(func() {
 						ui.Text("Live preview").Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted)))
 						ui.Box().Style(s.Grow(1))
-						ui.Text("drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
+						ui.Text("actual size · drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
 					})
-					ui.Box().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center))).Selectable().Children(func() {
-						h := demoHeight(name) + 8
-						ui.Box().Style(s.Of(s.Width(440*scale), s.Height(h*scale))).Children(func() {
-							ui.Box().Style(s.Of(
-								s.Width(440), s.Height(h), s.NoShrink(true), s.Scale(scale),
-								s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-h*(1-scale)/2),
-							)).Children(func() {
-								entry.Demo(t)
-							})
+					ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Selectable().Children(func() {
+						ui.Box().Style(s.Of(s.Width(440))).Children(func() {
+							entry.Demo(t)
 						})
 					})
 				})
 			})
+			siblings(st, t, group.Entries, name)
 		})
 	})
 }
@@ -344,37 +337,31 @@ func pickerStyle(t tokens.Theme, selected bool) s.Attr {
 	)
 }
 
-// demoHeight is the settled demo's own height, used to fit the single-component
-// preview stage to the window.
-func demoHeight(name string) float32 {
-	if h := previewHeights[name]; h > 0 {
-		return h
+// siblings lists the rest of the section as jump buttons, so the 1:1 stage has
+// the real navigation a component page needs instead of an empty screen.
+func siblings(st *GalleryState, t tokens.Theme, entries []catalog.Entry, current string) {
+	if len(entries) < 2 {
+		return
 	}
-	return 440
+	ui.Row().Style(s.Of(s.Width(stageWidth), s.Align(s.Center), s.Gap(6), s.MarginTop(14), s.Wrap(true))).Children(func() {
+		ui.Text("In this section").Style(s.Of(s.FontSize(11.5), s.TextColor(t.Muted), s.MarginRight(4)))
+		for _, e := range entries {
+			if e.Name == current {
+				continue
+			}
+			entry := e
+			ui.Button(entry.Title).OnClick(func() { st.Selected.Set(entry.Name) }).Style(s.Of(
+				s.Height(26), s.Padding(0, 10), s.Radius(t.RadiusPill), s.FontSize(11.5),
+				s.Background(t.Wash), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
+			))
+		}
+	})
 }
 
-// fitScale grows the selected demo to fill the preview stage. The sidebar and
-// chrome are fixed, so the fit is computed from the window size.
-func fitScale(name string, winW, winH float32) float32 {
-	if winW <= 0 || winH <= 0 {
-		return 1
-	}
-	const sidebar, scrollPad, stagePad = float32(248), float32(24), float32(32)
-	const topChrome, stageChrome, safety = float32(161), float32(86), float32(12)
-	availW := winW - sidebar - 2*scrollPad - 2*stagePad
-	availH := winH - topChrome - 2*scrollPad - stageChrome - safety
-	scale := availW / 440
-	if h := availH / demoHeight(name); h < scale {
-		scale = h
-	}
-	if scale > 2.5 {
-		scale = 2.5
-	}
-	if scale < 0.6 {
-		scale = 0.6
-	}
-	return scale
-}
+// stageWidth is the single-component stage: the demo's own 440px width plus the
+// stage inset. Demos render at 1:1 — never transform-scaled, which would only
+// enlarge an already-rasterised layout.
+const stageWidth = 440 + 2*32
 
 func itoa(n int) string {
 	if n == 0 {
