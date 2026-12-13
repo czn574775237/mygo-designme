@@ -1,68 +1,303 @@
 package galleryshots
 
 import (
+	"github.com/czn574775237/mygo-designme/internal/catalog"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// View is the native gallery window's view. Signals drive the component,
-// style and mode; ui.DynamicOn rebuilds only the stage when one changes.
-func View() func() {
-	component := ui.NewSignal(Components[0])
-	style := ui.NewSignal(tokens.Soft)
-	mode := ui.NewSignal(tokens.Light)
-	themeOf := func() tokens.Theme { return tokens.Resolve(style.Get(), mode.Get()) }
+// GalleryState is the gallery's signal-backed selection. It is exported so
+// the web entry point can deep-link a component before the window opens.
+type GalleryState struct {
+	Category *ui.Signal[catalog.Category]
+	Batch    *ui.Signal[int]
+	Selected *ui.Signal[string]
+	Style    *ui.Signal[tokens.Style]
+	Mode     *ui.Signal[tokens.Mode]
+}
 
+// NewGalleryState returns the default gallery state, optionally opened on a
+// component slug.
+func NewGalleryState(component string) *GalleryState {
+	st := &GalleryState{
+		Category: ui.NewSignal(catalog.Conversation),
+		Batch:    ui.NewSignal(0),
+		Selected: ui.NewSignal(""),
+		Style:    ui.NewSignal(tokens.Soft),
+		Mode:     ui.NewSignal(tokens.Light),
+	}
+	if e, ok := catalog.Find(component); ok {
+		st.Category.Set(e.Category)
+		st.Selected.Set(e.Name)
+	}
+	return st
+}
+
+// View is the native gallery window's view: a category menu on the left, a
+// batch of component cards in the middle, and one component at a time when
+// selected.
+func View() func() { return ViewState(NewGalleryState("")) }
+
+// ViewState is View with caller-owned state. One keyed Dynamic rebuilds the
+// gallery when the category, batch, selection, style or mode changes, so no
+// region can keep a stale copy of the selection.
+func ViewState(st *GalleryState) func() {
 	return func() {
-		ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.FontSize(14))).Children(func() {
-			ui.Row().Style(s.Dynamic(func() s.Attr {
-				t := themeOf()
-				return s.Of(s.Width(s.Fill), s.Padding(16), s.Gap(12), s.Align(s.Center), s.Background(t.Stage), s.Font(t.Sans))
-			})).Children(func() {
-				ui.Text("mygo-designme").Style(
-					s.FontWeight(tokens.Resolve(tokens.Soft, tokens.Light).WeightSemibold),
-					s.TextColor(func() s.Color { return themeOf().FG }),
-				)
-				ui.Box().Style(s.Grow(1))
-				for _, name := range Components {
-					n := name
-					ui.Button(n).OnClick(func() { component.Set(n) }).Style(pickerStyle(themeOf, func() bool { return component.Get() == n }))
-				}
-				ui.Text("Style").Style(s.TextColor(func() s.Color { return themeOf().Muted }))
-				for _, st := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
-					v := st
-					ui.Button(v.String()).OnClick(func() { style.Set(v) }).Style(pickerStyle(themeOf, func() bool { return style.Get() == v }))
-				}
-				ui.Text("Theme").Style(s.TextColor(func() s.Color { return themeOf().Muted }))
-				for _, m := range []tokens.Mode{tokens.Light, tokens.Dark} {
-					v := m
-					ui.Button(v.String()).OnClick(func() { mode.Set(v) }).Style(pickerStyle(themeOf, func() bool { return mode.Get() == v }))
-				}
-			})
-
-			ui.Box().Style(s.Of(
-				s.Width(s.Fill), s.Grow(1),
-				s.Dynamic(func() s.Attr { return s.Background(themeOf().Page) }),
-			)).Children(func() {
-				ui.DynamicOn(func() Key {
-					return Key{component.Get(), style.Get(), mode.Get()}
-				}, func(k Key) {
-					ShotView(Selection{Component: k.Component, Style: k.Style, Mode: k.Mode})()
-				})
-			})
+		ui.DynamicOn(func() galleryKey {
+			cat := st.Category.Get()
+			batch := st.Batch.Get()
+			if batch < 0 {
+				batch = 0
+			}
+			if group, _ := groupOf(cat); batch >= len(catalog.Batches(group.Entries)) {
+				batch = max(0, len(catalog.Batches(group.Entries))-1)
+			}
+			return galleryKey{
+				Category: cat,
+				Batch:    batch,
+				Selected: st.Selected.Get(),
+				Style:    st.Style.Get(),
+				Mode:     st.Mode.Get(),
+			}
+		}, func(k galleryKey) {
+			draw(st, k)
 		})
 	}
 }
 
-func pickerStyle(themeOf func() tokens.Theme, selected func() bool) s.Attr {
-	return s.Dynamic(func() s.Attr {
-		t := themeOf()
-		return s.Of(
-			s.Height(32), s.Padding(0, 12), s.Radius(t.RadiusPill),
-			s.FontSize(13), s.TextColor(t.FG2),
-			s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
-			s.When(selected(), s.Background(t.Accent), s.TextColor(t.OnAccent)),
-		)
+type galleryKey struct {
+	Category catalog.Category
+	Batch    int
+	Selected string
+	Style    tokens.Style
+	Mode     tokens.Mode
+}
+
+func groupOf(c catalog.Category) (catalog.Group, bool) {
+	for _, g := range catalog.Groups() {
+		if g.Category == c {
+			return g, true
+		}
+	}
+	return catalog.Group{}, false
+}
+
+func draw(st *GalleryState, k galleryKey) {
+	t := tokens.Resolve(k.Style, k.Mode)
+	group, ok := groupOf(k.Category)
+	if !ok {
+		groups := catalog.Groups()
+		if len(groups) == 0 {
+			return
+		}
+		group = groups[0]
+	}
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Height(s.Fill), s.FontSize(14), s.Background(t.Page), s.Font(t.Sans), s.TextColor(t.FG))).Children(func() {
+		header(st, t, k)
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))).Children(func() {
+			sidebar(st, t, k, group)
+			mainPane(st, t, k, group)
+		})
 	})
+}
+
+func header(st *GalleryState, t tokens.Theme, k galleryKey) {
+	ui.Row().Style(s.Of(
+		s.Width(s.Fill), s.Height(56), s.Padding(0, 16), s.Gap(10),
+		s.Align(s.Center), s.Background(t.Stage),
+		s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+	)).Children(func() {
+		ui.Text("mygo-designme").Style(s.Of(s.FontWeight(s.Weight(600)), s.TextColor(t.FG)))
+		ui.Text(itoa(len(catalog.Entries())) + " components · " + itoa(len(catalog.Groups())) + " groups").
+			Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
+		ui.Box().Style(s.Grow(1))
+		ui.Text("Style").Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
+		for _, v := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
+			value := v
+			ui.Button(value.String()).OnClick(func() { st.Style.Set(value) }).Style(pickerStyle(t, k.Style == value))
+		}
+		ui.Text("Theme").Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
+		for _, v := range []tokens.Mode{tokens.Light, tokens.Dark} {
+			value := v
+			ui.Button(value.String()).OnClick(func() { st.Mode.Set(value) }).Style(pickerStyle(t, k.Mode == value))
+		}
+	})
+}
+
+func sidebar(st *GalleryState, t tokens.Theme, k galleryKey, group catalog.Group) {
+	ui.ScrollView().Style(s.Of(
+		s.Width(248), s.Height(s.Fill), s.Padding(12), s.Gap(4),
+		s.Background(t.Stage), s.BorderWidth(0, 1, 0, 0), s.BorderColor(t.Line),
+	)).Children(func() {
+		ui.Text("Components").Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted), s.Padding(6, 8)))
+		for _, g := range catalog.Groups() {
+			cat := g
+			active := cat.Category == group.Category
+			ui.ButtonBase().Label(cat.Label).OnClick(func() {
+				st.Category.Set(cat.Category)
+				st.Batch.Set(0)
+				st.Selected.Set("")
+			}).Style(s.Of(
+				s.Width(s.Fill), s.Height(36), s.Padding(0, 10), s.Gap(8),
+				s.Radius(t.RadiusSm), s.FontSize(13), s.TextColor(t.FG2),
+				s.Background(s.Transparent), s.Justify(s.SpaceBetween),
+				s.Hover(s.Background(t.Row)),
+				s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+			)).Children(func() {
+				ui.Text(cat.Label)
+				count := t.Muted
+				if active {
+					count = t.OnAccent
+				}
+				ui.Text(itoa(len(cat.Entries))).Style(s.Of(s.FontSize(11), s.TextColor(count)))
+			})
+		}
+
+		if len(group.Entries) == 0 {
+			return
+		}
+		ui.Divider().Style(s.Of(s.Margin(10, 0), s.BorderColor(t.Line)))
+		ui.Text(group.Label).Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted), s.Padding(6, 8)))
+		for _, e := range group.Entries {
+			entry := e
+			active := entry.Name == k.Selected
+			ui.ButtonBase().Label(entry.Name).OnClick(func() { st.Selected.Set(entry.Name) }).Style(s.Of(
+				s.Width(s.Fill), s.Height(30), s.Padding(0, 10),
+				s.Radius(t.RadiusSm), s.FontSize(12.5), s.TextColor(t.FG2),
+				s.Background(s.Transparent), s.Justify(s.Start),
+				s.Hover(s.Background(t.Row)),
+				s.When(active, s.Background(t.Wash), s.TextColor(t.FG)),
+			)).Children(func() {
+				ui.Text(entry.Name).Style(s.Of(s.FontSize(12.5), s.TextColor(t.FG2)))
+			})
+		}
+	})
+}
+
+func mainPane(st *GalleryState, t tokens.Theme, k galleryKey, group catalog.Group) {
+	batches := catalog.Batches(group.Entries)
+	ui.Column().Style(s.Of(
+		s.Grow(1), s.Height(s.Fill), s.MinWidth(0), s.Background(t.Page),
+	)).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(12, 20), s.Gap(8), s.Align(s.Center),
+			s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line))).Children(func() {
+			ui.Text(group.Label).Style(s.Of(s.FontSize(14), s.FontWeight(s.Weight(600)), s.TextColor(t.FG)))
+			ui.Text(itoa(len(group.Entries)) + " in this section").Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
+			ui.Box().Style(s.Grow(1))
+			for i := range batches {
+				index := i
+				active := k.Batch == index && k.Selected == ""
+				ui.Button("Batch " + itoa(i+1)).OnClick(func() {
+					st.Batch.Set(index)
+					st.Selected.Set("")
+				}).Style(s.Of(
+					s.Height(30), s.Padding(0, 12), s.Radius(t.RadiusPill), s.FontSize(12),
+					s.TextColor(t.FG2), s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
+					s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+				))
+			}
+		})
+
+		if k.Selected != "" {
+			single(st, t, k.Selected, group)
+			return
+		}
+		grid(st, t, batches, k.Batch)
+	})
+}
+
+func grid(st *GalleryState, t tokens.Theme, batches [][]catalog.Entry, batch int) {
+	if batch < 0 || batch >= len(batches) {
+		return
+	}
+	entries := batches[batch]
+	ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(20))).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(16), s.Wrap(true), s.Align(s.Start))).Children(func() {
+			for _, e := range entries {
+				entry := e
+				card(t, entry, func() { st.Selected.Set(entry.Name) })
+			}
+		})
+	})
+}
+
+func card(t tokens.Theme, e catalog.Entry, open func()) {
+	ui.Column().Style(s.Of(
+		s.Width(520), s.Height(560), s.Background(t.Surface),
+		s.Radius(t.RadiusLg), t.ShadowAttr(), s.Overflow(s.Clip),
+	)).Children(func() {
+		ui.Row().Style(s.Of(
+			s.Width(s.Fill), s.Height(46), s.Padding(0, 14), s.Gap(8), s.Align(s.Center),
+			s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+		)).Children(func() {
+			ui.Text(e.Title).Style(s.Of(s.FontSize(13), s.FontWeight(s.Weight(600)), s.TextColor(t.FG)))
+			ui.Box().Style(s.Grow(1))
+			ui.Text(e.Name).Style(s.Of(s.Font(t.Mono), s.FontSize(10.5), s.TextColor(t.Muted)))
+			ui.Button("Open").OnClick(open).Style(s.Of(
+				s.Height(26), s.Padding(0, 10), s.Radius(t.RadiusPill), s.FontSize(11.5),
+				s.Background(t.Wash), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
+			))
+		})
+		ui.Box().Style(s.Of(
+			s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Padding(16),
+			s.Align(s.Center), s.Justify(s.Center), s.Overflow(s.Clip),
+		)).Children(func() {
+			e.Demo(t)
+		})
+	})
+}
+
+func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) {
+	entry, ok := catalog.Find(name)
+	if !ok {
+		return
+	}
+	ui.Column().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(10, 20), s.Gap(10), s.Align(s.Center))).Children(func() {
+			ui.Button("← " + group.Label).OnClick(func() { st.Selected.Set("") }).Style(s.Of(
+				s.Height(30), s.Padding(0, 10), s.Radius(t.RadiusPill), s.FontSize(12),
+				s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
+			))
+			ui.Text(entry.Title).Style(s.Of(s.FontSize(14), s.FontWeight(s.Weight(600)), s.TextColor(t.FG)))
+			ui.Text(entry.Name).Style(s.Of(s.Font(t.Mono), s.FontSize(11), s.TextColor(t.Muted)))
+			ui.Box().Style(s.Grow(1))
+			ui.Button("Copy slug").OnClick(func() {
+				ui.Current().Clipboard().SetText(entry.Name)
+			}).Style(s.Of(
+				s.Height(30), s.Padding(0, 12), s.Radius(t.RadiusPill), s.FontSize(12),
+				s.Background(t.Wash), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
+			))
+		})
+		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
+			ui.Box().Style(s.Of(s.Width(s.Fill), s.MinHeight(600), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				ui.Box().Style(s.Of(s.MaxWidth(680), s.Align(s.Center))).Children(func() {
+					entry.Demo(t)
+				})
+			})
+		})
+	})
+}
+
+func pickerStyle(t tokens.Theme, selected bool) s.Attr {
+	return s.Of(
+		s.Height(30), s.Padding(0, 11), s.Radius(t.RadiusPill),
+		s.FontSize(12), s.TextColor(t.FG2),
+		s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
+		s.When(selected, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+	)
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var buf [8]byte
+	i := len(buf)
+	for n > 0 {
+		i--
+		buf[i] = byte('0' + n%10)
+		n /= 10
+	}
+	return string(buf[i:])
 }

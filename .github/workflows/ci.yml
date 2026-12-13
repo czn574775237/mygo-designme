@@ -21,12 +21,16 @@ jobs:
         run: go vet ./...
       - name: Test
         run: go test ./...
+      - name: Catalog guardrail
+        run: go test ./internal/catalog -run 'TestCatalog|TestEveryDemoRenders' -v
       - name: MyGo vet
         run: |
-          for d in . tokens statuspill thinking composer fonts internal/glyphs internal/motion internal/galleryshots cmd/gallery cmd/motionproof; do
-            go tool mygo vet "$d"
+          for d in $(go list -f '{{.Dir}}' ./...); do
+            go tool mygo vet "${d#$PWD/}"
           done
       - name: CGO-free test
         run: CGO_ENABLED=0 go test ./...
-      - name: Gallery build
+      - name: Gallery build (desktop)
         run: go build -o /tmp/mygo-designme-gallery ./cmd/gallery
+      - name: Gallery build (web)
+        run: go tool mygo build -platform web -o /tmp/mygo-designme-web ./cmd/gallery

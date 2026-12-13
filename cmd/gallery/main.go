@@ -1,5 +1,7 @@
-// Command gallery is the native MyGo gallery for the E0 components. With
-// -shots it exports 1440×900 offscreen PNGs instead of opening a window.
+// Command gallery is the native MyGo gallery for the ported DesignMe
+// components. The same app builds for the desktop and for browsers
+// (js/wasm); -shots exports 1440×900 offscreen PNGs instead of opening a
+// window.
 package main
 
 import (
@@ -15,6 +17,7 @@ import (
 func main() {
 	shots := flag.Bool("shots", false, "export offscreen 1440x900 screenshots and exit")
 	out := flag.String("out", "shots", "directory for -shots output")
+	component := flag.String("component", "", "open this component slug")
 	flag.Parse()
 
 	if err := fonts.Register(); err != nil {
@@ -27,12 +30,18 @@ func main() {
 		return
 	}
 
+	name := *component
+	if name == "" {
+		name = initialComponent()
+	}
+	ensureCanvasBackingStore()
+	state := galleryshots.NewGalleryState(name)
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
 			Title:   "mygo-designme gallery",
 			Width:   1440,
 			Height:  900,
-			Content: ui.View(galleryshots.View()),
+			Content: ui.View(galleryshots.ViewState(state)),
 		})
 	})
 	if err := mygo.App.Run(); err != nil {

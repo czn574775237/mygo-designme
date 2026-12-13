@@ -155,7 +155,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root.Children(func() {
 		if studio {
 			ui.Show(func() bool { return len(filesOf()) > 0 }, func() {
-				list(t, p, filesOf, studio)
+				list(t, p, filesOf, func() string {
+					all := filesSig.Peek()
+					if len(all) == 0 {
+						return ""
+					}
+					return all[len(all)-1].ID
+				}, studio)
 			})
 			ui.Show(func() bool { return len(filesOf()) == 0 }, func() {
 				empty(t, p)
@@ -164,7 +170,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 		} else {
 			drop(t, p, draggingOf)
 			ui.Show(func() bool { return len(filesOf()) > 0 }, func() {
-				list(t, p, filesOf, studio)
+				list(t, p, filesOf, func() string {
+					all := filesSig.Peek()
+					if len(all) == 0 {
+						return ""
+					}
+					return all[len(all)-1].ID
+				}, studio)
 			})
 			ui.Text(summaryOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted),
@@ -237,7 +249,7 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 	})
 }
 
-func list(t tokens.Theme, p Props, files func() []File, studio bool) {
+func list(t tokens.Theme, p Props, files func() []File, lastOf func() string, studio bool) {
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(func() float32 {
 		if studio {
 			return 0
@@ -250,9 +262,7 @@ func list(t tokens.Theme, p Props, files func() []File, studio bool) {
 		return 0
 	}()))).Children(func() {
 		ui.For(files, func(f File) string { return f.ID }, func(f File) {
-			all := files()
-			last := len(all) > 0 && all[len(all)-1].ID == f.ID
-			item(t, p, f, studio, last)
+			item(t, p, f, studio, f.ID == lastOf())
 		})
 	})
 }

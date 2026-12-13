@@ -118,13 +118,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 	})
 
-	ui.DynamicOn(func() string {
-		ids := ""
-		for _, d := range liveOf() {
-			ids += d.ID + "\x00"
-		}
-		return ids + "|" + map[bool]string{true: "fan", false: "deck"}[fanOf()]
-	}, func(_ string) {
+	ui.Dynamic(func() {
 		front := frontOf(liveOf())
 		fan := fanOf()
 		// Back to front: the front card paints last, above its deck.

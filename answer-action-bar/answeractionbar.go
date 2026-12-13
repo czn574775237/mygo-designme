@@ -225,7 +225,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 		answerText := ui.Box().Style(s.Of(s.Width(s.Fill)))
 		answerText.Children(func() {
-			ui.DynamicOn(positionSig.Get, func(pos float32) {
+			ui.Dynamic(func() {
+				pos := positionSig.Get()
 				lit := -1
 				if pos > 0 {
 					lit = int(pos / p.SecondsPerWord)
@@ -313,7 +314,7 @@ func toolbar(t tokens.Theme, p Props, at func() int, goTo func(int), version fun
 			})
 		}
 
-		if len(versionsOf()) > 1 {
+		ui.Show(func() bool { return len(versionsOf()) > 1 }, func() {
 			pg := ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(0)))
 			pg.Children(func() {
 				lane2.IconButton(t, "chev-l", "Previous version", 12, s.Disabled(s.TextColor(t.Disabled), s.Background(s.Transparent))).
@@ -328,7 +329,7 @@ func toolbar(t tokens.Theme, p Props, at func() int, goTo func(int), version fun
 					Disabled(func() bool { return at() == len(versionsOf())-1 || streaming() }).
 					OnClick(func() { goTo(peekVersion() + 1) })
 			})
-		}
+		})
 
 		sep(t)
 
@@ -551,9 +552,9 @@ func reasons(t tokens.Theme, p Props, at func() int, asked *ui.Signal[map[int]st
 
 func statusLine(t tokens.Theme, status func() string, tone func() string, streaming func() bool) {
 	ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.MinHeight(0))).Children(func() {
-		if tone() == "ok" {
+		ui.Show(func() bool { return tone() == "ok" }, func() {
 			ui.Icon(lane2.Icon("ok", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OK))
-		}
+		})
 		ui.Text(status).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.FontSize(12.5), s.LineHeight(1.5),
 			s.TextColor(func() s.Color {
