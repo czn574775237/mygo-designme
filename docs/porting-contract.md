@@ -1,7 +1,8 @@
 # Porting contract
 
-Every ported DesignMe component follows this contract. It keeps 55 packages
-one shape, so the gallery, screenshots, tests and web build treat them
+Every ported DesignMe component follows this contract. It keeps the 55 upstream
+packages (plus `answerthread` and `everythingcard`, which are gallery-only
+compositions) in one shape, so the gallery, screenshots, tests and web build treat them
 uniformly.
 
 ## Source of truth

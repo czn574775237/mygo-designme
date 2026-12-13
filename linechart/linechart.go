@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -274,6 +275,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						s.Height(28), s.Padding(0, 5, 0, 8), s.Gap(6), s.Radius(t.RadiusSm),
 						s.Background(s.Transparent), s.TextColor(t.FG), s.FontWeight(t.WeightMedium),
 						s.Hover(s.Background(t.Row)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					))
 					picker.Children(func() {
 						mark := func() string {
@@ -317,6 +319,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							rng.Set(p.Ranges[i].Key)
 						}).Style(s.Of(
 							s.Height(26), s.Padding(0, 9), s.Radius(t.RadiusField), s.FontSize(12),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							s.Dynamic(func() s.Attr {
 								if rng.Get() == p.Ranges[i].Key {
 									return s.Of(s.Background(t.Surface), s.TextColor(t.FG), t.ShadowAttr())
@@ -335,6 +338,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 				s.Width(188), s.Padding(4), s.Gap(2),
 				s.Background(t.Raised), s.Radius(t.RadiusField),
 				s.Shadow(t.ShadowPops), s.BorderWidth(1), s.BorderColor(t.Line),
+				ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+				s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 			)).Role(ui.RoleMenu).Label("Project").Children(func() {
 				for i, o := range p.Sources {
 					i, o := i, o
@@ -345,6 +350,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						s.Height(32), s.Padding(0, 8), s.Gap(t.Space2), s.Radius(t.RadiusSm),
 						s.Background(s.Transparent), s.TextColor(t.FG), s.Justify(s.Start),
 						s.Hover(s.Background(t.Row)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					)).Children(func() {
 						ui.Box().Style(s.Of(
 							s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.RadiusSm),
@@ -464,6 +470,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						ui.Box().Style(s.Of(
 							s.Position(s.Absolute), s.Left(x), s.Top(0), s.Width(1), s.Height(plotH),
 							s.Background(alpha(t.FG, 0.38)),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						))
 						mainOn := on(Main)
 						projOn := on(Projected)
@@ -499,6 +506,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 							s.Position(s.Absolute), s.Left(left), s.Top(top), s.Width(cardW),
 							s.Background(t.Raised), s.Radius(t.RadiusField), s.Shadow(t.ShadowPops),
 							s.BorderWidth(1), s.BorderColor(t.Line), s.Overflow(s.Clip),
+							ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+							s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 						)).Children(func() {
 							if i < len(v.Points) {
 								ui.Text(v.Points[i]).Style(s.Of(
@@ -576,6 +585,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			row := func(l Line, label func() string, color func() s.Color, dotted bool) {
 				ui.ButtonBase().Label(label).Role(ui.RoleToggleButton).Checked(func() bool { return on(l) }).OnClick(func() { toggle(l) }).Style(s.Of(
 					s.Height(24), s.Padding(0, 2), s.Gap(6), s.Background(s.Transparent),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.Dynamic(func() s.Attr {
 						if on(l) {
 							return s.Of(s.TextColor(t.FG2))

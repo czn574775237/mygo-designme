@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -276,7 +277,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 					return label
 				})
 				ring.Children(func() {
-					ui.Image(ringSVG(t, score, mark)).Style(s.Width(44), s.Height(44))
+					ui.Image(ringSVG(t, score, mark)).Style(
+						s.Width(44), s.Height(44),
+						ui.Animate(motion.Transition(t, "slow", ui.Transition{Pose: true})),
+						s.Enter(s.Rotate(-90)),
+					)
 					ui.Box().Style(s.Of(
 						s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(44), s.Height(44),
 						s.Align(s.Center), s.Justify(s.Center),
@@ -318,12 +323,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 						s.Width(s.Fill), s.MinHeight(44), s.Padding(10, 0), s.Gap(t.Space3), s.Align(s.Center),
 						s.Background(s.Transparent), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
 						s.Radius(t.RadiusSm), s.Hover(s.Background(t.Row)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					))
 					row.Children(func() {
 						dot, _ := statusOf(t, f.Status)
 						ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.Grow(1), s.MinWidth(0))).Children(func() {
 							ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusPill), s.Background(dot)))
-							ui.Text(f.Label).Style(s.Dynamic(func() s.Attr {
+							ui.Text(f.Label).Style(ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true}))).Style(s.Dynamic(func() s.Attr {
 								if open.Get() == f.Key {
 									return s.Of(s.FontSize(13), s.TextColor(t.FG), s.MaxLines(1))
 								}
@@ -344,7 +350,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						})
 						ui.Box().Style(s.Of(
 							s.Width(16), s.Height(16), s.Align(s.Center), s.Justify(s.Center),
-							s.TextColor(t.Muted), s.Dynamic(func() s.Attr {
+							s.TextColor(t.Muted), ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})), s.Dynamic(func() s.Attr {
 								if open.Get() == f.Key {
 									return s.Of(s.Rotate(180), s.TextColor(t.FG2))
 								}
@@ -357,6 +363,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Show(func() bool { return open.Get() == f.Key }, func() {
 						ui.Column().Style(s.Of(
 							s.Width(s.Fill), s.Padding(0, 0, t.Space3, 20),
+							ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+							s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 						)).Role(ui.RoleGroup).Label(f.Label + " details").Children(func() {
 							for _, text := range f.Detail {
 								ui.Text(text).Style(s.Of(s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.FG), s.MaxLines(3)))
@@ -425,6 +433,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 								s.Radius(actionRadius(t)), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
 								s.Background(actionFill(t, t.Accent)),
 								s.TextColor(t.OnAccent), s.Hover(s.Background(actionFill(t, t.Accent2))),
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							)).Children(func() {
 								if sug.Icon == "mail" {
 									ui.Icon(mailIcon(studio)).Style(s.Width(12), s.Height(12))

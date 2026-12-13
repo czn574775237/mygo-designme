@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -299,7 +300,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// Head: title and status chip.
 		ui.Row().Style(s.Of(s.Align(s.Center), s.Justify(s.SpaceBetween))).Children(func() {
 			ui.Text(func() string { return titleOf() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
-			chip := ui.Row().Style(s.Of(s.Height(20), s.Padding(0, 7), s.Gap(5), s.Align(s.Center), s.Radius(tagRadius(t)), s.NoShrink(true)))
+			chip := ui.Row().Style(s.Of(s.Height(20), s.Padding(0, 7), s.Gap(5), s.Align(s.Center), s.Radius(tagRadius(t)), s.NoShrink(true),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true}))))
 			chip.Style(s.Dynamic(func() s.Attr {
 				bg, fg, _ := tagColors(t, statusOf())
 				return s.Of(s.Background(bg), s.TextColor(fg))
@@ -406,7 +408,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 			swStyle := s.Of(s.Gap(9), s.Align(s.Center), s.FontSize(13), s.TextColor(t.FG2))
 			if t.Style == tokens.Studio {
 				swStyle = s.Of(swStyle, s.Height(28), s.Padding(0, 10, 0, 8), s.Radius(t.RadiusPill), s.MarginLeft(-8),
-					s.Hover(s.Background(t.Row)))
+					s.Hover(s.Background(t.Row)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})))
 			}
 			sw := ui.SwitchBase(capSig).Label(func() string {
 				return fmt.Sprintf("Pause at %s percent", num(float64(capAtOf())))
@@ -419,6 +422,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			sw.Children(func() {
 				ui.Box().Style(s.Of(
 					s.Width(30), s.Height(18), s.Radius(switchRadius(t)), s.Position(s.Relative), s.NoShrink(true),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.Dynamic(func() s.Attr {
 						if capOf() {
 							if t.Style == tokens.Studio {
@@ -436,6 +440,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Box().Style(s.Of(
 						s.Position(s.Absolute), s.Left(2), s.Top(2), s.Width(14), s.Height(14),
 						s.Radius(knobRadius),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})),
 						s.Dynamic(func() s.Attr {
 							col := s.Hex("#ffffff")
 							x := float32(0)
@@ -454,7 +459,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 					Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.NoWrap(true))
 			})
 
-			btnStyle := s.Of(s.Height(28), s.Padding(0, 11), s.FontSize(12.5), s.NoShrink(true), s.NoWrap(true))
+			btnStyle := s.Of(s.Height(28), s.Padding(0, 11), s.FontSize(12.5), s.NoShrink(true), s.NoWrap(true),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})))
 			if t.Style == tokens.Blueprint {
 				btnStyle = s.Of(btnStyle, s.Radius(0))
 			} else {

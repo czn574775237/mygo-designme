@@ -40,9 +40,18 @@ var upstream = []string{
 	"set-limit",
 }
 
+// galleryOnly are compositions with no upstream original: the complete turn,
+// and the card that gathers every kind of content. They must still ship docs,
+// and nothing else may appear that upstream does not have.
+var galleryOnly = []string{"answer-thread", "everything-card"}
+
 func TestCatalogComplete(t *testing.T) {
 	if len(upstream) != 55 {
 		t.Fatalf("upstream list has %d names, want 55", len(upstream))
+	}
+	extra := make(map[string]bool, len(galleryOnly))
+	for _, name := range galleryOnly {
+		extra[name] = true
 	}
 	have := make(map[string]Entry, len(entries))
 	for _, e := range Entries() {
@@ -66,7 +75,22 @@ func TestCatalogComplete(t *testing.T) {
 		delete(have, name)
 	}
 	for name := range have {
+		if extra[name] {
+			continue
+		}
 		t.Errorf("unregistered upstream component %q", name)
+	}
+	for _, name := range galleryOnly {
+		if _, ok := ParseCategory("showcase"); !ok {
+			t.Fatal("showcase category missing")
+		}
+		if _, ok := Find(name); !ok {
+			t.Errorf("gallery-only component %q not registered", name)
+			continue
+		}
+		if _, err := os.Stat(filepath.Join("..", "..", "docs", "components", name, "parity.md")); err != nil {
+			t.Errorf("gallery-only component %q has no parity.md", name)
+		}
 	}
 }
 

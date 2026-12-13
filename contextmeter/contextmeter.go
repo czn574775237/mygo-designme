@@ -8,6 +8,7 @@ import (
 	"math"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -272,9 +273,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 			btnRadius = 0
 		}
 		btn.Style(s.Of(
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true})),
 			s.Height(32), s.Padding(0, 10, 0, 7), s.Gap(t.Space2), s.Align(s.Center),
 			s.Background(t.Surface), s.Radius(btnRadius), t.ShadowAttr(),
-			s.FontSize(13), s.TextColor(t.FG2),
+			s.FontSize(13), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
 		)).Expanded(openOf).OnClick(toggle)
 		if studio {
 			btn.Style(s.Of(s.Shadow(s.BoxShadow{Spread: 1, Color: t.Hair})))
@@ -295,6 +297,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 		} else {
 			panelStyle = s.Of(panelStyle, s.Padding(t.Space4), s.Gap(t.Space3))
 		}
+		panelStyle = s.Of(panelStyle,
+			ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+			s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+		)
 		pop := ui.Column().Style(panelStyle).Role(ui.RoleRegion).Label("What fills the context")
 		pop.Children(func() {
 			// Head strip.
@@ -324,6 +330,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.Row().Style(barStyle).Children(func() {
 					ui.For(func() []Part { return partsOf() }, func(v Part) string { return v.Key }, func(v Part) {
 						ui.Box().Style(s.Of(
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})),
 							s.Height(s.Fill), s.NoShrink(true),
 							s.Dynamic(func() s.Attr {
 								return s.Of(s.Width(s.Percent(clamp(partsShare(v, p.limit())))), s.Background(colorOf(v)))
@@ -343,6 +350,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ui.Column().Style(legStyle).Children(func() {
 				ui.For(func() []Part { return partsOf() }, func(v Part) string { return v.Key }, func(v Part) {
 					row := ui.Row().Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						s.Height(28), s.Padding(5, t.Space2), s.Gap(t.Space2), s.Align(s.Center),
 						s.FontSize(13), s.TextColor(t.FG2), s.Radius(t.RadiusSm),
 						s.Hover(s.Background(hoverRow(t))),
@@ -413,6 +421,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					})
 				}, func() {
 					btnStyle := s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						s.Height(28), s.NoShrink(true), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
 						s.Background(t.Surface), s.TextColor(t.FG),
 						s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),

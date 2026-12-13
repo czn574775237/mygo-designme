@@ -13,7 +13,8 @@ bundled font licences.
 
 ## Version
 
-- Port: the full 55-component library, in the upstream ten sections
+- Port: the full 55-component upstream library, in its ten sections, plus two
+  gallery-only showcase cards (`answer-thread`, `everything-card`)
 - Upstream: `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`
 - MyGo: `github.com/egoist/mygo v1.0.0-beta.12` (latest beta), signals
 - Go: 1.27.3 or newer
@@ -28,10 +29,11 @@ The gallery is organized the way upstream's library is:
 
 - a category menu for Conversation, Agent status, Review and approve, Sources
   and output, Workspace, Charts and tables, Dates, Forms and inputs,
-  Collaboration and Product;
+  Collaboration, Product and Showcase;
 - each category is shown in batches of six component cards, with batch tabs;
-- `Open` shows one component on its own, scaled to fill the preview stage as
-  the window grows; the sidebar jumps between components and categories;
+- `Open` shows one component on its own, grown to fill the preview stage
+  (capped at 1.8x, never below 1:1) and labelled with its zoom; the stage lists
+  the rest of the section for jumping;
 - the header switches Blueprint / Soft / Studio and light / dark, and the
   whole gallery rebuilds from signals when either changes.
 
@@ -88,7 +90,9 @@ themes and rejects untracked signal reads.
 
 ## Scope
 
-The 55 components are the upstream library listed in
-`bydesignme/designme-dev/llms.txt` at the pinned commit. Templates (Sales CRM,
+The 55 upstream components are the library listed in
+`bydesignme/designme-dev/llms.txt` at the pinned commit. `answer-thread` and
+`everything-card` are gallery-only compositions with no upstream original; each
+says so in its `parity.md`. Templates (Sales CRM,
 workflow editor, whiteboard) are separate upstream pages and are not part of
 this component library port.

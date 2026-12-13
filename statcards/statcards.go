@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -121,6 +122,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							period.Set(i)
 						}).Style(s.Of(
 							s.Height(26), s.Padding(0, 9), s.Radius(t.RadiusField), s.FontSize(12),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							s.Dynamic(func() s.Attr {
 								if at() == i {
 									return s.Of(s.Background(t.Surface), s.TextColor(t.FG), t.ShadowAttr())
@@ -186,6 +188,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							}
 							chip := ui.Box().Style(s.Of(
 								s.Padding(1, 5), s.Radius(t.RadiusTag), s.FontSize(10), s.NoWrap(true),
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							))
 							if good {
 								chip.Style(s.Of(s.Background(t.OKBg), s.TextColor(t.OK)))

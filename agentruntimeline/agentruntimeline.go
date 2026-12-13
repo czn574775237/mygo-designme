@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -312,7 +313,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 				for _, k := range kinds {
 					k := k
 					bar, _, _ := kindColors(t, k)
-					ui.Row().Role(ui.RoleListItem).Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
+					ui.Row().Role(ui.RoleListItem).Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+						s.Gap(6), s.Align(s.Center), s.Padding(1, 5), s.Radius(t.RadiusSm),
+						s.Hover(s.Background(t.Row)),
+					)).Children(func() {
 						ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusTiny), s.Background(bar)))
 						ui.Text(kindName(k, p.KindLabels)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
 						ui.Text(func() string {
@@ -377,7 +382,17 @@ func New(t tokens.Theme, p Props) ui.Element {
 				if i > 0 {
 					prev = p.Steps[i-1]
 				}
-				ui.Row().Style(s.Of(s.Height(32), s.Align(s.Center))).Children(func() {
+				ui.Row().Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+					s.Height(32), s.Align(s.Center), s.Margin(0, -6), s.Padding(0, 6), s.Radius(t.RadiusSm),
+					s.Hover(s.Background(t.Row)),
+					s.Dynamic(func() s.Attr {
+						if runningOf() && stateOf(t, st, timeOf(), runningOf()) == live {
+							return s.Background(alpha(t.Accent, 0.06))
+						}
+						return s.Attr{}
+					}),
+				)).Children(func() {
 					// Label column.
 					ui.Row().Style(s.Of(s.Width(176), s.NoShrink(true), s.PaddingRight(t.Space3), s.Align(s.Center))).Children(func() {
 						_, text, tint := kindColors(t, st.Kind)

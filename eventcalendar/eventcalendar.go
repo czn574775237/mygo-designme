@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -354,6 +355,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				}
 				b := ui.ButtonBase().Label(ask)
 				b.Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.Gap(6), s.Dynamic(func() s.Attr {
 						if findingSig.Get() {
 							return s.Of(
@@ -404,6 +406,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					d := dayOf(p.Week).AddDate(0, 0, idx)
 					tab := ui.ButtonBase().Label(d.Format("Monday, January 2"))
 					tab.Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						s.Grow(1), s.Basis(0), s.Height(42), s.Gap(2),
 						s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center),
 						s.Dynamic(func() s.Attr {
@@ -580,6 +583,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 				return
 			}
 			card := ui.Column().Style(s.Of(
+				ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+				s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 				s.Position(s.Absolute), s.Top(46), s.Right(10), s.Width(248),
 				s.Padding(12), s.Gap(8), s.Background(t.Raised),
 				s.Radius(t.RadiusLg), t.ShadowAttr(), s.ZIndex(20),
@@ -592,7 +597,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Box().Style(s.Of(s.Width(10), s.Height(10), s.Radius(t.RadiusTiny), s.Background(pair.fg)))
 					ui.Text(ev.title()).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(13.5), s.Grow(1), s.NoWrap(true)))
 					close := ui.ButtonBase().Label("Close")
-					close.Style(s.Of(s.Width(24), s.Height(24), s.Radius(t.RadiusPill), s.TextColor(t.Muted), s.Hover(s.Background(t.Row))))
+					close.Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+						s.Width(24), s.Height(24), s.Radius(t.RadiusPill), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
+					))
 					close.OnClick(closeCard)
 					close.Children(func() { ui.Icon(glyphs.Get("x", t.Style == tokens.Studio)).Style(s.Of(s.Width(12), s.Height(12))) })
 				})
@@ -625,6 +633,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						if p.OnPrepNotes != nil {
 							prep := ui.ButtonBase().Label("Prep notes")
 							prep.Style(s.Of(
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 								s.Height(28), s.Padding(0, 10), s.Gap(5), s.Radius(t.RadiusPill),
 								s.FontSize(12), s.TextColor(t.FG2),
 								s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.7), Inset: true}),
@@ -647,6 +656,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						if p.OnJoin != nil {
 							join := ui.ButtonBase().Label("Join")
 							join.Style(s.Of(
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 								s.Height(28), s.Padding(0, 12), s.Radius(t.RadiusPill),
 								s.Background(t.Accent), s.TextColor(t.OnAccent),
 								s.FontSize(12), s.Hover(s.Background(t.AccentMark)),
@@ -713,6 +723,7 @@ func eventBlock(t tokens.Theme, p Props, e Event, selected *ui.Signal[string], s
 	}
 	b := ui.ButtonBase().Label(e.title() + ", " + tm(hourOf(e.Start)) + " to " + tm(hourOf(e.End)))
 	b.Style(s.Of(
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})),
 		s.Position(s.Absolute), s.Left(3), s.Right(3), s.Top(top), s.Height(height),
 		s.Padding(2, 6), s.Radius(t.RadiusSm), s.Overflow(s.Clip),
 		s.Direction(s.Vertical), s.Align(s.Start), s.Justify(s.Start),

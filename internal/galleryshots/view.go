@@ -1,6 +1,8 @@
 package galleryshots
 
 import (
+	"strconv"
+
 	"github.com/czn574775237/mygo-designme/internal/catalog"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -302,21 +304,29 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
 			ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Children(func() {
 				ui.Column().Style(s.Of(
-					s.Width(stageWidth), s.Padding(28, 32),
+					s.Width(s.Fill), s.MinHeight(stageHeight()),
+					s.Padding(32, 40), s.Justify(s.Center), s.Overflow(s.Clip),
 					s.Background(t.Stage), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusLg),
 					s.Gap(14),
 					ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
 					s.Enter(s.Opacity(0), s.Y(10)),
 					s.Exit(s.Opacity(0), s.Y(6)),
 				)).Children(func() {
+					sz := ui.Current().Size().Get()
+					scale, h := stageScale(name, sz.Width, sz.Height)
 					ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))).Children(func() {
 						ui.Text("Live preview").Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted)))
 						ui.Box().Style(s.Grow(1))
-						ui.Text("actual size · drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
+						ui.Text(zoomLabel(scale) + " · drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
 					})
-					ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Selectable().Children(func() {
-						ui.Box().Style(s.Of(s.Width(440))).Children(func() {
-							entry.Demo(t)
+					ui.Box().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center))).Selectable().Children(func() {
+						ui.Box().Style(s.Of(s.Width(440*scale), s.Height(h*scale))).Children(func() {
+							ui.Box().Style(s.Of(
+								s.Width(440), s.Height(h), s.NoShrink(true), s.Scale(scale),
+								s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-h*(1-scale)/2),
+							)).Children(func() {
+								entry.Demo(t)
+							})
 						})
 					})
 				})
@@ -335,6 +345,50 @@ func pickerStyle(t tokens.Theme, selected bool) s.Attr {
 			s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent))),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)
+}
+
+// zoomLabel names the preview scale so a magnified stage is never mistaken for
+// the component's real size.
+func zoomLabel(scale float32) string {
+	if scale <= 1.001 {
+		return "actual size"
+	}
+	return strconv.FormatFloat(float64(scale), 'f', 1, 32) + "x"
+}
+
+// stageScale is how much the demo grows on the single-component stage: it fills
+// the window without shrinking below 1:1 and never past 1.8x. The returned
+// height is the demo's own visual height, so the scaled footprint is exact and
+// nothing is clipped.
+func stageScale(name string, winW, winH float32) (scale, height float32) {
+	h := previewHeights[name]
+	if h <= 0 {
+		h = 440
+	}
+	availW := winW - 248 - 2*24 - 2*40
+	availH := winH - 56 - 50 - 2*24 - 2*32 - 30 - 24
+	scale = availW / 440
+	if v := availH / h; v < scale {
+		scale = v
+	}
+	if scale > 1.8 {
+		scale = 1.8
+	}
+	if scale < 1 {
+		scale = 1
+	}
+	return scale, h
+}
+
+// stageHeight fills the window below the header and single-view bar, so the
+// render area is the page rather than a small card around a 440px demo.
+func stageHeight() float32 {
+	sz := ui.Current().Size().Get()
+	h := sz.Height - 56 - 50 - 2*24 - 28
+	if h < 560 {
+		h = 560
+	}
+	return h
 }
 
 // siblings lists the rest of the section as jump buttons, so the 1:1 stage has

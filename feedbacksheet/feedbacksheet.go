@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/czn574775237/mygo-designme/internal/lane2"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -273,6 +274,7 @@ func (v *state) thumb(label string, rating Rating, pressed func() bool, click fu
 		return t.BadBg
 	}
 	b := ui.ButtonBase().Label(label).Style(s.Of(
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		tokens.Font(t, t.WeightRegular),
 		s.Width(30), s.Height(30), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.Justify(s.Center),
@@ -310,6 +312,10 @@ func (v *state) sheet() {
 	if studio {
 		panel = s.Of(panel, s.Padding(16, 16, 0, 16), s.Gap(12))
 	}
+	panel = s.Of(panel,
+		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+	)
 	ui.Column().Style(panel).Children(func() {
 		ui.Text(v.p.Question).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
 			s.FontSize(13.5), s.TextColor(t.FG),
@@ -434,7 +440,11 @@ func (v *state) thanks() {
 	if studio {
 		icon = thanksThin
 	}
-	ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space2), s.Align(s.Center))).Role(ui.RoleStatus).Children(func() {
+	ui.Row().Style(s.Of(
+		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+		s.Width(s.Fill), s.Gap(t.Space2), s.Align(s.Center),
+	)).Role(ui.RoleStatus).Children(func() {
 		ui.Icon(icon).Style(s.Width(16), s.Height(16), s.TextColor(t.OKMark))
 		ui.Text(func() string {
 			f := v.sent.Get()
@@ -471,6 +481,7 @@ func chipStyle(t tokens.Theme, studio bool, on func() bool) s.Attr {
 		return t.AccentFG
 	}
 	return s.Of(
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		tokens.Font(t, t.WeightRegular),
 		s.Height(24), s.Padding(0, 9), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.Justify(s.Center), s.FontSize(12),
@@ -481,6 +492,7 @@ func chipStyle(t tokens.Theme, studio bool, on func() bool) s.Attr {
 
 func ghostButton(t tokens.Theme) s.Attr {
 	return s.Of(
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		tokens.Font(t, t.WeightMedium),
 		s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.Justify(s.Center), s.FontSize(12.5),
@@ -495,6 +507,7 @@ func primaryButton(t tokens.Theme) s.Attr {
 		bg, fg = t.Ink, t.OnButton
 	}
 	st := s.Of(
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		tokens.Font(t, t.WeightMedium),
 		s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill),
 		s.Align(s.Center), s.Justify(s.Center), s.FontSize(12.5),

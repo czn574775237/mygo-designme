@@ -24,6 +24,7 @@ const (
 	FormsInputs
 	Collaboration
 	Product
+	Showcase
 	categoryCount
 )
 
@@ -40,6 +41,7 @@ var categories = [categoryCount]struct {
 	{"forms", "Forms and inputs"},
 	{"collaboration", "Collaboration"},
 	{"product", "Product"},
+	{"showcase", "Showcase"},
 }
 
 // String returns the URL-friendly category slug.

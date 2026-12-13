@@ -9,6 +9,7 @@ import (
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -259,6 +260,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					p.OnResolvedChange(v)
 				}
 			}).Style(s.Of(
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 				s.Width(28), s.Height(28), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center),
 				s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
 			)).Children(func() {
@@ -288,7 +290,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 						})
 						return
 					}
-					ui.Row().Style(s.Of(s.Align(s.Start), s.Gap(0))).Children(func() {
+					ui.Row().Style(s.Of(
+						ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+						s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+						s.Align(s.Start), s.Gap(0),
+					)).Children(func() {
 						// the unbroken thin line down from the first avatar
 						ui.Box().Style(s.Of(s.Width(1), s.Height(s.Fill), s.Background(t.Line), s.MarginLeft(11.5), s.MarginTop(-2), s.MarginBottom(6)))
 						ui.Box().Style(s.Of(s.Grow(1), s.PaddingLeft(16))).Children(func() {
@@ -325,6 +331,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Send").Disabled(func() bool {
 						return strings.TrimSpace(draft.Get()) == "" && p.Chip == ""
 					}).OnClick(send).Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						s.Width(30), s.Height(30), s.MarginRight(5), s.Radius(t.RadiusPill),
 						s.Align(s.Center), s.Justify(s.Center),
 						s.Background(t.Accent), s.TextColor(t.OnAccent),
@@ -335,11 +342,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 					})
 					ui.Show(func() bool { return len(matchesOf()) > 0 }, func() {
 						ui.Column().Style(s.Of(
+							ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+							s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 							s.Position(s.Absolute), s.Left(0), s.Width(210), s.Bottom(46), s.Padding(4),
 							s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(), s.Gap(2), s.ZIndex(20),
 						)).Role(ui.RoleList).Label("Mention").Children(func() {
 							ui.For(matchesOf, func(person Person) string { return person.Handle }, func(person Person) {
 								ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(person.Name).OnClick(func() { pick(person) }).Style(s.Of(
+									ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 									s.Height(34), s.Padding(0, 8), s.Radius(t.RadiusSm), s.Gap(8), s.Align(s.Center),
 									s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 								)).Children(func() {
@@ -383,6 +393,7 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 				ui.Text(c.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
 				ui.Box().Style(s.Grow(1))
 				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Agree").Expanded(mine).OnClick(func() { agree(c.ID) }).Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.Width(24), s.Height(24), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center), s.Opacity(0), s.GroupHover(s.Opacity(1)), s.GroupFocusWithin(s.Opacity(1)),
 					s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
 				)).Children(func() {
@@ -409,6 +420,7 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 					label += ", including you"
 				}
 				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(label).Expanded(mine).OnClick(func() { agree(c.ID) }).Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.AlignSelf(s.Start), s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusPill), s.Gap(4), s.Align(s.Center),
 					s.Background(bg), s.BorderWidth(1), s.BorderColor(ring), s.TextColor(fg), s.Hover(s.Background(t.Hover)),
 				)).Children(func() {
@@ -443,6 +455,7 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 							}
 							resolve(c.ID, text)
 						}).Style(s.Of(
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							s.Height(26), s.Padding(0, 10), s.Radius(actionRadius(t)), s.FontSize(12),
 							s.Background(bg), s.TextColor(fg), s.Hover(s.Background(hover)),
 							s.When(!a.Primary, s.BorderWidth(1), s.BorderColor(t.Line)),

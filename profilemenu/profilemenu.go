@@ -247,6 +247,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							}
 							return s.Transparent
 						}), s.Hover(s.Background(t.Row)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					)).Children(func() {
 						bg, ink := lane1tokens.AvatarInk(p.User.Color)
 						ui.Box().Style(s.Of(s.Width(28), s.Height(28), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Background(bg), s.TextColor(ink))).Children(func() {
@@ -262,6 +263,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						s.Height(28), s.Padding(0, 12), s.Radius(actionRadius(t)), s.FontSize(12.5),
 						s.Background(t.Surface), s.TextColor(t.FG), s.BorderWidth(1), s.BorderColor(t.Line),
 						s.Hover(s.Background(t.Hover)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					)).Children(func() {
 						ui.Text("Sign in").Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5))
 					})
@@ -274,7 +276,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 			menu := ui.Column().Style(s.Of(
 				s.Position(s.Absolute), s.Top(76), s.Right(0), s.Width(256), s.Padding(4),
 				s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(), s.ZIndex(30), s.Gap(0),
-				motion.Reveal(t),
+				ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+				s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 			)).Role(ui.RoleMenu).Label(p.User.Name)
 			menu.Children(func() {
 				// who is signed in
@@ -350,6 +353,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 									}
 									return t.Muted
 								}),
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							)).Children(func() {
 								ui.Icon(icon(t, c.Icon, studio)).Style(s.Width(14), s.Height(14))
 							})
@@ -387,6 +391,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Close shortcuts").OnClick(func() { setShortcuts(false) }).Style(s.Of(
 						s.Width(26), s.Height(26), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center),
 						s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					)).Children(func() {
 						ui.Icon(glyphs.Get("x", studio)).Style(s.Width(13), s.Height(13))
 					})
@@ -424,6 +429,7 @@ func menuRow(t tokens.Theme) s.Attr {
 	return s.Of(
 		s.Width(s.Fill), s.MinHeight(34), s.Padding(4, 8), s.Gap(9), s.Radius(t.RadiusSm), s.Align(s.Center),
 		s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)
 }
 
