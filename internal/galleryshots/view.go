@@ -231,7 +231,7 @@ func grid(st *GalleryState, t tokens.Theme, batches [][]catalog.Entry, batch int
 }
 
 func card(t tokens.Theme, e catalog.Entry, open func()) {
-	const previewW, previewH = float32(336), float32(264)
+	const previewW, previewH = float32(320), float32(240)
 	h := previewHeights[e.Name]
 	if h <= 0 {
 		h = 440
@@ -240,12 +240,12 @@ func card(t tokens.Theme, e catalog.Entry, open func()) {
 	if w := previewW / 440; w < scale {
 		scale = w
 	}
-	if scale > 0.65 {
-		scale = 0.65
+	if scale > 0.70 {
+		scale = 0.70
 	}
 
 	ui.Column().Style(s.Of(
-		s.Width(360), s.Height(330), s.Background(t.Surface),
+		s.Width(360), s.Height(330), s.NoShrink(true), s.Background(t.Surface),
 		s.Radius(t.RadiusLg), t.ShadowAttr(), s.Overflow(s.Clip),
 		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
 		s.Enter(s.Opacity(0), s.Y(10)),
@@ -265,8 +265,14 @@ func card(t tokens.Theme, e catalog.Entry, open func()) {
 			s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Padding(10),
 			s.Align(s.Center), s.Justify(s.Center), s.Overflow(s.Clip),
 		)).Selectable().Children(func() {
-			ui.Box().Style(s.Of(s.Scale(scale), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-				e.Demo(t)
+			bh := h + 8
+			ui.Box().Style(s.Of(s.Width(440*scale), s.Height(bh*scale))).Children(func() {
+				ui.Box().Style(s.Of(
+					s.Width(440), s.Height(bh), s.NoShrink(true), s.Scale(scale),
+					s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-bh*(1-scale)/2),
+				)).Children(func() {
+					e.Demo(t)
+				})
 			})
 		})
 	})
@@ -277,6 +283,8 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 	if !ok {
 		return
 	}
+	sz := ui.Current().Size().Get()
+	scale := fitScale(name, sz.Width, sz.Height)
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(10, 20), s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Button("← " + group.Label).OnClick(func() { st.Selected.Set("") }).Style(s.Of(
@@ -296,7 +304,7 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
 			ui.Box().Style(s.Of(s.Width(s.Fill), s.MinHeight(620), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
 				ui.Column().Style(s.Of(
-					s.Width(s.Fill), s.MaxWidth(880), s.MinHeight(620), s.Padding(28, 32),
+					s.Width(s.Fill), s.MinHeight(620), s.Padding(28, 32),
 					s.Background(t.Stage), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusLg),
 					s.Gap(14),
 					ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
@@ -309,8 +317,14 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 						ui.Text("drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
 					})
 					ui.Box().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center))).Selectable().Children(func() {
-						ui.Box().Style(s.Of(s.MaxWidth(680), s.Align(s.Center))).Children(func() {
-							entry.Demo(t)
+						h := demoHeight(name) + 8
+						ui.Box().Style(s.Of(s.Width(440*scale), s.Height(h*scale))).Children(func() {
+							ui.Box().Style(s.Of(
+								s.Width(440), s.Height(h), s.NoShrink(true), s.Scale(scale),
+								s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-h*(1-scale)/2),
+							)).Children(func() {
+								entry.Demo(t)
+							})
 						})
 					})
 				})
@@ -328,6 +342,38 @@ func pickerStyle(t tokens.Theme, selected bool) s.Attr {
 			s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent))),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)
+}
+
+// demoHeight is the settled demo's own height, used to fit the single-component
+// preview stage to the window.
+func demoHeight(name string) float32 {
+	if h := previewHeights[name]; h > 0 {
+		return h
+	}
+	return 440
+}
+
+// fitScale grows the selected demo to fill the preview stage. The sidebar and
+// chrome are fixed, so the fit is computed from the window size.
+func fitScale(name string, winW, winH float32) float32 {
+	if winW <= 0 || winH <= 0 {
+		return 1
+	}
+	const sidebar, scrollPad, stagePad = float32(248), float32(24), float32(32)
+	const topChrome, stageChrome, safety = float32(161), float32(86), float32(12)
+	availW := winW - sidebar - 2*scrollPad - 2*stagePad
+	availH := winH - topChrome - 2*scrollPad - stageChrome - safety
+	scale := availW / 440
+	if h := availH / demoHeight(name); h < scale {
+		scale = h
+	}
+	if scale > 2.5 {
+		scale = 2.5
+	}
+	if scale < 0.6 {
+		scale = 0.6
+	}
+	return scale
 }
 
 func itoa(n int) string {

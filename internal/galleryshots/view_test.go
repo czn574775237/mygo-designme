@@ -78,3 +78,18 @@ func TestGalleryDeepLink(t *testing.T) {
 		t.Errorf("deep-linked title %q missing", e.Title)
 	}
 }
+
+func TestSinglePreviewScalesToWindow(t *testing.T) {
+	if got := fitScale("attachment-tray", 1440, 900); got < 1.5 || got > 2.5 {
+		t.Fatalf("1440x900 scale = %v, want a full-size preview", got)
+	}
+	if got := fitScale("attachment-tray", 1568, 900); got < 1.5 {
+		t.Fatalf("wider window scale = %v, want >= 1.5", got)
+	}
+	if got := fitScale("attachment-tray", 640, 400); got != 0.6 {
+		t.Fatalf("tiny window scale = %v, want floor 0.6", got)
+	}
+	if got := fitScale("unknown", 1440, 900); got <= 0 {
+		t.Fatalf("unknown component scale = %v", got)
+	}
+}

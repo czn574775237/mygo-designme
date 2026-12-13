@@ -30,8 +30,8 @@ The gallery is organized the way upstream's library is:
   and output, Workspace, Charts and tables, Dates, Forms and inputs,
   Collaboration and Product;
 - each category is shown in batches of six component cards, with batch tabs;
-- `Open` shows one component on its own; the sidebar jumps between components
-  and categories;
+- `Open` shows one component on its own, scaled to fill the preview stage as
+  the window grows; the sidebar jumps between components and categories;
 - the header switches Blueprint / Soft / Studio and light / dark, and the
   whole gallery rebuilds from signals when either changes.
 
