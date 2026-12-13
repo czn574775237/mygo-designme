@@ -304,7 +304,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// the reply field and its mention menu
 		ui.Box().Style(s.Of(s.Padding(0, 16, 13, 16))).Children(func() {
 			ui.Show(func() bool { return !resolved.Get() }, func() {
-				box := ui.Row().Style(s.Of(s.Position(s.Relative), s.Height(40), s.Gap(6), s.Align(s.Center), s.Radius(t.RadiusField),
+				box := ui.Row().Style(s.Of(s.Position(s.Relative), s.Height(40), s.Padding(0, 9), s.Gap(6), s.Align(s.Center), s.Radius(t.RadiusField),
 					s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(t.FieldLine), s.FocusWithin(s.BorderColor(t.FieldLineStrong))))
 				box.Children(func() {
 					if p.Chip != "" {

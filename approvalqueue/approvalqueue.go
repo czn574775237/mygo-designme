@@ -280,10 +280,12 @@ func approve(t tokens.Theme, studio bool, r Run, fn func(string)) {
 	if studio {
 		hover = t.FG2
 	}
-	ui.Button("Approve").Style(tokens.Font(t, t.WeightMedium)).Label("Approve " + r.Title).OnClick(func() { fn(r.ID) }).Style(s.Of(
+	ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label("Approve " + r.Title).OnClick(func() { fn(r.ID) }).Style(s.Of(
 		s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
 		s.Background(bg), s.TextColor(fg), s.Hover(s.Background(hover)),
-	))
+	)).Children(func() {
+		ui.Text("Approve").Style(tokens.Font(t, t.WeightMedium))
+	})
 }
 
 func action(t tokens.Theme, studio bool, label string, r Run, fn func(string)) {

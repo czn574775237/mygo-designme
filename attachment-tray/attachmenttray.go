@@ -288,7 +288,7 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 	row := ui.Row().Style(s.Of(
 		s.Width(s.Fill), s.Position(s.Relative),
 		ui.Animate(motion.Transition(t, "slow", ui.Transition{Opacity: true, Pose: true})),
-		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0)),
+		s.Exit(s.Opacity(0)),
 	))
 	if studio {
 		row.Style(s.Of(s.Padding(10, 0), s.Gap(12)))

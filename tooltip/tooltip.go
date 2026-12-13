@@ -241,6 +241,7 @@ func tipOverlay(t tokens.Theme, studio bool, text, key string) {
 		s.Padding(6, 9), s.Radius(t.RadiusSm), s.Gap(6), s.Align(s.Center),
 		s.Background(bg), s.TextColor(fg), s.Shadow(shadow),
 		tokens.Font(t, t.WeightRegular), s.FontSize(12), s.LineHeight(1.35),
+		motion.Reveal(t),
 	)).Role(ui.RoleTooltip).Children(func() {
 		ui.Text(text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(fg), s.NoWrap(true)))
 		if key != "" {
@@ -323,6 +324,7 @@ func cardOverlay(t tokens.Theme, studio bool, person Person) {
 		s.Position(s.Absolute), s.Top(40), s.Left(left), s.Width(w), s.Padding(pad),
 		s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(),
 		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+		motion.Reveal(t),
 	)).Children(func() {
 		ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Box().Style(s.Of(

@@ -203,6 +203,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					src := p.Sources[i]
 					card := ui.Box().Style(t.CardStyle()).Style(s.Of(
 						s.Width(290), s.Padding(t.Space4), s.Gap(0),
+						motion.Reveal(t),
 					)).Role(ui.RoleDialog).Label("Source")
 					card.Children(func() {
 						header := ui.Box().Style(s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(t.Space2)))

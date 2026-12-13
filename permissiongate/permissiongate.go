@@ -383,9 +383,11 @@ func footer(t tokens.Theme, p Props, studio, single bool, keysOf func() []string
 				})))
 			})
 			ui.Box().Style(s.Grow(1))
-			ui.Button(p.DeclineLabel).Style(tokens.Font(t, t.WeightRegular)).Label(p.DeclineLabel).OnClick(decline).Style(s.Of(
+			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(p.DeclineLabel).OnClick(decline).Style(s.Of(
 				s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG2), s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
-			))
+			)).Children(func() {
+				ui.Text(p.DeclineLabel).Style(tokens.Font(t, t.WeightRegular))
+			})
 			label := func() string {
 				n := len(keysOf())
 				if n == 0 {
@@ -397,9 +399,12 @@ func footer(t tokens.Theme, p Props, studio, single bool, keysOf func() []string
 				return "Allow " + strconv.Itoa(n) + " " + word(n)
 			}
 			bg, fg := lane1tokens.Primary(t)
-			ok := ui.Button(label).Style(tokens.Font(t, t.WeightMedium)).Label(label).OnClick(func() { allow(keysOf()) }).Style(s.Of(
+			ok := ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(label).OnClick(func() { allow(keysOf()) }).Style(s.Of(
 				s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.Background(bg), s.TextColor(fg),
-			))
+				s.Hover(s.Background(bg), s.TextColor(fg)), s.Pressed(s.Background(bg)),
+			)).Children(func() {
+				ui.Text(label).Style(tokens.Font(t, t.WeightMedium))
+			})
 			ok.Disabled(func() bool { return len(keysOf()) == 0 })
 		})
 		ui.Show(openSig, func() {
@@ -484,9 +489,12 @@ func answered(t tokens.Theme, p Props, studio, ok bool, workSig *ui.Signal[bool]
 		if !ok {
 			label = "Undo"
 		}
-		ui.Button(label).Style(tokens.Font(t, t.WeightRegular)).Label(label).OnClick(action).Style(s.Of(
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(label).OnClick(action).Style(s.Of(
 			s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG), s.Background(t.Surface), lane1tokens.OnTint(t),
-		))
+			s.Hover(s.Background(t.Surface), s.TextColor(t.FG)),
+		)).Children(func() {
+			ui.Text(label).Style(tokens.Font(t, t.WeightRegular))
+		})
 	})
 	if studio && !p.Bare {
 		summary := p.DeclinedSummary

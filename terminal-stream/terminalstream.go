@@ -429,7 +429,14 @@ func edit(t tokens.Theme, e Entry, l Labels, studio bool) {
 			if e.Status == Running || e.Status == Stopped {
 				ui.Text(l.Stopped).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 			} else {
-				ui.Text(fmt.Sprintf("+%d −%d", e.Added, e.Removed)).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
+				ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
+					ui.Text(fmt.Sprintf("+%d", e.Added)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(12), s.TextColor(t.OKMark), s.FontFeatures("tnum"),
+					))
+					ui.Text(fmt.Sprintf("−%d", e.Removed)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(12), s.TextColor(t.BadMark), s.FontFeatures("tnum"),
+					))
+				})
 			}
 		})
 		ui.Column().Style(s.Of(

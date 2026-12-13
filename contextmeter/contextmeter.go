@@ -422,20 +422,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 						btnStyle = s.Of(btnStyle, s.Radius(0))
 					}
 					if studio {
-						btnStyle = s.Of(btnStyle, s.Background(t.Ink), s.TextColor(t.OnInk), s.BorderWidth(0))
+						btnStyle = s.Of(btnStyle, s.Background(t.Ink), s.TextColor(t.OnInk), s.BorderWidth(0),
+							s.Hover(s.Background(t.FG2), s.TextColor(t.OnInk)))
 					}
 					btnStyle = s.Of(btnStyle, s.Dynamic(func() s.Attr {
 						if p.tone() == Warn {
-							return s.Of(s.Background(alpha(t.WarnBg, 0.45)), s.TextColor(t.Warn), s.BorderWidth(0))
+							return s.Of(s.Background(alpha(t.WarnBg, 0.45)), s.TextColor(t.Warn), s.BorderWidth(0),
+								s.Hover(s.Background(t.WarnBg), s.TextColor(t.Warn)))
 						}
 						return s.Of()
 					}))
-					ui.Button(func() string {
+					labelOf := func() string {
 						if p.compacted() {
 							return "Undo"
 						}
 						return "Compact"
-					}).Style(tokens.Font(t, t.WeightMedium)).Style(btnStyle).OnClick(compact)
+					}
+					btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(labelOf).Style(btnStyle).OnClick(compact)
+					btn.Children(func() { ui.Text(labelOf).Style(tokens.Font(t, t.WeightMedium)) })
 				})
 			})
 		})

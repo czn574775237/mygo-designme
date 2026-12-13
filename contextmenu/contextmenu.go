@@ -172,6 +172,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			if p.OnSelect != nil {
 				p.OnSelect(it.Key, it)
 			}
+			close()
 			return
 		}
 		if it.ConfirmLabel != "" && asked.Peek() != it.Key {
@@ -185,6 +186,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			if p.OnSelect != nil {
 				p.OnSelect(it.Key, it)
 			}
+			close()
 			return
 		}
 		close()
@@ -213,12 +215,6 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root := ui.Box().Style(s.Of(
 		s.Width(s.Fill), s.MaxWidth(rootW), s.Position(s.Relative),
 		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
-		s.MinHeight(func() float32 {
-			if openSig.Get() {
-				return 408
-			}
-			return 0
-		}),
 	)).Role(ui.RoleGroup).Label("Reply actions").OnKey(func(k ui.KeyEvent) bool {
 		if k.Key == ui.KeyEscape && openSig.Peek() {
 			close()

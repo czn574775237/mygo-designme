@@ -460,7 +460,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 			} else {
 				btnStyle = s.Of(btnStyle, s.Radius(t.RadiusPill))
 			}
-			btn := ui.Button(actionLabelOf(p, statusOf)).Style(tokens.Font(t, t.WeightMedium)).Style(btnStyle)
+			btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(actionLabelOf(p, statusOf)).Style(btnStyle)
+			btn.Children(func() {
+				ui.Text(actionLabelOf(p, statusOf)).Style(tokens.Font(t, t.WeightMedium))
+			})
 			btn.Style(s.Dynamic(func() s.Attr {
 				line := statusOf() == Running || statusOf() == Stopped
 				if !line {

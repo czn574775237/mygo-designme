@@ -198,6 +198,9 @@ func turnView(t tokens.Theme, p Props, turn AnswerTurn, index int) {
 		}
 		if done {
 			answerActions(t, p, turn, index, picks)
+			if len(turn.Sources) > 0 {
+				sourcesPanel(t, turn.Sources, p, picks)
+			}
 		}
 	})
 	// Follow-ups sit under the last answer, once the thread has a done turn.
@@ -371,7 +374,7 @@ func paragraph(t tokens.Theme, p Props, par string, turn AnswerTurn, done bool, 
 
 func citeChip(t tokens.Theme, n int, done bool, picks *pickState, tip string) {
 	chip := ui.Box().Style(s.Of(
-		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(0, 2),
+		s.MinWidth(15), s.Height(15), s.Padding(0, 3), s.Margin(0, 1),
 		s.Radius(t.RadiusTiny), s.Align(s.Center), s.Justify(s.Center),
 		s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 		s.Dynamic(func() s.Attr {
@@ -537,12 +540,19 @@ func sourcesButton(t tokens.Theme, sources []AnswerSource, p Props, picks *pickS
 				ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true})),
 			))
 		})
-		ui.Show(open, func() {
-			ui.Box().Style(s.Of(s.MarginX(-8), s.Gap(2), s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)))).Children(func() {
-				for _, src := range sources {
-					sourceRow(t, src, p, picks)
-				}
-			})
+	})
+}
+
+func sourcesPanel(t tokens.Theme, sources []AnswerSource, p Props, picks *pickState) {
+	ui.Show(picks.listOpen, func() {
+		ui.Box().Style(s.Of(
+			s.Width(s.Fill), s.Gap(2), s.MarginX(-8),
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+			s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
+		)).Children(func() {
+			for _, src := range sources {
+				sourceRow(t, src, p, picks)
+			}
 		})
 	})
 }

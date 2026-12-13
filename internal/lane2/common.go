@@ -80,6 +80,7 @@ func Ghost(t tokens.Theme) (s.Color, s.Color) {
 func Bubble(t tokens.Theme, text string) {
 	ui.Box().Style(s.Of(
 		s.MaxWidth(374), s.Align(s.End), s.Background(t.Hover),
+		s.Margin(0, 0, 0, s.AutoMargin),
 		s.Radius(t.RadiusCard), s.Padding(9, 13),
 		tokens.Font(t, t.WeightRegular), s.FontSize(14), s.LineHeight(1.45),
 		s.TextColor(t.FG),

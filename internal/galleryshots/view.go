@@ -2,6 +2,7 @@ package galleryshots
 
 import (
 	"github.com/czn574775237/mygo-designme/internal/catalog"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -143,7 +144,10 @@ func sidebar(st *GalleryState, t tokens.Theme, k galleryKey, group catalog.Group
 				s.Radius(t.RadiusSm), s.FontSize(13), s.TextColor(t.FG2),
 				s.Background(s.Transparent), s.Justify(s.SpaceBetween),
 				s.Hover(s.Background(t.Row)),
-				s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+				s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent),
+					s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent)),
+					s.Pressed(s.Background(t.Accent))),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 			)).Children(func() {
 				ui.Text(cat.Label)
 				count := t.Muted
@@ -167,7 +171,9 @@ func sidebar(st *GalleryState, t tokens.Theme, k galleryKey, group catalog.Group
 				s.Radius(t.RadiusSm), s.FontSize(12.5), s.TextColor(t.FG2),
 				s.Background(s.Transparent), s.Justify(s.Start),
 				s.Hover(s.Background(t.Row)),
-				s.When(active, s.Background(t.Wash), s.TextColor(t.FG)),
+				s.When(active, s.Background(t.Wash), s.TextColor(t.FG),
+					s.Hover(s.Background(t.Wash), s.TextColor(t.FG))),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 			)).Children(func() {
 				ui.Text(entry.Name).Style(s.Of(s.FontSize(12.5), s.TextColor(t.FG2)))
 			})
@@ -194,7 +200,9 @@ func mainPane(st *GalleryState, t tokens.Theme, k galleryKey, group catalog.Grou
 				}).Style(s.Of(
 					s.Height(30), s.Padding(0, 12), s.Radius(t.RadiusPill), s.FontSize(12),
 					s.TextColor(t.FG2), s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
-					s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+					s.When(active, s.Background(t.Accent), s.TextColor(t.OnAccent),
+						s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent))),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 				))
 			}
 		})
@@ -223,27 +231,43 @@ func grid(st *GalleryState, t tokens.Theme, batches [][]catalog.Entry, batch int
 }
 
 func card(t tokens.Theme, e catalog.Entry, open func()) {
+	const previewW, previewH = float32(336), float32(264)
+	h := previewHeights[e.Name]
+	if h <= 0 {
+		h = 440
+	}
+	scale := previewH / h
+	if w := previewW / 440; w < scale {
+		scale = w
+	}
+	if scale > 0.65 {
+		scale = 0.65
+	}
+
 	ui.Column().Style(s.Of(
-		s.Width(520), s.Height(560), s.Background(t.Surface),
+		s.Width(360), s.Height(330), s.Background(t.Surface),
 		s.Radius(t.RadiusLg), t.ShadowAttr(), s.Overflow(s.Clip),
+		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+		s.Enter(s.Opacity(0), s.Y(10)),
+		s.Exit(s.Opacity(0), s.Y(6)),
 	)).Children(func() {
 		ui.Row().Style(s.Of(
-			s.Width(s.Fill), s.Height(46), s.Padding(0, 14), s.Gap(8), s.Align(s.Center),
+			s.Width(s.Fill), s.Height(42), s.Padding(0, 12), s.Gap(6), s.Align(s.Center),
 			s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
 		)).Children(func() {
-			ui.Text(e.Title).Style(s.Of(s.FontSize(13), s.FontWeight(s.Weight(600)), s.TextColor(t.FG)))
-			ui.Box().Style(s.Grow(1))
-			ui.Text(e.Name).Style(s.Of(s.Font(t.Mono), s.FontSize(10.5), s.TextColor(t.Muted)))
+			ui.Text(e.Title).Style(s.Of(s.FontSize(12.5), s.FontWeight(s.Weight(600)), s.TextColor(t.FG), s.Grow(1), s.NoWrap(true), s.MaxLines(1)))
 			ui.Button("Open").OnClick(open).Style(s.Of(
-				s.Height(26), s.Padding(0, 10), s.Radius(t.RadiusPill), s.FontSize(11.5),
+				s.Height(24), s.Padding(0, 9), s.Radius(t.RadiusPill), s.FontSize(11),
 				s.Background(t.Wash), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
 			))
 		})
 		ui.Box().Style(s.Of(
-			s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Padding(16),
+			s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Padding(10),
 			s.Align(s.Center), s.Justify(s.Center), s.Overflow(s.Clip),
-		)).Children(func() {
-			e.Demo(t)
+		)).Selectable().Children(func() {
+			ui.Box().Style(s.Of(s.Scale(scale), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				e.Demo(t)
+			})
 		})
 	})
 }
@@ -270,9 +294,25 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 			))
 		})
 		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
-			ui.Box().Style(s.Of(s.Width(s.Fill), s.MinHeight(600), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-				ui.Box().Style(s.Of(s.MaxWidth(680), s.Align(s.Center))).Children(func() {
-					entry.Demo(t)
+			ui.Box().Style(s.Of(s.Width(s.Fill), s.MinHeight(620), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				ui.Column().Style(s.Of(
+					s.Width(s.Fill), s.MaxWidth(880), s.MinHeight(620), s.Padding(28, 32),
+					s.Background(t.Stage), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusLg),
+					s.Gap(14),
+					ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+					s.Enter(s.Opacity(0), s.Y(10)),
+					s.Exit(s.Opacity(0), s.Y(6)),
+				)).Children(func() {
+					ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))).Children(func() {
+						ui.Text("Live preview").Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted)))
+						ui.Box().Style(s.Grow(1))
+						ui.Text("drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
+					})
+					ui.Box().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center))).Selectable().Children(func() {
+						ui.Box().Style(s.Of(s.MaxWidth(680), s.Align(s.Center))).Children(func() {
+							entry.Demo(t)
+						})
+					})
 				})
 			})
 		})
@@ -284,7 +324,9 @@ func pickerStyle(t tokens.Theme, selected bool) s.Attr {
 		s.Height(30), s.Padding(0, 11), s.Radius(t.RadiusPill),
 		s.FontSize(12), s.TextColor(t.FG2),
 		s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
-		s.When(selected, s.Background(t.Accent), s.TextColor(t.OnAccent)),
+		s.When(selected, s.Background(t.Accent), s.TextColor(t.OnAccent),
+			s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent))),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)
 }
 

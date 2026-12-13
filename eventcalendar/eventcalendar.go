@@ -541,7 +541,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							}
 							sort.SliceStable(list, func(a, b int) bool { return list[a].Start.Before(list[b].Start) })
 							for _, e := range list {
-								eventBlock(t, p, e, selectEvent, unit)
+								eventBlock(t, p, e, selectedSig, selectEvent, unit)
 							}
 							for si, sg := range suggestionsSig.Get() {
 								if sameDay(sg.Start, day) {
@@ -701,7 +701,7 @@ func addEvent(t tokens.Theme, p Props, eventsSig *ui.Signal[[]Event], selectedSi
 	}
 }
 
-func eventBlock(t tokens.Theme, p Props, e Event, selectEvent func(string), unit float32) {
+func eventBlock(t tokens.Theme, p Props, e Event, selected *ui.Signal[string], selectEvent func(string), unit float32) {
 	pair := toneColors(t, e.Tone)
 	top := float32(hourOf(e.Start)-float64(p.StartHour)) * unit
 	height := float32(hourOf(e.End)-hourOf(e.Start)) * unit
@@ -718,13 +718,32 @@ func eventBlock(t tokens.Theme, p Props, e Event, selectEvent func(string), unit
 		s.Direction(s.Vertical), s.Align(s.Start), s.Justify(s.Start),
 		s.Background(pair.bg), s.TextColor(pair.fg), s.FontSize(11),
 		s.BorderWidth(0, 0, 0, 2), s.BorderColor(pair.fg),
-		s.Hover(s.Background(tokens.Mix(pair.bg, pair.fg, 0.12))),
+		s.Hover(s.Background(tokens.Mix(pair.fg, pair.bg, 0.12))),
+		s.Dynamic(func() s.Attr {
+			if selected.Get() == e.ID {
+				return s.Shadow(s.BoxShadow{Spread: 2, Color: t.AccentMark})
+			}
+			return s.Attr{}
+		}),
 		s.ZIndex(2),
 	))
 	if t.Style == tokens.Studio {
 		b.Style(s.Of(s.BorderWidth(0), s.Radius(10), s.Padding(2, 8)))
 	}
-	b.OnClick(func() { selectEvent(e.ID) })
+	b.OnClick(func() {
+		if selected.Peek() == e.ID {
+			selectEvent("")
+			return
+		}
+		selectEvent(e.ID)
+	})
+	b.OnKey(func(k ui.KeyEvent) bool {
+		if k.Key == ui.KeyEscape && selected.Peek() == e.ID {
+			selectEvent("")
+			return true
+		}
+		return false
+	})
 	b.Children(func() {
 		ui.Text(e.title()).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(11.5), s.NoWrap(true), s.MaxLines(1)))
 		ui.Text(tm(hourOf(e.Start)) + " – " + tm(hourOf(e.End))).Style(s.Of(

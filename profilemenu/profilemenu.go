@@ -274,8 +274,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			menu := ui.Column().Style(s.Of(
 				s.Position(s.Absolute), s.Top(76), s.Right(0), s.Width(256), s.Padding(4),
 				s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(), s.ZIndex(30), s.Gap(0),
-				ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
-				s.Enter(s.Opacity(0), s.Y(-4)),
+				motion.Reveal(t),
 			)).Role(ui.RoleMenu).Label(p.User.Name)
 			menu.Children(func() {
 				// who is signed in

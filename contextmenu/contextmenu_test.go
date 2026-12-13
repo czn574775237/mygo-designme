@@ -65,6 +65,12 @@ func TestContextMenuActions(t *testing.T) {
 	if err := tt.Click("Follow replies"); err != nil {
 		t.Fatal(err)
 	}
+	if open.Get() || tt.HasText("Follow replies") {
+		t.Fatal("menu stayed open after follow")
+	}
+	if err := tt.RightClick(targetLabel); err != nil {
+		t.Fatal(err)
+	}
 	if !tt.Checked("Follow replies") {
 		t.Fatal("follow did not check")
 	}

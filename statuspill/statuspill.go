@@ -268,25 +268,29 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Box().Style(s.Grow(1))
 				})
 				if studio {
-					ui.Button(action.Label).Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
+					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
 						if action.OnClick != nil {
 							action.OnClick()
 						}
 					}).Style(s.Of(
 						s.Height(28), s.Padding(0, 12), s.Radius(actionRadius(t)), s.FontSize(13),
 						s.Background(t.Ink), s.TextColor(t.OnButton),
-						s.Hover(s.Background(t.FG2)),
-					))
+						s.Hover(s.Background(t.FG2), s.TextColor(t.OnButton)),
+					)).Children(func() {
+						ui.Text(action.Label).Style(tokens.Font(t, t.WeightRegular))
+					})
 				} else {
-					ui.Button(action.Label).Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
+					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(action.Label).OnClick(func() {
 						if action.OnClick != nil {
 							action.OnClick()
 						}
 					}).Style(s.Of(
 						s.Height(28), s.Padding(0, 14), s.Radius(actionRadius(t)), s.FontSize(13),
 						s.Background(t.Accent), s.TextColor(t.OnAccent),
-						s.Hover(s.Background(t.Accent2)),
-					))
+						s.Hover(s.Background(t.Accent2), s.TextColor(t.OnAccent)),
+					)).Children(func() {
+						ui.Text(action.Label).Style(tokens.Font(t, t.WeightRegular))
+					})
 				}
 			}
 		})

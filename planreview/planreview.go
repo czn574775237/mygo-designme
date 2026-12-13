@@ -373,31 +373,40 @@ func footer(t tokens.Theme, p Props, studio bool, phaseOf func() Phase) {
 			switch ph {
 			case Review:
 				// Ghost pill: designme.css:173,192,205 — no border upstream.
-				ui.Button("Ask for changes").Style(tokens.Font(t, t.WeightRegular)).Label("Ask for changes").OnClick(func() {
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Ask for changes").OnClick(func() {
 					if p.OnRequestChanges != nil {
 						p.OnRequestChanges()
 					}
 				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
 					s.Background(s.Transparent), s.BorderWidth(0), s.TextColor(t.FG2),
 					s.Hover(s.Background(t.Row)),
-					s.Disabled(s.Background(s.Transparent), s.TextColor(t.Disabled))))
-				ui.Button("Approve plan").Style(tokens.Font(t, t.WeightMedium)).Label("Approve plan").OnClick(func() {
+					s.Disabled(s.Background(s.Transparent), s.TextColor(t.Disabled)))).Children(func() {
+					ui.Text("Ask for changes").Style(tokens.Font(t, t.WeightRegular))
+				})
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label("Approve plan").OnClick(func() {
 					if p.OnApprove != nil {
 						p.OnApprove()
 					}
-				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.Background(bg), s.TextColor(fg)))
+				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.Background(bg), s.TextColor(fg),
+					s.Hover(s.Background(bg), s.TextColor(fg)), s.Pressed(s.Background(bg)))).Children(func() {
+					ui.Text("Approve plan").Style(tokens.Font(t, t.WeightMedium))
+				})
 			case Running:
-				ui.Button("Stop").Style(tokens.Font(t, t.WeightRegular)).Label("Stop").OnClick(func() {
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Stop").OnClick(func() {
 					if p.OnStop != nil {
 						p.OnStop()
 					}
-				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG2), s.Hover(s.Background(t.Row))))
+				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)))).Children(func() {
+					ui.Text("Stop").Style(tokens.Font(t, t.WeightRegular))
+				})
 			case DoneP:
-				ui.Button("See changes").Style(tokens.Font(t, t.WeightRegular)).Label("See changes").OnClick(func() {
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("See changes").OnClick(func() {
 					if p.OnSeeChanges != nil {
 						p.OnSeeChanges()
 					}
-				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG), s.Background(t.Surface), lane1tokens.OnTint(t)))
+				}).Style(s.Of(s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG), s.Background(t.Surface), lane1tokens.OnTint(t))).Children(func() {
+					ui.Text("See changes").Style(tokens.Font(t, t.WeightRegular))
+				})
 			}
 		})
 	})
