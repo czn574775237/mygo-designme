@@ -373,8 +373,13 @@ func paragraph(t tokens.Theme, p Props, par string, turn AnswerTurn, done bool, 
 }
 
 func citeChip(t tokens.Theme, n int, done bool, picks *pickState, tip string) {
+	// 17px box top-aligned in the line, the way CSS's vertical-align: super
+	// raises a chip after a word (live-answer.css:27): it sits above the
+	// baseline rather than centred on the line. Alignment, not a paint
+	// offset, so the chip's box is where it draws.
 	chip := ui.Box().Style(s.Of(
-		s.MinWidth(15), s.Height(15), s.Padding(0, 3), s.Margin(0, 1),
+		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(0, 2),
+		s.AlignSelf(s.Start),
 		s.Radius(t.RadiusTiny), s.Align(s.Center), s.Justify(s.Center),
 		s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 		s.Dynamic(func() s.Attr {
@@ -508,19 +513,22 @@ func sourcesButton(t tokens.Theme, sources []AnswerSource, p Props, picks *pickS
 					st := s.Of(
 						s.Width(18), s.Height(18), s.Radius(t.RadiusTiny),
 						s.Align(s.Center), s.Justify(s.Center),
-						s.FontSize(9.5), s.FontWeight(t.WeightMedium), s.TextColor(s.Hex("#ffffff")),
+						s.Background(badgeColor(src.Color)),
 					)
+					color := s.Hex("#ffffff")
 					if t.Style == tokens.Studio {
 						st = s.Of(
 							s.Width(18), s.Height(18), s.Radius(t.RadiusTiny),
 							s.Align(s.Center), s.Justify(s.Center),
-							s.FontSize(9.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG2),
 							s.Background(t.Chip), s.BorderWidth(1), s.BorderColor(t.Hair),
 						)
-					} else {
-						st = s.Of(st, s.Background(badgeColor(src.Color)))
+						color = t.FG2
 					}
-					ui.Text(mark).Style(tokens.Font(t, t.WeightMedium)).Style(st)
+					ui.Box().Style(st).Children(func() {
+						ui.Text(mark).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+							s.FontSize(9.5), s.TextColor(color),
+						))
+					})
 				}
 			})
 			ui.Text(strconv.Itoa(len(sources)) + " " + func() string {
@@ -580,16 +588,28 @@ func sourceRow(t tokens.Theme, src AnswerSource, p Props, picks *pickState) {
 		}),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)).Children(func() {
-		ui.Text(strconv.Itoa(src.N)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-			s.Width(17), s.Height(17), s.Radius(t.RadiusTiny), s.Align(s.Center), s.Justify(s.Center),
-			s.FontSize(10.5), s.Background(t.Hover), s.TextColor(t.FG2),
+		// The digit centers in a Box: Align and Justify on a Text do not
+		// move its glyphs, which stay at the text's start.
+		ui.Box().Style(s.Of(
+			s.Width(17), s.Height(17), s.Radius(t.RadiusTiny),
+			s.Align(s.Center), s.Justify(s.Center), s.Background(t.Hover),
 			s.Dynamic(func() s.Attr {
 				if picks.isOn(src.N) {
-					return s.Of(s.Background(t.AccentBG), s.TextColor(t.AccentFG))
+					return s.Background(t.AccentBG)
 				}
 				return s.Attr{}
 			}),
-		))
+		)).Children(func() {
+			ui.Text(strconv.Itoa(src.N)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+				s.FontSize(10.5), s.LineHeight(1), s.TextColor(t.FG2),
+				s.Dynamic(func() s.Attr {
+					if picks.isOn(src.N) {
+						return s.TextColor(t.AccentFG)
+					}
+					return s.Attr{}
+				}),
+			))
+		})
 		ui.Text(src.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13))
 		ui.Text(src.Detail).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.FontSize(12), s.TextColor(t.Muted), s.Grow(1), s.MaxLines(1),

@@ -31,9 +31,10 @@ The gallery is organized the way upstream's library is:
   and output, Workspace, Charts and tables, Dates, Forms and inputs,
   Collaboration, Product and Showcase;
 - each category is shown in batches of six component cards, with batch tabs;
-- `Open` shows one component on its own, grown to fill the preview stage
-  (capped at 1.8x, never below 1:1) and labelled with its zoom; the stage lists
-  the rest of the section for jumping;
+- `Open` shows one component on its own at its natural 1:1 size, hugging the
+  demo's 440px width and growing with its height, so type, icons and popovers
+  keep the component's real proportions; the stage lists the rest of the
+  section for jumping;
 - the header switches Blueprint / Soft / Studio and light / dark, and the
   whole gallery rebuilds from signals when either changes.
 

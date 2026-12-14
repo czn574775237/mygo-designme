@@ -1,8 +1,6 @@
 package galleryshots
 
 import (
-	"strconv"
-
 	"github.com/czn574775237/mygo-designme/internal/catalog"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -222,17 +220,30 @@ func grid(st *GalleryState, t tokens.Theme, batches [][]catalog.Entry, batch int
 		return
 	}
 	entries := batches[batch]
+	// DynamicOn remakes this pane whole on every change, and a remake skips
+	// the Enter pose: turn a signal over on the next frame so the cards ease
+	// in from the new build itself.
+	appear := ui.NewSignal(false)
+	first := true
+	ui.OnFrame(func(ui.Frame) bool {
+		if first {
+			first = false
+			return true
+		}
+		appear.Set(true)
+		return false
+	})
 	ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(20))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(16), s.Wrap(true), s.Align(s.Start))).Children(func() {
 			for _, e := range entries {
 				entry := e
-				card(t, entry, func() { st.Selected.Set(entry.Name) })
+				card(t, entry, appear, func() { st.Selected.Set(entry.Name) })
 			}
 		})
 	})
 }
 
-func card(t tokens.Theme, e catalog.Entry, open func()) {
+func card(t tokens.Theme, e catalog.Entry, appear *ui.Signal[bool], open func()) {
 	const previewW, previewH = float32(320), float32(240)
 	h := previewHeights[e.Name]
 	if h <= 0 {
@@ -250,8 +261,12 @@ func card(t tokens.Theme, e catalog.Entry, open func()) {
 		s.Width(360), s.Height(330), s.NoShrink(true), s.Background(t.Surface),
 		s.Radius(t.RadiusLg), t.ShadowAttr(), s.Overflow(s.Clip),
 		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-		s.Enter(s.Opacity(0), s.Y(10)),
-		s.Exit(s.Opacity(0), s.Y(6)),
+		s.Dynamic(func() s.Attr {
+			if appear.Get() {
+				return s.Attr{}
+			}
+			return s.Of(s.Opacity(0), s.Y(10))
+		}),
 	)).Children(func() {
 		ui.Row().Style(s.Of(
 			s.Width(s.Fill), s.Height(42), s.Padding(0, 12), s.Gap(6), s.Align(s.Center),
@@ -269,10 +284,14 @@ func card(t tokens.Theme, e catalog.Entry, open func()) {
 		)).Selectable().Children(func() {
 			bh := h + 8
 			ui.Box().Style(s.Of(s.Width(440*scale), s.Height(bh*scale))).Children(func() {
+				// Cache rasterizes the demo at the preview's scale: glyphs
+				// rasterize at a transform's scale (rasterscale), but an
+				// icon's mask is made for the layout's size, so as it is it
+				// would show a 0.7x mask stretched, soft.
 				ui.Box().Style(s.Of(
 					s.Width(440), s.Height(bh), s.NoShrink(true), s.Scale(scale),
 					s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-bh*(1-scale)/2),
-				)).Children(func() {
+				)).Cache().Children(func() {
 					e.Demo(t)
 				})
 			})
@@ -285,6 +304,18 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 	if !ok {
 		return
 	}
+	// As the cards: the stage is remade by DynamicOn rather than entering,
+	// so ease it in from a signal turned over on the next frame.
+	appear := ui.NewSignal(false)
+	first := true
+	ui.OnFrame(func(ui.Frame) bool {
+		if first {
+			first = false
+			return true
+		}
+		appear.Set(true)
+		return false
+	})
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.MinHeight(0))).Children(func() {
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(10, 20), s.Gap(10), s.Align(s.Center))).Children(func() {
 			ui.Button("← " + group.Label).OnClick(func() { st.Selected.Set("") }).Style(s.Of(
@@ -304,29 +335,25 @@ func single(st *GalleryState, t tokens.Theme, name string, group catalog.Group) 
 		ui.ScrollView().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Padding(24))).Children(func() {
 			ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Children(func() {
 				ui.Column().Style(s.Of(
-					s.Width(s.Fill), s.MinHeight(stageHeight()),
-					s.Padding(32, 40), s.Justify(s.Center), s.Overflow(s.Clip),
+					s.Width(stageWidth), s.Padding(28, 32),
 					s.Background(t.Stage), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusLg),
 					s.Gap(14),
 					ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-					s.Enter(s.Opacity(0), s.Y(10)),
-					s.Exit(s.Opacity(0), s.Y(6)),
+					s.Dynamic(func() s.Attr {
+						if appear.Get() {
+							return s.Attr{}
+						}
+						return s.Of(s.Opacity(0), s.Y(10))
+					}),
 				)).Children(func() {
-					sz := ui.Current().Size().Get()
-					scale, h := stageScale(name, sz.Width, sz.Height)
 					ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(8))).Children(func() {
 						ui.Text("Live preview").Style(s.Of(s.FontSize(11), s.FontWeight(600), s.TextColor(t.Muted)))
 						ui.Box().Style(s.Grow(1))
-						ui.Text(zoomLabel(scale) + " · drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
+						ui.Text("actual size · drag over text to select").Style(s.Of(s.FontSize(11), s.TextColor(t.Faint)))
 					})
-					ui.Box().Style(s.Of(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center))).Selectable().Children(func() {
-						ui.Box().Style(s.Of(s.Width(440*scale), s.Height(h*scale))).Children(func() {
-							ui.Box().Style(s.Of(
-								s.Width(440), s.Height(h), s.NoShrink(true), s.Scale(scale),
-								s.MarginLeft(-440*(1-scale)/2), s.MarginTop(-h*(1-scale)/2),
-							)).Children(func() {
-								entry.Demo(t)
-							})
+					ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Selectable().Children(func() {
+						ui.Box().Style(s.Of(s.Width(440))).Children(func() {
+							entry.Demo(t)
 						})
 					})
 				})
@@ -345,50 +372,6 @@ func pickerStyle(t tokens.Theme, selected bool) s.Attr {
 			s.Hover(s.Background(t.Accent), s.TextColor(t.OnAccent))),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)
-}
-
-// zoomLabel names the preview scale so a magnified stage is never mistaken for
-// the component's real size.
-func zoomLabel(scale float32) string {
-	if scale <= 1.001 {
-		return "actual size"
-	}
-	return strconv.FormatFloat(float64(scale), 'f', 1, 32) + "x"
-}
-
-// stageScale is how much the demo grows on the single-component stage: it fills
-// the window without shrinking below 1:1 and never past 1.8x. The returned
-// height is the demo's own visual height, so the scaled footprint is exact and
-// nothing is clipped.
-func stageScale(name string, winW, winH float32) (scale, height float32) {
-	h := previewHeights[name]
-	if h <= 0 {
-		h = 440
-	}
-	availW := winW - 248 - 2*24 - 2*40
-	availH := winH - 56 - 50 - 2*24 - 2*32 - 30 - 24
-	scale = availW / 440
-	if v := availH / h; v < scale {
-		scale = v
-	}
-	if scale > 1.8 {
-		scale = 1.8
-	}
-	if scale < 1 {
-		scale = 1
-	}
-	return scale, h
-}
-
-// stageHeight fills the window below the header and single-view bar, so the
-// render area is the page rather than a small card around a 440px demo.
-func stageHeight() float32 {
-	sz := ui.Current().Size().Get()
-	h := sz.Height - 56 - 50 - 2*24 - 28
-	if h < 560 {
-		h = 560
-	}
-	return h
 }
 
 // siblings lists the rest of the section as jump buttons, so the 1:1 stage has

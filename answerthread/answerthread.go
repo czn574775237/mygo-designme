@@ -381,8 +381,11 @@ func answerWord(t tokens.Theme, word string) {
 }
 
 func citationChip(t tokens.Theme, n int, hover *ui.Signal[int]) {
+	// As live-answer's chip: 17px, top-aligned in the line like CSS's
+	// vertical-align: super.
 	chip := ui.Box().Style(s.Of(
-		s.MinWidth(15), s.Height(15), s.Padding(0, 3), s.Margin(0, 1),
+		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(0, 2),
+		s.AlignSelf(s.Start),
 		s.Radius(t.RadiusTiny), s.Align(s.Center), s.Justify(s.Center),
 		s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 		s.Dynamic(func() s.Attr {

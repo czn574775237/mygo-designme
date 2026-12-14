@@ -79,27 +79,22 @@ func TestGalleryDeepLink(t *testing.T) {
 	}
 }
 
-// The single-component stage grows the demo to the window, but never below
-// 1:1 and never past 2.2x, and its footprint is the demo's own height so
-// nothing is clipped.
-func TestStageScaleFillsWindow(t *testing.T) {
-	for _, tc := range []struct {
-		w, h float32
-		min  float32
-	}{
-		{1440, 900, 1.4},
-		{1600, 1000, 1.4},
-		{1280, 800, 1.2},
-	} {
-		scale, h := stageScale("composer", tc.w, tc.h)
-		if scale < tc.min {
-			t.Fatalf("%0.fx%0.f: composer scale = %.2f, want >= %.1f", tc.w, tc.h, scale, tc.min)
+// The single-component stage renders the demo at 1:1: its pixels are the
+// port's own layout, not an enlarged copy of it.
+func TestSinglePreviewRendersAtNaturalSize(t *testing.T) {
+	const text = "Tighten the spacing on the plan cards"
+	for _, size := range [][2]float32{{1440, 900}, {1600, 1000}} {
+		st := NewGalleryState("composer")
+		tt := ui.NewTester(ViewState(st), size[0], size[1])
+		r, ok := tt.Find(text)
+		if !ok {
+			t.Fatalf("%0.fx%0.f: demo text missing: %q", size[0], size[1], tt.Texts())
 		}
-		if scale > 1.8 {
-			t.Fatalf("%0.fx%0.f: composer scale = %.2f, past the cap", tc.w, tc.h, scale)
+		if r.H < 14 || r.H > 26 {
+			t.Fatalf("%0.fx%0.f: demo text height = %.1f, want its natural size", size[0], size[1], r.H)
 		}
-		if scale*h > tc.h {
-			t.Fatalf("%0.fx%0.f: footprint %.0f taller than the window", tc.w, tc.h, scale*h)
+		if r.W > stageWidth {
+			t.Fatalf("%0.fx%0.f: demo text width = %.1f, wider than the stage %d", size[0], size[1], r.W, stageWidth)
 		}
 	}
 }
