@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "rspack build",
-    "serve": "rspack serve"
+    "serve": "rspack serve",
+    "check": "node tools/check-solid.mjs $(find src/components src/lib -name \"*.tsx\" -o -name \"*.ts\") && node tools/check-catalog.mjs",
+    "shots": "node tools/shot-solid.mjs"
   },
   "dependencies": {
     "@solidjs/web": "2.0.5",
@@ -12,7 +14,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
-    "@babel/preset-typescript": "^8.1.5",
+    "@babel/preset-typescript": "^7.29.17",
     "@rspack/cli": "^2.3.7",
     "@rspack/core": "^2.3.7",
     "@solidjs/babel-plugin": "2.0.4",

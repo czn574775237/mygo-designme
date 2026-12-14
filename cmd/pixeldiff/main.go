@@ -32,8 +32,30 @@ func main() {
 		out       = flag.String("out", "", "write the annotated diff there")
 		threshold = flag.Int("threshold", 16, "per-channel difference that counts as a mismatch")
 		align     = flag.Bool("align", true, "search the offset that best lines the two frames up")
+		aPath     = flag.String("a", "", "first PNG to compare")
+		bPath     = flag.String("b", "", "second PNG to compare")
+		aDir      = flag.String("a-dir", "", "directory of PNGs to compare")
+		bDir      = flag.String("b-dir", "", "directory holding the matching PNGs")
+		maxBad    = flag.Float64("max", 100, "fail when a comparison exceeds this mismatch percentage")
 	)
 	flag.Parse()
+
+	if *aPath != "" || *bPath != "" {
+		if *aPath == "" || *bPath == "" {
+			fmt.Fprintln(os.Stderr, "need both -a and -b")
+			os.Exit(2)
+		}
+		comparePair(*aPath, *bPath, *threshold, *align, *maxBad, false)
+		return
+	}
+	if *aDir != "" || *bDir != "" {
+		if *aDir == "" || *bDir == "" {
+			fmt.Fprintln(os.Stderr, "need both -a-dir and -b-dir")
+			os.Exit(2)
+		}
+		compareDirs(*aDir, *bDir, *threshold, *align, *maxBad)
+		return
+	}
 
 	style, mode := parseStyle(*styleName), parseMode(*themeName)
 	if !*all && *component == "" {
@@ -74,6 +96,101 @@ func main() {
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ratio > rows[j].ratio })
 	for _, r := range rows {
 		fmt.Printf("%-22s mismatch %6.2f%%  mean |d| %5.1f/255  offset %+d,%+d\n", r.name, r.ratio*100, r.meanDiff, r.dx, r.dy)
+	}
+}
+
+// comparePair reports one pair of PNGs; it exits with status 1 when the
+// mismatch is over maxBad (unless maxBad is 100 or more).
+func comparePair(aPath, bPath string, threshold int, align bool, maxBad float64, quiet bool) {
+	a, err := load(aPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", aPath, err)
+		os.Exit(1)
+	}
+	b, err := load(bPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", bPath, err)
+		os.Exit(1)
+	}
+	dx, dy := 0, 0
+	if align {
+		a, dx, dy = bestOffset(a, b)
+	}
+	ratio, mean := diff(a, b, uint8(threshold))
+	if !quiet || ratio*100 > maxBad {
+		fmt.Printf("%-52s mismatch %6.2f%%  mean |d| %5.1f/255  offset %+d,%+d\n", bPath, ratio*100, mean, dx, dy)
+	}
+	if maxBad < 100 && ratio*100 > maxBad {
+		os.Exit(1)
+	}
+}
+
+// compareDirs compares every PNG under aDir with the file at the same
+// relative path under bDir. Missing reference files are counted as failures
+// only when no file matches; the command exits 1 if any comparison is over
+// maxBad.
+func compareDirs(aDir, bDir string, threshold int, align bool, maxBad float64) {
+	var files []string
+	err := filepath.Walk(aDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		if info.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".png") {
+			return nil
+		}
+		rel, err := filepath.Rel(aDir, path)
+		if err != nil {
+			return err
+		}
+		files = append(files, rel)
+		return nil
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	sort.Strings(files)
+	if len(files) == 0 {
+		fmt.Fprintln(os.Stderr, "no PNGs under", aDir)
+		os.Exit(1)
+	}
+	worst, worstName, missing := 0.0, "", 0
+	failed := false
+	for _, rel := range files {
+		aPath, bPath := filepath.Join(aDir, rel), filepath.Join(bDir, rel)
+		if _, err := os.Stat(bPath); err != nil {
+			missing++
+			fmt.Printf("%-52s missing\n", bPath)
+			continue
+		}
+		a, err := load(aPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", aPath, err)
+			failed = true
+			continue
+		}
+		b, err := load(bPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", bPath, err)
+			failed = true
+			continue
+		}
+		dx, dy := 0, 0
+		if align {
+			a, dx, dy = bestOffset(a, b)
+		}
+		ratio, mean := diff(a, b, uint8(threshold))
+		fmt.Printf("%-52s mismatch %6.2f%%  mean |d| %5.1f/255  offset %+d,%+d\n", bPath, ratio*100, mean, dx, dy)
+		if ratio*100 > worst {
+			worst, worstName = ratio*100, rel
+		}
+		if maxBad < 100 && ratio*100 > maxBad {
+			failed = true
+		}
+	}
+	fmt.Printf("\n%d pairs, %d missing, worst %.2f%% (%s)\n", len(files)-missing, missing, worst, worstName)
+	if failed || (maxBad < 100 && missing > 0) {
+		os.Exit(1)
 	}
 }
 

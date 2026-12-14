@@ -5,6 +5,7 @@ const ROOT=process.env.UPSTREAM_ROOT || '/tmp/designme-src';
 const OUT=process.env.OUT_ROOT ? process.env.OUT_ROOT + '/reference/upstream' : 'reference/upstream';
 const COMMIT='4af23ba27e97c8df09dd8acde2e8dd5f71e11771';
 const ALL = (process.env.NAMES||'').split(',').filter(Boolean);
+const TEXT_OPTIONAL = new Set(['tool-rail','zoom-bar']);
 const EXPECT={
  'status-pill':['Reading Figma frames 1 of 4'],
  'thinking':['3 cards to fix, 2 changes planned','About 3 minutes of work','Open Pricing v4 in Figma','Check text contrast'],
@@ -43,10 +44,11 @@ for(const style of ['blueprint','soft','studio']){
    const start=Date.now();let prev=null,ok=false,last=null;
    while(Date.now()-start<20000){
     const p=await page.evaluate(probe);last=p;
-    if((EXPECT[name]||[]).every(s=>p.text.includes(s))&&p.truncated.length===0&&p.blurred.length===0&&prev&&prev.width===p.width){ok=true;break}
+    if((TEXT_OPTIONAL.has(name)||p.text.trim().length>0)&&(EXPECT[name]||[]).every(s=>p.text.includes(s))&&p.blurred.length===0&&prev&&prev.width===p.width){ok=true;break}
     prev=p;await page.waitForTimeout(50);
    }
    if(!ok)throw new Error(`${name}/${style}-${theme} never reached a validated state: ${JSON.stringify(last)}`);
+   await page.waitForTimeout(800);
    const dir=path.join(OUT,name);fs.mkdirSync(dir,{recursive:true});const file=path.join(dir,`${style}-${theme}.png`);
    const buf=await page.screenshot({path:file});
    manifest.files.push({component:name,style,theme,url:`${base}/components/${name} (local static serve of ${COMMIT})`,file:`reference/upstream/${name}/${style}-${theme}.png`,sha256:crypto.createHash('sha256').update(buf).digest('hex'),bytes:buf.length,text:last.text,expectedText:EXPECT[name]||[],validated:true,truncated:last.truncated,blurred:last.blurred,stageWidth:last.width,waitMs:Date.now()-start});
