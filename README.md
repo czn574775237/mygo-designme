@@ -89,6 +89,32 @@ duplicate entry, a component with no demo, and a component without its two
 docs files. `TestEveryDemoRenders` renders every registered demo in three
 themes and rejects untracked signal reads.
 
+## Web track (Solid 2 + rspack)
+
+`web/` is a second implementation of the same components in Solid 2, built with
+rspack. It is the template the MyGo port is checked against, and both are kept
+in lockstep by shared inputs rather than by hand:
+
+- **Tokens**: `cmd/tokencss` writes `web/src/tokens.css` from the Go `tokens`
+  table, so colour, radius, spacing, weights and durations cannot drift. Run
+  `go run ./cmd/tokencss` after changing `tokens/`.
+- **References**: `tools/capture-all.mjs` screenshots the pinned upstream site
+  into `reference/upstream/` (55 components × 3 styles × 2 themes).
+- **Parity score**: `go run ./cmd/pixeldiff -all` compares a native render with
+  the reference and prints mismatch share and mean channel error, aligned by
+  content box. The web build is measured the same way before it is accepted as
+  the template.
+
+```sh
+cd web
+npm install
+npm run build      # dist/
+npm run serve      # dev server
+```
+
+The Solid tree starts with `status-pill`; each following component lands with
+its demo, its title, and a matching entry in the gallery.
+
 ## Scope
 
 The 55 upstream components are the library listed in

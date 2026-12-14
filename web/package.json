@@ -1,0 +1,22 @@
+{
+  "name": "designme-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rspack build",
+    "serve": "rspack serve"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-typescript": "^8.1.5",
+    "@rspack/cli": "^2.3.7",
+    "@rspack/core": "^2.3.7",
+    "@solidjs/babel-plugin": "2.0.4",
+    "@tsrx/core": "0.1.63",
+    "babel-loader": "^9.2.1"
+  }
+}

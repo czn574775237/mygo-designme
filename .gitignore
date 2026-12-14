@@ -2,8 +2,18 @@
 /mygo-designme
 /gallery
 /dist/
+/pixeldiff
+/tokencss
+/previewheights
 *.test
 *.out
 
 # Local binaries
 /motionproof
+
+# Web workspace
+/web/node_modules/
+/web/dist/
+/pixeldiff
+/tokencss
+/previewheights
