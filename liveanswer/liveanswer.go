@@ -380,7 +380,7 @@ func citeChip(t tokens.Theme, n int, done bool, picks *pickState, tip string) {
 	chip := ui.Box().Style(s.Of(
 		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(0, 2),
 		s.AlignSelf(s.Start),
-		s.Radius(t.RadiusTiny), s.Align(s.Center), s.Justify(s.Center),
+		s.Radius(t.RadiusTiny), s.Align(s.Center),
 		s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 		s.Dynamic(func() s.Attr {
 			if picks.isOn(n) {
@@ -400,7 +400,12 @@ func citeChip(t tokens.Theme, n int, done bool, picks *pickState, tip string) {
 		}).OnClick(func() { picks.pick(n) })
 	}
 	chip.Children(func() {
-		ui.Text(strconv.Itoa(n)).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(10.5))
+		// Centred by the text's own box, not the parent's justify: a
+		// justified child sits at a fractional x, so its glyphs paint a
+		// pixel off the box that measures them.
+		ui.Text(strconv.Itoa(n)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+			s.Width(s.Fill), s.TextAlign(s.Center), s.FontSize(10.5),
+		))
 	})
 }
 

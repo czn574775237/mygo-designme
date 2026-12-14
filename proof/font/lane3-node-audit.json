@@ -23,37 +23,37 @@
       "colorToken": "muted",
       "layoutAndState": "soft/light settled done turn",
       "realNodeCore190": {
-        "ink": 249,
-        "avgStroke": 20.75,
-        "height": 12
+        "ink": 191,
+        "avgStroke": 13.642858,
+        "height": 14
       },
       "isolatedInterCore190": {
-        "ink": 245,
-        "avgStroke": 20.416666,
-        "height": 12
+        "ink": 191,
+        "avgStroke": 13.642858,
+        "height": 14
       },
-      "gateCore190DeltaInkPct": 1.6326531,
-      "gateCore190DeltaAvgPct": 1.6326562,
+      "gateCore190DeltaInkPct": 0,
+      "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 300,
-        "avgStroke": 25,
-        "height": 12
+        "ink": 252,
+        "avgStroke": 18,
+        "height": 14
       },
       "isolatedInterStrict220": {
-        "ink": 290,
-        "avgStroke": 24.166666,
-        "height": 12
+        "ink": 252,
+        "avgStroke": 18,
+        "height": 14
       },
-      "gateStrict220DeltaInkPct": 3.4482758,
-      "gateStrict220DeltaAvgPct": 3.4482787,
+      "gateStrict220DeltaInkPct": 0,
+      "gateStrict220DeltaAvgPct": 0,
       "passBothThresholds": true,
       "upstreamRawCore190": {
         "ink": 196,
         "avgStroke": 15.076923,
         "height": 13
       },
-      "rasterOnlyDeltaInkPct": 27.040817,
-      "rasterOnlyDeltaAvgPct": 37.62755
+      "rasterOnlyDeltaInkPct": -2.5510204,
+      "rasterOnlyDeltaAvgPct": -9.511662
     },
     {
       "component": "live-answer",
@@ -71,37 +71,37 @@
       "colorToken": "fg2",
       "layoutAndState": "soft/light settled done turn, unpinned citation",
       "realNodeCore190": {
-        "ink": 12,
-        "avgStroke": 1.5,
+        "ink": 11,
+        "avgStroke": 1.375,
         "height": 8
       },
       "isolatedInterCore190": {
-        "ink": 12,
-        "avgStroke": 1.5,
+        "ink": 11,
+        "avgStroke": 1.375,
         "height": 8
       },
       "gateCore190DeltaInkPct": 0,
       "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 18,
-        "avgStroke": 2.25,
+        "ink": 20,
+        "avgStroke": 2.5,
         "height": 8
       },
       "isolatedInterStrict220": {
-        "ink": 17,
-        "avgStroke": 2.125,
+        "ink": 20,
+        "avgStroke": 2.5,
         "height": 8
       },
-      "gateStrict220DeltaInkPct": 5.882353,
-      "gateStrict220DeltaAvgPct": 5.882353,
+      "gateStrict220DeltaInkPct": 0,
+      "gateStrict220DeltaAvgPct": 0,
       "passBothThresholds": true,
       "upstreamRawCore190": {
         "ink": 18,
         "avgStroke": 2.25,
         "height": 8
       },
-      "rasterOnlyDeltaInkPct": -33.333332,
-      "rasterOnlyDeltaAvgPct": -33.333332
+      "rasterOnlyDeltaInkPct": -38.88889,
+      "rasterOnlyDeltaAvgPct": -38.88889
     },
     {
       "component": "reasoning-trail",
@@ -119,37 +119,37 @@
       "colorToken": "fg",
       "layoutAndState": "soft/light settled END plan view",
       "realNodeCore190": {
-        "ink": 409,
-        "avgStroke": 37.18182,
+        "ink": 337,
+        "avgStroke": 30.636364,
         "height": 11
       },
       "isolatedInterCore190": {
-        "ink": 451,
-        "avgStroke": 41,
+        "ink": 389,
+        "avgStroke": 35.363636,
         "height": 11
       },
-      "gateCore190DeltaInkPct": -9.312638,
-      "gateCore190DeltaAvgPct": -9.3126335,
+      "gateCore190DeltaInkPct": -13.367609,
+      "gateCore190DeltaAvgPct": -13.367607,
       "realNodeStrict220": {
-        "ink": 496,
-        "avgStroke": 45.090908,
+        "ink": 476,
+        "avgStroke": 43.272728,
         "height": 11
       },
       "isolatedInterStrict220": {
-        "ink": 501,
-        "avgStroke": 45.545456,
+        "ink": 511,
+        "avgStroke": 46.454544,
         "height": 11
       },
-      "gateStrict220DeltaInkPct": -0.998004,
-      "gateStrict220DeltaAvgPct": -0.99800926,
+      "gateStrict220DeltaInkPct": -6.849315,
+      "gateStrict220DeltaAvgPct": -6.849311,
       "passBothThresholds": true,
       "upstreamRawCore190": {
         "ink": 401,
         "avgStroke": 40.1,
         "height": 10
       },
-      "rasterOnlyDeltaInkPct": 1.9950125,
-      "rasterOnlyDeltaAvgPct": -7.277254
+      "rasterOnlyDeltaInkPct": -15.9601,
+      "rasterOnlyDeltaAvgPct": -23.600088
     },
     {
       "component": "reasoning-trail",
@@ -167,37 +167,37 @@
       "colorToken": "muted",
       "layoutAndState": "soft/light settled END plan view",
       "realNodeCore190": {
-        "ink": 176,
-        "avgStroke": 19.555555,
+        "ink": 138,
+        "avgStroke": 15.333333,
         "height": 9
       },
       "isolatedInterCore190": {
-        "ink": 167,
-        "avgStroke": 18.555555,
+        "ink": 138,
+        "avgStroke": 15.333333,
         "height": 9
       },
-      "gateCore190DeltaInkPct": 5.3892217,
-      "gateCore190DeltaAvgPct": 5.3892217,
+      "gateCore190DeltaInkPct": 0,
+      "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 214,
-        "avgStroke": 21.4,
-        "height": 10
+        "ink": 155,
+        "avgStroke": 17.222221,
+        "height": 9
       },
       "isolatedInterStrict220": {
-        "ink": 203,
-        "avgStroke": 20.3,
-        "height": 10
+        "ink": 155,
+        "avgStroke": 17.222221,
+        "height": 9
       },
-      "gateStrict220DeltaInkPct": 5.4187193,
-      "gateStrict220DeltaAvgPct": 5.418721,
+      "gateStrict220DeltaInkPct": 0,
+      "gateStrict220DeltaAvgPct": 0,
       "passBothThresholds": true,
       "upstreamRawCore190": {
         "ink": 149,
         "avgStroke": 16.555555,
         "height": 9
       },
-      "rasterOnlyDeltaInkPct": 18.120806,
-      "rasterOnlyDeltaAvgPct": 18.120806
+      "rasterOnlyDeltaInkPct": -7.3825502,
+      "rasterOnlyDeltaAvgPct": -7.3825507
     },
     {
       "component": "parallel-agents",
@@ -215,26 +215,26 @@
       "colorToken": "fg",
       "layoutAndState": "soft/light all lanes done, 0:21",
       "realNodeCore190": {
-        "ink": 653,
-        "avgStroke": 50.23077,
-        "height": 13
+        "ink": 629,
+        "avgStroke": 44.92857,
+        "height": 14
       },
       "isolatedInterCore190": {
-        "ink": 653,
-        "avgStroke": 50.23077,
-        "height": 13
+        "ink": 629,
+        "avgStroke": 44.92857,
+        "height": 14
       },
       "gateCore190DeltaInkPct": 0,
       "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 759,
-        "avgStroke": 58.384617,
-        "height": 13
+        "ink": 675,
+        "avgStroke": 48.214287,
+        "height": 14
       },
       "isolatedInterStrict220": {
-        "ink": 759,
-        "avgStroke": 58.384617,
-        "height": 13
+        "ink": 675,
+        "avgStroke": 48.214287,
+        "height": 14
       },
       "gateStrict220DeltaInkPct": 0,
       "gateStrict220DeltaAvgPct": 0,
@@ -244,8 +244,8 @@
         "avgStroke": 42.214287,
         "height": 14
       },
-      "rasterOnlyDeltaInkPct": 10.490694,
-      "rasterOnlyDeltaAvgPct": 18.989977
+      "rasterOnlyDeltaInkPct": 6.42978,
+      "rasterOnlyDeltaAvgPct": 6.429773
     },
     {
       "component": "parallel-agents",
@@ -263,25 +263,25 @@
       "colorToken": "muted",
       "layoutAndState": "soft/light all lanes done, 0:21",
       "realNodeCore190": {
-        "ink": 239,
-        "avgStroke": 19.916666,
+        "ink": 185,
+        "avgStroke": 15.416667,
         "height": 12
       },
       "isolatedInterCore190": {
-        "ink": 239,
-        "avgStroke": 19.916666,
+        "ink": 185,
+        "avgStroke": 15.416667,
         "height": 12
       },
       "gateCore190DeltaInkPct": 0,
       "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 292,
-        "avgStroke": 24.333334,
+        "ink": 220,
+        "avgStroke": 18.333334,
         "height": 12
       },
       "isolatedInterStrict220": {
-        "ink": 292,
-        "avgStroke": 24.333334,
+        "ink": 220,
+        "avgStroke": 18.333334,
         "height": 12
       },
       "gateStrict220DeltaInkPct": 0,
@@ -292,8 +292,8 @@
         "avgStroke": 16.25,
         "height": 12
       },
-      "rasterOnlyDeltaInkPct": 22.564102,
-      "rasterOnlyDeltaAvgPct": 22.564098
+      "rasterOnlyDeltaInkPct": -5.1282053,
+      "rasterOnlyDeltaAvgPct": -5.128203
     },
     {
       "component": "parallel-agents",
@@ -311,25 +311,25 @@
       "colorToken": "muted",
       "layoutAndState": "soft/light researcher lane done",
       "realNodeCore190": {
-        "ink": 340,
-        "avgStroke": 30.90909,
-        "height": 11
+        "ink": 274,
+        "avgStroke": 22.833334,
+        "height": 12
       },
       "isolatedInterCore190": {
-        "ink": 340,
-        "avgStroke": 30.90909,
-        "height": 11
+        "ink": 274,
+        "avgStroke": 22.833334,
+        "height": 12
       },
       "gateCore190DeltaInkPct": 0,
       "gateCore190DeltaAvgPct": 0,
       "realNodeStrict220": {
-        "ink": 428,
-        "avgStroke": 35.666668,
+        "ink": 309,
+        "avgStroke": 25.75,
         "height": 12
       },
       "isolatedInterStrict220": {
-        "ink": 428,
-        "avgStroke": 35.666668,
+        "ink": 309,
+        "avgStroke": 25.75,
         "height": 12
       },
       "gateStrict220DeltaInkPct": 0,
@@ -340,8 +340,8 @@
         "avgStroke": 22.272728,
         "height": 11
       },
-      "rasterOnlyDeltaInkPct": 38.77551,
-      "rasterOnlyDeltaAvgPct": 38.7755
+      "rasterOnlyDeltaInkPct": 11.836735,
+      "rasterOnlyDeltaAvgPct": 2.5170064
     }
   ],
   "rasterOnly": "upstreamRawCore190/rasterOnlyDelta*Pct are informational; CoreText TTF vs Chromium WOFF2 does not affect PASS/FAIL",

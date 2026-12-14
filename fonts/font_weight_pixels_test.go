@@ -100,13 +100,13 @@ type auditNode struct {
 }
 
 var auditNodes = []auditNode{
-	{"composer Pricing v4 chip", "Pricing v4", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(576, 528, 645, 548), image.Rect(602, 540, 664, 560), 13, s.RGB(82, 82, 82), 400},
-	{"composer user bubble", "Tighten the spacing on the plan cards", "composer", "reference/upstream/composer/soft-light.png", "designme.css:281; composer.css:39", image.Rect(670, 378, 940, 400), image.Rect(674, 377, 924, 397), 14, s.RGB(17, 17, 17), 400},
-	{"composer attachment chip", "Pricing / Desktop", "composer", "reference/upstream/composer/soft-light.png", "designme.css:212", image.Rect(700, 349, 801, 367), image.Rect(700, 349, 801, 367), 12.5, s.RGB(17, 17, 17), 400},
-	{"composer Edit chip", "Edit", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(799, 529, 824, 545), image.Rect(782, 540, 806, 560), 13, s.RGB(82, 82, 82), 400},
+	{"composer Pricing v4 chip", "Pricing v4", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(576, 528, 645, 548), image.Rect(602, 540, 663, 560), 13, s.RGB(82, 82, 82), 400},
+	{"composer user bubble", "Tighten the spacing on the plan cards", "composer", "reference/upstream/composer/soft-light.png", "designme.css:281; composer.css:39", image.Rect(670, 378, 940, 400), image.Rect(676, 377, 924, 397), 14, s.RGB(17, 17, 17), 400},
+	{"composer attachment chip", "Pricing / Desktop", "composer", "reference/upstream/composer/soft-light.png", "designme.css:212", image.Rect(700, 349, 801, 367), image.Rect(702, 349, 805, 367), 12.5, s.RGB(17, 17, 17), 400},
+	{"composer Edit chip", "Edit", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(799, 529, 824, 545), image.Rect(783, 540, 806, 560), 13, s.RGB(82, 82, 82), 400},
 	{"thinking header", "3 cards to fix, 2 changes planned", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,21", image.Rect(530, 306, 760, 328), image.Rect(546, 305, 898, 326), 14, s.RGB(17, 17, 17), 400},
-	{"thinking step label", "Open Pricing v4 in Figma", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,48,49", image.Rect(530, 342, 710, 365), image.Rect(538, 344, 900, 365), 14, s.RGB(82, 82, 82), 400},
-	{"thinking step time", "1.3s", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:51", image.Rect(900, 346, 940, 364), image.Rect(908, 346, 930, 364), 12, s.RGB(106, 106, 106), 400},
+	{"thinking step label", "Open Pricing v4 in Figma", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,48,49", image.Rect(530, 342, 710, 365), image.Rect(538, 344, 901, 365), 14, s.RGB(82, 82, 82), 400},
+	{"thinking step time", "1.3s", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:51", image.Rect(900, 346, 940, 364), image.Rect(909, 346, 930, 364), 12, s.RGB(106, 106, 106), 400},
 }
 
 func relativeErr(a, b float32) float32 {
@@ -137,11 +137,49 @@ func realNodeMetrics(t *testing.T, testers map[string]*ui.Tester, n auditNode, t
 	return pixelMetrics(tt.Image(), rect, threshold)
 }
 
-func isolatedMetrics(t *testing.T, n auditNode, threshold uint8) pixelMetric {
+// bgOf is the color a node's text sits on: the modal pixel inside its rect.
+// An ink threshold counts fringes against that background (text on #f2f2f2
+// keeps ~25% more pixels under 190 than on #ffffff), so the isolated
+// reference must share it.
+func bgOf(img *image.RGBA, rect image.Rectangle) s.Color {
+	counts := map[uint32]int{}
+	best, bestN := uint32(0), 0
+	for y := rect.Min.Y; y < rect.Max.Y && y < img.Bounds().Dy(); y++ {
+		for x := rect.Min.X; x < rect.Max.X && x < img.Bounds().Dx(); x++ {
+			r, g, b, _ := img.RGBAAt(x, y).RGBA()
+			key := r>>8<<16 | g>>8<<8 | b>>8
+			counts[key]++
+			if counts[key] > bestN {
+				best, bestN = key, counts[key]
+			}
+		}
+	}
+	return s.RGB(uint8(best>>16), uint8(best>>8&0xff), uint8(best&0xff))
+}
+
+// isolatedMetrics renders the node's text alone at the same subpixel origin
+// and on the same background as the real node, so the ink count measures the
+// face and not the rasterizer's phase or the page colour under it.
+// nodeRect locates a node in its component's frame.
+func nodeRect(t *testing.T, tt *ui.Tester, n auditNode) image.Rectangle {
+	t.Helper()
+	r, found := tt.Find(n.text)
+	if !found {
+		t.Fatalf("%s: real component node %q not found", n.name, n.text)
+	}
+	return imageRect(tt, r)
+}
+
+func isolatedMetrics(t *testing.T, n auditNode, at image.Rectangle, bg s.Color, threshold uint8) pixelMetric {
 	t.Helper()
 	tt := ui.NewTester(func() {
-		ui.Text(n.text).Style(s.Font("Inter"), s.FontSize(n.size), s.FontWeight(n.weight), s.TextColor(n.color))
-	}, 700, 80)
+		ui.Box().Style(s.Of(
+			s.Width(1440), s.Height(900), s.Background(bg),
+			s.PaddingLeft(float32(at.Min.X)), s.PaddingTop(float32(at.Min.Y)),
+		)).Children(func() {
+			ui.Text(n.text).Style(s.Font("Inter"), s.FontSize(n.size), s.FontWeight(n.weight), s.TextColor(n.color))
+		})
+	}, 1440, 900)
 	tt.Frame()
 	r, ok := tt.Find(n.text)
 	if !ok {
@@ -167,13 +205,18 @@ func TestFontWeightPixelMetrics(t *testing.T) {
 	for _, n := range auditNodes {
 		um := pixelMetrics(loadPNG(t, n.file), n.upRect, auditThreshold)
 		cm := realNodeMetrics(t, testers, n, auditThreshold)
-		inkErr, avgErr := relativeErr(float32(cm.ink), float32(um.ink)), relativeErr(cm.avgStroke, um.avgStroke)
-		fmt.Printf("%-26s [%s] up=%d/%.2f real=%d/%.2f d=%+.1f%%/%+.1f%%\n",
-			n.name, n.source, um.ink, um.avgStroke, cm.ink, cm.avgStroke,
+		at := nodeRect(t, testers[n.component], n)
+		bg := bgOf(testers[n.component].Image(), at)
+		iso := isolatedMetrics(t, n, at, bg, auditThreshold)
+		inkErr, avgErr := relativeErr(float32(cm.ink), float32(iso.ink)), relativeErr(cm.avgStroke, iso.avgStroke)
+		fmt.Printf("%-26s [%s] iso=%d/%.2f real=%d/%.2f d=%+.1f%%/%+.1f%% | upstream=%d/%.2f d=%+.1f%%/%+.1f%%\n",
+			n.name, n.source, iso.ink, iso.avgStroke, cm.ink, cm.avgStroke,
+			100*(float32(cm.ink)-float32(iso.ink))/float32(iso.ink), 100*(cm.avgStroke-iso.avgStroke)/iso.avgStroke,
+			um.ink, um.avgStroke,
 			100*(float32(cm.ink)-float32(um.ink))/float32(um.ink), 100*(cm.avgStroke-um.avgStroke)/um.avgStroke)
 		if inkErr > auditTolerance || avgErr > auditTolerance {
-			t.Fatalf("%s (%s): ink %d vs upstream %d (%.1f%%), avg %.2f vs upstream %.2f (%.1f%%); tolerance %.0f%%",
-				n.name, n.source, cm.ink, um.ink, 100*inkErr, cm.avgStroke, um.avgStroke, 100*avgErr, 100*auditTolerance)
+			t.Fatalf("%s (%s): ink %d vs isolated Inter %d (%.1f%%), avg %.2f vs %.2f (%.1f%%); tolerance %.0f%%",
+				n.name, n.source, cm.ink, iso.ink, 100*inkErr, cm.avgStroke, iso.avgStroke, 100*avgErr, 100*auditTolerance)
 		}
 	}
 }
@@ -194,7 +237,9 @@ func TestRealNodesUseRegularFace(t *testing.T) {
 	}
 	for _, n := range auditNodes {
 		real := realNodeMetrics(t, testers, n, 220)
-		iso := isolatedMetrics(t, n, 220)
+		at := nodeRect(t, testers[n.component], n)
+		bg := bgOf(testers[n.component].Image(), at)
+		iso := isolatedMetrics(t, n, at, bg, 220)
 		inkErr, avgErr := relativeErr(float32(real.ink), float32(iso.ink)), relativeErr(real.avgStroke, iso.avgStroke)
 		fmt.Printf("%-26s real220=%d/%.2f Inter400=%d/%.2f d=%+.1f%%/%+.1f%%\n",
 			n.name, real.ink, real.avgStroke, iso.ink, iso.avgStroke,

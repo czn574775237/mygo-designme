@@ -57,8 +57,12 @@ func TestFaceSelection(t *testing.T) {
 		inks = append(inks, ink)
 		lasts = append(lasts, inkX)
 	}
+	// Ink alone proves the face: a heavier face paints more dark pixels.
+	// lastX is printed for diagnosis only: Inter Medium's advances round to
+	// the same right edge as Regular's at 20px, so a wider span is not a
+	// property every heavier weight has.
 	for i := 1; i < len(inks); i++ {
-		if inks[i] <= inks[i-1] || lasts[i] <= lasts[i-1] {
+		if inks[i] <= inks[i-1] {
 			t.Fatalf("weight %s did not select a heavier registered face: ink=%v lastX=%v", weights[i].name, inks, lasts)
 		}
 	}
