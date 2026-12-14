@@ -151,10 +151,10 @@ type node struct {
 
 func nodes(th tokens.Theme) []node {
 	return []node{
-		{"approval queue title", "approval-queue", "Publish the pricing page", "Publish the pricing page", "approval-queue.css:13", image.Rect(555, 302, 710, 320), 556, 322.25, 13, th.WeightMedium, th.FG, true},
-		{"permission gate question", "permission-gate", "Allow the agent to edit Figma?", "Allow the agent to edit Figma?", "permission-gate.css:14", image.Rect(576, 316, 790, 332), 580, 328.88, 14, th.WeightMedium, th.FG, true},
-		{"permission gate scope", "permission-gate", "Read frames", "Read frames", "permission-gate.css:20", image.Rect(576, 379, 670, 393), 588, 381.55, 13.5, th.WeightRegular, th.FG, true},
-		{"plan review title", "plan-review", "Plan: redesign the pricing page", "Plan: redesign the pricing page", "plan-review.css:13", image.Rect(556, 287, 770, 304), 558, 288.21, 13.5, th.WeightMedium, th.FG, true},
+		{"approval queue title", "approval-queue", "Publish the pricing page", "Publish the pricing page", "approval-queue.css:13", image.Rect(555, 302, 710, 320), 556, 317, 13, th.WeightMedium, th.FG, true},
+		{"permission gate question", "permission-gate", "Allow the agent to edit Figma?", "Allow the agent to edit Figma?", "permission-gate.css:14", image.Rect(576, 316, 790, 332), 580, 324, 14, th.WeightMedium, th.FG, true},
+		{"permission gate scope", "permission-gate", "Read frames", "Read frames", "permission-gate.css:20", image.Rect(576, 379, 670, 393), 588, 379, 13.5, th.WeightRegular, th.FG, true},
+		{"plan review title", "plan-review", "Plan: redesign the pricing page", "Plan: redesign the pricing page", "plan-review.css:13", image.Rect(556, 287, 770, 304), 558, 285, 13.5, th.WeightMedium, th.FG, true},
 		{"permission gate subtitle", "permission-gate", "It needs this to apply the pricing fixes", "It needs this to apply the pricing fixes", "permission-gate.css:15", image.Rect(578, 340, 808, 358), 580, 345.5, 13, th.WeightRegular, th.Muted, false},
 		// The step is an input node: fractional caret padding shifts the
 		// antialias phase by a few pixels, so it stays raster-only.

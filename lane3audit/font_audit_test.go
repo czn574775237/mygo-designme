@@ -58,6 +58,26 @@ func pixelMetrics(img *image.RGBA, rect image.Rectangle, threshold uint8) metric
 	return m
 }
 
+// bgOf is the color a node's text sits on: the modal pixel inside its rect.
+// An ink threshold counts fringes against the background's lightness (text
+// on #f2f2f2 keeps ~25% more pixels under 190 than on #ffffff), so the
+// isolated reference must share it.
+func bgOf(img *image.RGBA, rect image.Rectangle) s.Color {
+	counts := map[uint32]int{}
+	best, bestN := uint32(0), 0
+	for y := rect.Min.Y; y < rect.Max.Y && y < img.Bounds().Dy(); y++ {
+		for x := rect.Min.X; x < rect.Max.X && x < img.Bounds().Dx(); x++ {
+			r, g, b, _ := img.RGBAAt(x, y).RGBA()
+			key := r>>8<<16 | g>>8<<8 | b>>8
+			counts[key]++
+			if counts[key] > bestN {
+				best, bestN = key, counts[key]
+			}
+		}
+	}
+	return s.RGB(uint8(best>>16), uint8(best>>8&0xff), uint8(best&0xff))
+}
+
 func rectOf(r ui.Rect) image.Rectangle {
 	return image.Rect(int(r.X), int(r.Y), int(r.X+r.W), int(r.Y+r.H))
 }
@@ -290,8 +310,9 @@ func TestFontNodeGate(t *testing.T) {
 		// node: at 10.5px a fractional shift alone moves pixels across the
 		// 190/220 thresholds. Only size/weight/color/text come from upstream;
 		// this is not a parameter tune.
+		bg := bgOf(tt.Image(), rectOf(r))
 		iso := ui.NewTester(func() {
-			ui.Box().Style(s.Of(s.Width(1440), s.Height(900), s.Background(th.Surface), s.PaddingLeft(r.X), s.PaddingTop(r.Y))).Children(func() {
+			ui.Box().Style(s.Of(s.Width(1440), s.Height(900), s.Background(bg), s.PaddingLeft(r.X), s.PaddingTop(r.Y))).Children(func() {
 				ui.Text(n.Text).Style(s.Font("Inter"), s.FontSize(n.Size), s.FontWeight(s.Weight(n.Weight)), s.TextColor(c))
 			})
 		}, 1440, 900)

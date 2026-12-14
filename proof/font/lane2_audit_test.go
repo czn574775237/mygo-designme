@@ -50,8 +50,8 @@ func TestLane2FontFaces(t *testing.T) {
 		t.Fatalf("Inter-Medium.ttf outline hash = %s, want %s", got, interMediumSHA)
 	}
 	color := s.Hex("#6a6a6a")
-	regular := isolated("2 / 2", 12, 1.5, 400, color, 220)
-	medium := isolated("2 / 2", 12, 1.5, 500, color, 220)
+	regular := isolated("2 / 2", 12, 1.5, 400, color, 220, ui.Rect{})
+	medium := isolated("2 / 2", 12, 1.5, 500, color, 220, ui.Rect{})
 	if !(regular.ink < medium.ink && regular.avgStroke < medium.avgStroke) {
 		t.Fatalf("weight selection: 400 ink/avg %d/%.2f, 500 %d/%.2f; faces not distinct",
 			regular.ink, regular.avgStroke, medium.ink, medium.avgStroke)
@@ -86,6 +86,26 @@ func coreInk(img *image.RGBA, rect image.Rectangle, threshold uint8) metric {
 		m.avgStroke = float32(ink) / float32(maxY-minY+1)
 	}
 	return m
+}
+
+// bgOf is the color a node's text sits on: the modal pixel inside its rect,
+// since an ink threshold counts fringes against the background's own
+// lightness (text on #f2f2f2 keeps ~25% more pixels under 190 than the same
+// text on #ffffff).
+func bgOf(img *image.RGBA, rect image.Rectangle) s.Color {
+	counts := map[uint32]int{}
+	best, bestN := uint32(0), 0
+	for y := rect.Min.Y; y < rect.Max.Y && y < img.Bounds().Dy(); y++ {
+		for x := rect.Min.X; x < rect.Max.X && x < img.Bounds().Dx(); x++ {
+			r, g, b, _ := img.RGBAAt(x, y).RGBA()
+			key := r>>8<<16 | g>>8<<8 | b>>8
+			counts[key]++
+			if counts[key] > bestN {
+				best, bestN = key, counts[key]
+			}
+		}
+	}
+	return s.RGB(uint8(best>>16), uint8(best>>8&0xff), uint8(best&0xff))
 }
 
 func rectOf(r ui.Rect) image.Rectangle {
@@ -123,12 +143,17 @@ func stage(t tokens.Theme, inner func()) {
 	})
 }
 
-// isolatedBox renders one text at one size/weight/color/line-height.
-func isolatedBox(text string, size, lineHeight float32, weight int, color s.Color, threshold uint8) (ui.Rect, metric) {
+// isolatedBox renders one text at one size/weight/color/line-height at the
+// same subpixel origin as the real node: at an integer origin alone, the
+// rasterizer hints glyphs the real fractional one draws unfitted, which
+// moved ink by up to a quarter at 190 while the face was the same.
+func isolatedBox(text string, size, lineHeight float32, weight int, color, bg s.Color, threshold uint8, at ui.Rect) (ui.Rect, metric) {
 	tt := ui.NewTester(func() {
-		ui.Text(text).Style(s.Font("Inter"), s.FontSize(size), s.LineHeight(lineHeight),
-			s.FontWeight(weight), s.TextColor(color))
-	}, 700, 80)
+		ui.Box().Style(s.Of(s.Width(1440), s.Height(900), s.Background(bg), s.PaddingLeft(at.X), s.PaddingTop(at.Y))).Children(func() {
+			ui.Text(text).Style(s.Font("Inter"), s.FontSize(size), s.LineHeight(lineHeight),
+				s.FontWeight(weight), s.TextColor(color))
+		})
+	}, 1440, 900)
 	defer tt.Close()
 	tt.Frame()
 	r, ok := tt.Find(text)
@@ -138,8 +163,13 @@ func isolatedBox(text string, size, lineHeight float32, weight int, color s.Colo
 	return r, coreInk(tt.Image(), rectOf(r), threshold)
 }
 
-func isolated(text string, size, lineHeight float32, weight int, color s.Color, threshold uint8) metric {
-	_, m := isolatedBox(text, size, lineHeight, weight, color, threshold)
+func isolatedBg(text string, size, lineHeight float32, weight int, color, bg s.Color, threshold uint8, at ui.Rect) metric {
+	_, m := isolatedBox(text, size, lineHeight, weight, color, bg, threshold, at)
+	return m
+}
+
+func isolated(text string, size, lineHeight float32, weight int, color s.Color, threshold uint8, at ui.Rect) metric {
+	_, m := isolatedBox(text, size, lineHeight, weight, color, s.RGB(255, 255, 255), threshold, at)
 	return m
 }
 
@@ -208,17 +238,18 @@ func TestLane2NodeFontWeights(t *testing.T) {
 		}
 		core := coreInk(tt.Image(), rectOf(r), 190)
 		strict := coreInk(tt.Image(), rectOf(r), 220)
-		isoBox, isoCore := isolatedBox(n.text, n.size, n.lineHeight, n.weight, n.color(th), 190)
+		bg := bgOf(tt.Image(), rectOf(r))
+		isoBox, isoCore := isolatedBox(n.text, n.size, n.lineHeight, n.weight, n.color(th), bg, 190, r)
 		if dh := r.H - isoBox.H; dh > 2.5 || dh < -2.5 {
 			t.Errorf("%s / %q: layout height %.2f differs from isolated %.2f at the same size/weight",
 				n.component, n.text, r.H, isoBox.H)
 		}
-		isoStrict := isolated(n.text, n.size, n.lineHeight, n.weight, n.color(th), 220)
+		isoStrict := isolatedBg(n.text, n.size, n.lineHeight, n.weight, n.color(th), bg, 220, r)
 		other := 400
 		if n.weight == 400 {
 			other = 500
 		}
-		isoOther := isolated(n.text, n.size, n.lineHeight, other, n.color(th), 220)
+		isoOther := isolatedBg(n.text, n.size, n.lineHeight, other, n.color(th), bg, 220, r)
 		dInk := diff(float32(core.ink), float32(isoCore.ink))
 		dAvg := diff(core.avgStroke, isoCore.avgStroke)
 		sInk := diff(float32(strict.ink), float32(isoStrict.ink))

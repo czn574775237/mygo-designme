@@ -3,11 +3,17 @@ package inlinetextdiff
 import (
 	"testing"
 
+	"github.com/czn574775237/mygo-designme/fonts"
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestInlineTextDiffAcceptRejectAndAcceptAll(t *testing.T) {
+	// The bundled faces, so the rows wrap the same on every machine: with a
+	// system fallback the fourth edit lands past the tester's 520px.
+	if err := fonts.Register(); err != nil {
+		t.Fatal(err)
+	}
 	th := tokens.Resolve(tokens.Soft, tokens.Light)
 	decisions := ui.NewSignalFunc(map[string]Decision{}, SameDecisions)
 	changes := 0
