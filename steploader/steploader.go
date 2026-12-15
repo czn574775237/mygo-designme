@@ -56,11 +56,21 @@ type Props struct {
 	Live   *Live
 }
 
+func reducedMotion() bool {
+	return ui.Untrack(func() bool {
+		if c := ui.Current(); c != nil {
+			return c.Preferences().ReduceMotion
+		}
+		return false
+	})
+}
+
 // New builds the step loader. It runs once; changes arrive through Props.Live.
 func New(t tokens.Theme, p Props) ui.Element {
 	if p.Loader == "" {
 		p.Loader = Radar
 	}
+	still := p.Frozen || reducedMotion()
 	if p.DoneLabel == "" {
 		p.DoneLabel = "Ready for review"
 	}
@@ -196,21 +206,29 @@ func New(t tokens.Theme, p Props) ui.Element {
 					}
 					return string(loaderOf())
 				}, func(kind string) {
-					if kind == "ok" {
-						ui.Icon(glyphs.Get("check", studio)).Style(s.Width(14), s.Height(14))
-						return
-					}
-					if studio {
-						loaderGlyph(t, Glyph(kind), t.AccentMark, p.Frozen)
-					} else {
-						loaderGlyph(t, Glyph(kind), t.FG, p.Frozen)
-					}
+					swap := ui.Box().Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+						s.Width(16), s.Height(16), s.Align(s.Center), s.Justify(s.Center),
+						s.Enter(s.Opacity(0), s.Scale(0.6)), s.Exit(s.Opacity(0), s.Scale(0.6)),
+					))
+					swap.Children(func() {
+						if kind == "ok" {
+							ui.Icon(glyphs.Get("check", studio)).Style(s.Width(14), s.Height(14))
+							return
+						}
+						if studio {
+							loaderGlyph(t, Glyph(kind), t.AccentMark, still)
+						} else {
+							loaderGlyph(t, Glyph(kind), t.FG, still)
+						}
+					})
 				})
 			})
 
 			ui.Row().Style(s.Of(
 				tokens.Font(t, t.WeightRegular),
-				s.Grow(1), s.Align(s.Baseline), s.Gap(10), s.FontSize(rowFont),
+				s.Grow(1), s.MinWidth(0), s.Position(s.Relative), s.Overflow(s.Clip),
+				s.Align(s.Baseline), s.Gap(10), s.FontSize(rowFont),
 			)).Children(func() {
 				ui.Text(func() string {
 					if doneOf() {
@@ -239,11 +257,32 @@ func New(t tokens.Theme, p Props) ui.Element {
 				}).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.FontSize(12.5), s.TextColor(t.Muted), s.NoWrap(true),
 				))
+				if !still {
+					scan := ui.Keyframes([]ui.Keyframe{
+						{Value: -24, Ease: ui.Linear},
+						{At: 2200 * time.Millisecond, Value: 220, Ease: ui.Linear},
+					}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+					grad := ui.LinearGradient{Stops: []ui.GradientStop{
+						{Color: s.Transparent, At: 0},
+						{Color: s.RGBA(t.FG.R, t.FG.G, t.FG.B, 0.4), At: 0.5},
+						{Color: s.Transparent, At: 1},
+					}, Angle: 90}
+					ui.Box().Style(s.Of(
+						s.Position(s.Absolute), s.Left(0), s.Top(1), s.Width(24), s.Height(rowFont+4),
+						ui.GradientFill(grad), ui.LivePose(ui.AnimatedPose{X: scan}),
+						s.Dynamic(func() s.Attr {
+							if doneOf() {
+								return s.Opacity(0)
+							}
+							return s.Opacity(1)
+						}),
+					))
+				}
 			})
 
 			ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
 				s.Width(14), s.Height(14), s.TextColor(t.Muted),
-				ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true})),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 400 * time.Millisecond, Ease: motion.Ease(t)}, Pose: true}),
 				s.Dynamic(func() s.Attr {
 					if openSig.Get() {
 						return s.Rotate(180)
@@ -298,6 +337,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		ui.Show(openSig, func() {
 			list := ui.Column().Style(s.Of(
+				ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true, Pose: true})),
+				s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
 				tokens.Font(t, t.WeightRegular),
 				s.Width(250),
 				s.Padding(10, 6), s.Margin(6, 0, 18, 0),
@@ -314,7 +355,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.For(stepsOf, func(st Step) string {
 					return st.Label
 				}, func(st Step) {
-					rowAt(t, st, stateOf, loaderOf, p.Frozen)
+					rowAt(t, st, stateOf, loaderOf, still, indexOf(st))
 				})
 			})
 		})
@@ -322,7 +363,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	return root
 }
 
-func rowAt(t tokens.Theme, st Step, stateOf func(Step) int, loaderOf func() Glyph, frozen bool) {
+func rowAt(t tokens.Theme, st Step, stateOf func(Step) int, loaderOf func() Glyph, frozen bool, index int) {
 	studio := t.Style == tokens.Studio
 	rowStyle := s.Of(
 		tokens.Font(t, t.WeightRegular),
@@ -339,9 +380,12 @@ func rowAt(t tokens.Theme, st Step, stateOf func(Step) int, loaderOf func() Glyp
 		}),
 	)
 	if !frozen {
+		delay := time.Duration(40+index*24) * time.Millisecond
 		rowStyle = s.Of(rowStyle,
-			ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
-			s.Enter(s.Opacity(0), s.Y(4)),
+			ui.Animate(&ui.Transition{Animation: ui.Animation{
+				Duration: motion.Animation(t, "in").Duration, Ease: motion.Ease(t), Delay: delay,
+			}, Opacity: true, Pose: true}),
+			s.Enter(s.Opacity(0), s.Y(-4)),
 		)
 	}
 	row := ui.Row().Style(rowStyle)
@@ -368,14 +412,26 @@ func rowAt(t tokens.Theme, st Step, stateOf func(Step) int, loaderOf func() Glyp
 			ui.DynamicOn(func() int { return stateOf(st) }, func(state int) {
 				switch state {
 				case 2:
-					ui.Icon(glyphs.Get("check", studio)).Style(s.Width(12), s.Height(12))
+					swap := ui.Box().Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+						s.Width(16), s.Height(16), s.Align(s.Center), s.Justify(s.Center),
+						s.Enter(s.Opacity(0), s.Scale(0.6)), s.Exit(s.Opacity(0), s.Scale(0.6)),
+					))
+					swap.Children(func() { ui.Icon(glyphs.Get("check", studio)).Style(s.Width(12), s.Height(12)) })
 				case 1:
 					ui.DynamicOn(func() string { return string(loaderOf()) }, func(kind string) {
-						if studio {
-							loaderGlyph(t, Glyph(kind), t.AccentMark, frozen)
-						} else {
-							loaderGlyph(t, Glyph(kind), t.FG, frozen)
-						}
+						swap := ui.Box().Style(s.Of(
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+							s.Width(16), s.Height(16), s.Align(s.Center), s.Justify(s.Center),
+							s.Enter(s.Opacity(0), s.Scale(0.6)), s.Exit(s.Opacity(0), s.Scale(0.6)),
+						))
+						swap.Children(func() {
+							if studio {
+								loaderGlyph(t, Glyph(kind), t.AccentMark, frozen)
+							} else {
+								loaderGlyph(t, Glyph(kind), t.FG, frozen)
+							}
+						})
 					})
 				default:
 					ui.Icon(glyphs.Get("dot", studio)).Style(s.Width(6), s.Height(6))

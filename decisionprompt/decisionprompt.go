@@ -6,6 +6,7 @@ package decisionprompt
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -188,18 +189,22 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.Box().Style(s.Grow(1))
 				ui.Row().Style(s.Of(s.Gap(t.Space1), s.Align(s.Center))).Children(func() {
 					ui.For(indexes(n), func(i int) int { return i }, func(i int) {
-						ui.Box().Style(s.Of(s.Height(6), s.Radius(t.RadiusTiny), s.Dynamic(func() s.Attr {
+						dot := ui.Box().Style(s.Of(s.Height(6), s.Radius(t.RadiusTiny)))
+						dot.Style(s.Dynamic(func() s.Attr {
 							cur := at()
 							switch {
 							case done():
 								return s.Of(s.Width(6), s.Background(t.AccentMark), s.Opacity(0.4))
 							case i == cur:
-								return s.Of(s.Width(16), s.Background(t.AccentMark))
+								return s.Of(s.Width(16), s.Background(t.AccentMark), s.Opacity(1))
 							case i < cur:
 								return s.Of(s.Width(6), s.Background(t.AccentMark), s.Opacity(0.4))
 							}
-							return s.Of(s.Width(6), s.Background(t.Line))
-						})))
+							return s.Of(s.Width(6), s.Background(t.Line), s.Opacity(1))
+						}))
+						dot.Style(ui.Animate(&ui.Transition{
+							Animation: motion.Animation(t, "base"), Width: true, Colors: true, Opacity: true,
+						}))
 					})
 				})
 			})
@@ -208,11 +213,26 @@ func New(t tokens.Theme, p Props) ui.Element {
 		ui.Dynamic(func() {
 			all := answersSig.Get()
 			if len(all) >= n {
-				summary(t, p, all)
+				body := ui.Column().Style(s.Of(
+					ui.Animate(&ui.Transition{
+						Animation: motion.Animation(t, "in"), Opacity: true, Pose: true,
+						ExitDuration: 120 * time.Millisecond,
+					}),
+					s.Enter(s.Opacity(0), s.X(12)), s.Exit(s.Opacity(0), s.X(-12)),
+				))
+				body.Children(func() { summary(t, p, all) })
 				return
 			}
 			q := p.Questions[len(all)]
-			ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
+			body := ui.Column().Style(s.Of(
+				s.Gap(0),
+				ui.Animate(&ui.Transition{
+					Animation: motion.Animation(t, "in"), Opacity: true, Pose: true,
+					ExitDuration: 120 * time.Millisecond,
+				}),
+				s.Enter(s.Opacity(0), s.X(12)), s.Exit(s.Opacity(0), s.X(-12)),
+			))
+			body.Children(func() {
 				ui.Text(q.Question).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(14), s.FixedLineHeight(20), s.MarginBottom(t.Space3), s.TextColor(t.FG))
 				ui.Column().Style(s.Of(s.Gap(6))).Role(ui.RoleRadioGroup).Label(q.Question).Children(func() {
 					for i, opt := range q.Options {

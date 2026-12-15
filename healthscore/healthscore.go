@@ -218,6 +218,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 		t.CardStyle(), s.Width(440), s.Padding(t.Space4), s.Gap(0),
 		s.FontSize(13), s.Radius(radius),
 	)).Role(ui.RoleGroup).Label(p.label())
+	if studio {
+		root.Style(s.Padding(0, 16))
+	}
 
 	root.Children(func() {
 		ui.Dynamic(func() {
@@ -251,10 +254,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 			weak := weakOf(a)
 
 			if a.Name != "" {
-				ui.Column().Style(s.Of(
+				ac := ui.Column().Style(s.Of(
 					s.Width(s.Fill), s.PaddingBottom(19),
 					s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
-				)).Children(func() {
+				))
+				if studio {
+					st := t.Wash
+					if t.Mode == tokens.Dark {
+						st = s.Hex("#181818")
+					} else {
+						st = s.Hex("#fafafa")
+					}
+					ac.Style(s.Of(
+						s.Margin(0, -16), s.Padding(16, 16),
+						s.Background(st), s.BorderColor(t.Line),
+						s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
+					))
+				}
+				ac.Children(func() {
 					ui.Text(a.Name).Style(tokens.Font(t, t.WeightSemibold)).Style(s.Of(s.FontSize(15), s.TextColor(t.FG)))
 					if a.Segment != "" {
 						ui.Text(a.Segment).Style(s.Of(s.FontSize(12.5), s.TextColor(t.Muted)))
@@ -263,7 +280,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 
 			// The score's head: the ring, the verdict and the change.
-			ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3), s.Padding(12, 0))).Children(func() {
+			headRow := ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3), s.Padding(12, 0)))
+			if studio {
+				headRow.Style(s.PaddingTop(16))
+			}
+			headRow.Children(func() {
 				ring := ui.Box().Style(s.Of(s.Width(44), s.Height(44), s.Position(s.Relative))).Role(ui.RoleImage).Label(func() string {
 					label := fmt.Sprintf("Health %d of 100, %s", score, strings.ToLower(verdict))
 					if change != "" {
@@ -301,7 +322,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 
 			// The four factor rows, each opening its detail under itself.
-			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0))).Children(func() {
+			factorGap := float32(0)
+			if studio {
+				factorGap = 2
+			}
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(factorGap))).Children(func() {
 				for _, f := range a.Factors {
 					f := f
 					row := ui.ButtonBase().Label(func() string {
@@ -319,12 +344,22 @@ func New(t tokens.Theme, p Props) ui.Element {
 						if p.OnOpen != nil {
 							p.OnOpen(next)
 						}
-					}).Style(s.Of(
+					})
+					rowStyle := s.Of(
 						s.Width(s.Fill), s.MinHeight(44), s.Padding(10, 0), s.Gap(t.Space3), s.Align(s.Center),
 						s.Background(s.Transparent), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
 						s.Radius(t.RadiusSm), s.Hover(s.Background(t.Row)),
 						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-					))
+					)
+					if studio {
+						rowStyle = s.Of(
+							s.Width(s.Fill), s.MinHeight(44), s.Padding(10, 0), s.Gap(t.Space3), s.Align(s.Center),
+							s.Background(s.Transparent), s.BorderWidth(0),
+							s.Radius(10), s.Hover(s.Background(t.Row)),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+						)
+					}
+					row.Style(rowStyle)
 					row.Children(func() {
 						dot, _ := statusOf(t, f.Status)
 						ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.Grow(1), s.MinWidth(0))).Children(func() {
@@ -381,10 +416,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 			// The agent's next move.
 			if sug := a.Suggestion; sug != nil {
-				ui.Row().Style(s.Of(
+				sugRow := ui.Row().Style(s.Of(
 					s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3), s.MinHeight(44),
 					s.PaddingTop(t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
-				)).Children(func() {
+				))
+				if studio {
+					st := t.Wash
+					if t.Mode == tokens.Dark {
+						st = s.Hex("#181818")
+					} else {
+						st = s.Hex("#fafafa")
+					}
+					sugRow.Style(s.Of(
+						s.Margin(4, -16, 0, -16), s.Padding(16, 16),
+						s.Background(st), s.BorderColor(t.Line),
+						s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
+					))
+				}
+				sugRow.Children(func() {
 					ui.Row().Style(s.Of(s.Grow(1), s.Align(s.Start), s.Gap(t.Space3), s.MinWidth(0))).Children(func() {
 						ui.Box().Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.AccentMark), s.PaddingTop(2))).Children(func() {
 							ui.Icon(spark(studio)).Style(s.Width(14), s.Height(14))

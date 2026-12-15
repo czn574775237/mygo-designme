@@ -66,11 +66,27 @@ animation was sampled at 60Hz, `samples.json` records rAF computed-style
 readings; screencast frame rates here are 18–52fps and are not used as 60fps
 evidence.
 
+## Calibration pass (Solid 2, beta.13)
+
+- The turn now keeps upstream's `.dm-lva-a` (14px gap) and `.dm-lva-turn`
+  (12px gap) hierarchy, including the zero-height closed Fold placeholders
+  between the thoughts toggle and the answer and between actions and
+  follow-ups, so the settled vertical rhythm matches upstream.
+- Chevron glyphs are 12px (upstream `size="xs"`), thoughts/source folds use
+  the style's base duration, and the word column gap is 3.3px.
+- Mismatch against `/tmp/ref-all` (threshold 16): blue/dark 2.75→2.56,
+  blue/light 1.66→1.41, soft/dark 3.13→1.37, soft/light 1.83→1.11,
+  studio/dark 1.85→1.40, studio/light 1.57→1.02. Blueprint and Studio
+  reference frames capture the answer before actions/sources/follow-ups
+  appear, so their residual mismatch is a reference timing difference; the
+  settled Solid 2 demo state is the one rendered.
+
 ## Differences (not hidden)
 
-- Word spacing uses the native layout's 4px column gap between word boxes
-  instead of a trailing space inside each word; the line breaks land at the
-  same words at 440px.
+- Word spacing uses the native layout's 3.3px column gap between word boxes
+  instead of the browser's trailing space inside each word; this keeps the
+  same line breaks and right edges as upstream at 440px (3.0–3.6 px wrapped
+  one word differently in the 440px stage).
 - Visual tooltips (`Tip`) are not drawn; every icon-only button has upstream's
   `aria-label`, and citation/source labels carry the same tip text as an
   accessibility label.

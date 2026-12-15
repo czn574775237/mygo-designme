@@ -120,16 +120,27 @@ func New(t tokens.Theme, p Props) ui.Element {
 	turnsOf := p.turnsOf()
 	root := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(14))).Role(ui.RoleList) // live-answer.css:6
 	root.Children(func() {
-		ui.For(turnsOf, func(turn AnswerTurn) string {
-			if turn.Key != "" {
-				return turn.Key
+		ui.Dynamic(func() {
+			ts := turnsOf()
+			if len(ts) > 0 && ts[0].Question != "" {
+				questionBubble(t, ts[0].Question)
 			}
-			return turn.Question + string(turn.State)
-		}, func(turn AnswerTurn) {
-			if turn.Question != "" {
-				questionBubble(t, turn.Question)
-			}
-			turnView(t, p, turn, 0)
+		})
+		ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(14))).Children(func() { // .dm-lva-a
+			i := 0
+			ui.For(turnsOf, func(turn AnswerTurn) string {
+				if turn.Key != "" {
+					return turn.Key
+				}
+				return turn.Question + string(turn.State)
+			}, func(turn AnswerTurn) {
+				index := i
+				i++
+				if index > 0 && turn.Question != "" {
+					questionBubble(t, turn.Question)
+				}
+				turnView(t, p, turn, index)
+			})
 		})
 	})
 	return root
@@ -177,8 +188,9 @@ func (st *pickState) pick(n int) {
 func turnView(t tokens.Theme, p Props, turn AnswerTurn, index int) {
 	done := turn.State == Done
 	picks := &pickState{active: ui.NewSignal(0), pin: ui.NewSignal(0), listOpen: ui.NewSignal(false)}
-	col := ui.Box().Style(s.Of(s.Gap(12))) // live-answer.css:17
+	col := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(12))) // .dm-lva-turn
 	col.Children(func() {
+		thoughtsOpen := ui.NewSignal(false)
 		switch turn.State {
 		case Waiting:
 			return
@@ -186,7 +198,14 @@ func turnView(t tokens.Theme, p Props, turn AnswerTurn, index int) {
 			thinkingLine(t)
 		case Answering, Done:
 			if len(turn.Thoughts) > 0 {
-				thoughtsToggle(t, turn)
+				thoughtsToggle(t, turn, thoughtsOpen)
+				// Upstream keeps the closed Fold as a zero-height flex item, so
+				// its 12px gap still separates the toggle and the paragraph.
+				ui.Show(thoughtsOpen, func() {
+					thoughtsList(t, turn)
+				}, func() {
+					ui.Box().Style(s.Height(0))
+				})
 			}
 		}
 		if turn.State == Answering || done {
@@ -199,14 +218,18 @@ func turnView(t tokens.Theme, p Props, turn AnswerTurn, index int) {
 		if done {
 			answerActions(t, p, turn, index, picks)
 			if len(turn.Sources) > 0 {
-				sourcesPanel(t, turn.Sources, p, picks)
+				ui.Show(picks.listOpen, func() {
+					sourcesPanel(t, turn.Sources, p, picks)
+				}, func() {
+					ui.Box().Style(s.Height(0))
+				})
 			}
+			// Follow-ups sit inside the last turn, like upstream's .dm-lva-turn.
+			followUpsOf := p.followUpsOf()
+			ui.Show(func() bool { return len(followUpsOf()) > 0 }, func() {
+				followUps(t, p, followUpsOf)
+			})
 		}
-	})
-	// Follow-ups sit under the last answer, once the thread has a done turn.
-	followUpsOf := p.followUpsOf()
-	ui.Show(func() bool { return done && len(followUpsOf()) > 0 }, func() {
-		followUps(t, p, followUpsOf)
 	})
 }
 
@@ -246,8 +269,7 @@ func shimmerLabel(t tokens.Theme, text string) {
 }
 
 // thoughtsToggle is live-answer.css:19-23, "N steps · Xs" over a folded list.
-func thoughtsToggle(t tokens.Theme, turn AnswerTurn) {
-	open := ui.NewSignal(false)
+func thoughtsToggle(t tokens.Theme, turn AnswerTurn, open *ui.Signal[bool]) {
 	secs := turn.ThoughtFor
 	if secs < 1 {
 		secs = 1
@@ -262,15 +284,15 @@ func thoughtsToggle(t tokens.Theme, turn AnswerTurn) {
 		}).Style(s.Of(
 			s.Gap(6), s.Padding(2, 8), s.MarginLeft(-8), s.Align(s.Center),
 			s.Radius(t.RadiusPill), s.Background(s.Transparent), s.TextColor(t.Muted),
-			s.FontSize(13.5), s.FontWeight(t.WeightRegular),
+			s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightRegular),
 			s.Hover(s.TextColor(t.FG2), s.Background(t.Row)),
 			s.Pressed(s.Background(t.Press)),
 			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		)).Children(func() {
 			ui.Text(strconv.Itoa(len(turn.Thoughts))+" "+label+" · "+strconv.Itoa(secs)+"s").
-				Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.Muted))
+				Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.LineHeight(1.5), s.TextColor(t.Muted))
 			ui.Icon(lane3glyphs.Get("chev-d", t.Style == tokens.Studio)).Style(s.Of(
-				s.Width(11), s.Height(11), s.TextColor(t.Muted),
+				s.Width(12), s.Height(12), s.TextColor(t.Muted),
 				s.Dynamic(func() s.Attr {
 					if open.Get() {
 						return s.Rotate(180)
@@ -280,18 +302,21 @@ func thoughtsToggle(t tokens.Theme, turn AnswerTurn) {
 				ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true})),
 			))
 		})
-		ui.Show(open, func() {
-			ui.Box().Style(s.Of(
-				s.PaddingLeft(12), s.BorderWidth(0, 0, 0, 1), s.BorderColor(alpha(t.Rail, 0.5)),
-				s.Gap(4), s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
-			)).Children(func() {
-				for _, note := range turn.Thoughts {
-					ui.Text(note).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.FontSize(13), s.TextColor(t.Muted), s.LineHeight(1.5),
-					)).Role(ui.RoleText)
-				}
-			})
-		})
+	})
+}
+
+func thoughtsList(t tokens.Theme, turn AnswerTurn) {
+	ui.Box().Style(s.Of(
+		s.Padding(2, 0, 2, 12), s.BorderWidth(0, 0, 0, 1), s.BorderColor(alpha(t.Rail, 0.5)),
+		s.Gap(4),
+		ui.Animate(motion.Transition(t, "base", ui.Transition{Opacity: true, Pose: true})),
+		s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
+	)).Children(func() {
+		for _, note := range turn.Thoughts {
+			ui.Text(note).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+				s.FontSize(13), s.TextColor(t.Muted), s.LineHeight(1.5),
+			)).Role(ui.RoleText)
+		}
 	})
 }
 
@@ -344,7 +369,7 @@ func paragraph(t tokens.Theme, p Props, par string, turn AnswerTurn, done bool, 
 		return "Source " + strconv.Itoa(n)
 	}
 
-	ui.Row().Style(s.Of(s.GapX(4), s.GapY(0), s.Wrap(true), s.FontSize(14), s.LineHeight(1.65))).Children(func() {
+	ui.Row().Style(s.Of(s.GapX(3.3), s.GapY(0), s.Wrap(true), s.FontSize(14), s.LineHeight(1.65))).Children(func() {
 		for _, w := range splitWords(par, !done) {
 			enterAttr := s.Attr{}
 			if !p.Settled {
@@ -543,7 +568,7 @@ func sourcesButton(t tokens.Theme, sources []AnswerSource, p Props, picks *pickS
 				return "sources"
 			}()).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5))
 			ui.Icon(lane3glyphs.Get("chev-d", t.Style == tokens.Studio)).Style(s.Of(
-				s.Width(11), s.Height(11), s.TextColor(t.Muted),
+				s.Width(12), s.Height(12), s.TextColor(t.Muted),
 				s.Dynamic(func() s.Attr {
 					if open.Get() {
 						return s.Rotate(180)
@@ -560,7 +585,7 @@ func sourcesPanel(t tokens.Theme, sources []AnswerSource, p Props, picks *pickSt
 	ui.Show(picks.listOpen, func() {
 		ui.Box().Style(s.Of(
 			s.Width(s.Fill), s.Gap(2), s.MarginX(-8),
-			ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+			ui.Animate(motion.Transition(t, "base", ui.Transition{Opacity: true, Pose: true})),
 			s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
 		)).Children(func() {
 			for _, src := range sources {
@@ -615,12 +640,12 @@ func sourceRow(t tokens.Theme, src AnswerSource, p Props, picks *pickState) {
 				}),
 			))
 		})
-		ui.Text(src.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13))
+		ui.Text(src.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.LineHeight(1.5))
 		ui.Text(src.Detail).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-			s.FontSize(12), s.TextColor(t.Muted), s.Grow(1), s.MaxLines(1),
+			s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted), s.Grow(1), s.MaxLines(1),
 		))
 		ui.Icon(lane3glyphs.Get("external", t.Style == tokens.Studio)).Style(s.Of(
-			s.Width(11), s.Height(11), s.TextColor(t.Muted),
+			s.Width(12), s.Height(12), s.TextColor(t.Muted),
 			s.Dynamic(func() s.Attr {
 				if picks.isOn(src.N) {
 					return s.Opacity(1)
@@ -641,7 +666,7 @@ func followUps(t tokens.Theme, p Props, followUpsOf func() []string) {
 			style := s.Of(
 				s.Gap(8), s.Padding(6, 12, 6, 10), s.Radius(t.RadiusPill),
 				s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
-				s.FontSize(13), s.TextColor(t.FG2),
+				s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG2),
 				s.Hover(s.TextColor(t.FG), s.BorderColor(alpha(t.Faint, 0.5))),
 				s.Pressed(s.Background(t.Press)),
 			)
@@ -656,8 +681,8 @@ func followUps(t tokens.Theme, p Props, followUpsOf func() []string) {
 					p.OnFollowUp(question)
 				}
 			}).Style(style).Children(func() {
-				ui.Icon(lane3glyphs.Get("chev-r", t.Style == tokens.Studio)).Style(s.Width(11), s.Height(11))
-				ui.Text(q).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13))
+				ui.Icon(lane3glyphs.Get("chev-r", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
+				ui.Text(q).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.LineHeight(1.5))
 			})
 		})
 	})

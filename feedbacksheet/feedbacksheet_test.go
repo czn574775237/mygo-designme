@@ -128,8 +128,11 @@ func TestDemoThemes(t *testing.T) {
 			if !tt.HasText(demoMessage) {
 				t.Fatalf("%v/%v demo texts: %q", style, mode, tt.Texts())
 			}
+			if !tt.HasText("What went wrong?") || !tt.HasText("Ignored my tokens") {
+				t.Errorf("%v/%v open demo sheet is missing: %q", style, mode, tt.Texts())
+			}
 			if tt.HasText("Thanks. The agent will avoid this next time in this project.") || tt.HasText("Thanks, noted") {
-				t.Errorf("%v/%v settled demo is not neutral: %q", style, mode, tt.Texts())
+				t.Errorf("%v/%v settled demo shows the sent state: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {
 				t.Errorf("%v/%v untracked reads: %v", style, mode, u)

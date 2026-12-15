@@ -201,7 +201,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			level := ui.ButtonBase().Label(func() string { return "Zoom " + pct() + ", zoom to 100%" })
 			level.OnClick(func() { set(1) })
 			level.Style(s.Of(
-				s.MinWidth(55), s.Height(32), s.Padding(0, t.Space1), s.Radius(r),
+				s.MinWidth(48), s.Height(32), s.Padding(0, t.Space1), s.Radius(r),
 				s.Background(s.Transparent), s.TextColor(t.FG2),
 				s.Font(t.Sans), s.FontWeight(t.WeightRegular), s.FontSize(12.5), s.FontFeatures("tnum"),
 				s.Hover(s.Background(t.Row), s.TextColor(t.FG)),

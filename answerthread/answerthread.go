@@ -91,7 +91,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	root := ui.Box().Style(s.Of(
 		tokens.Font(t, t.WeightRegular),
-		t.CardStyle(),
+		s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t),
 		s.Width(440), s.Padding(t.Space4), s.Gap(14),
 		s.FontSize(14), s.LineHeight(1.5),
 	)).Role(ui.RoleGroup).Label("Answer thread")
@@ -163,7 +163,7 @@ func userMessage(t tokens.Theme, p Props) {
 					attachmentChip(t, p.Attachment)
 				})
 			}
-			text := s.Of(s.FontSize(14), s.TextColor(t.FG))
+			text := s.Of(s.FontSize(14), s.LineHeight(1.45), s.TextColor(t.FG))
 			if t.Style == tokens.Blueprint {
 				text = s.Of(text, s.NoWrap(true))
 			}
@@ -180,8 +180,8 @@ func attachmentChip(t tokens.Theme, label string) {
 	ui.Row().Style(s.Of(
 		tokens.Font(t, t.WeightRegular),
 		s.Height(26), s.Gap(6), s.Padding(0, 10, 0, 8), s.Radius(radius),
-		s.Background(t.Surface),
-		s.FontSize(12.5), s.TextColor(t.FG),
+		s.Background(t.Surface), s.Align(s.Center),
+		s.FontSize(12.5), s.LineHeight(1.45), s.TextColor(t.FG),
 	)).Children(func() {
 		ui.Icon(glyphs.Get("frame", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12))
 		ui.Text(label).Style(tokens.Font(t, t.WeightRegular))
@@ -199,12 +199,12 @@ func agentHeader(t tokens.Theme, p Props) {
 		ui.Column().Style(s.Of(s.Gap(0), s.Grow(1))).Children(func() {
 			if p.Model != "" {
 				ui.Text(p.Model).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-					s.FontSize(13.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
+					s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
 				))
 			}
 			if p.Meta != "" {
 				ui.Text(p.Meta).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-					s.FontSize(12), s.TextColor(t.Muted),
+					s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted),
 				))
 			}
 		})
@@ -227,15 +227,15 @@ func thinkingBlock(t tokens.Theme, p Props, open *ui.Signal[bool]) {
 		}).Style(s.Of(
 			s.Gap(6), s.Padding(2, 8), s.MarginLeft(-8), s.Align(s.Center),
 			s.Radius(t.RadiusPill), s.Background(s.Transparent), s.TextColor(t.Muted),
-			s.FontSize(13.5), s.FontWeight(t.WeightRegular),
+			s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightRegular),
 			s.Hover(s.TextColor(t.FG2), s.Background(t.Row)),
 			s.Pressed(s.Background(t.Press)),
 			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		)).Children(func() {
 			ui.Text("Thought for "+itoa(p.ThoughtFor)+"s").
-				Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.Muted))
+				Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.LineHeight(1.5), s.TextColor(t.Muted))
 			ui.Icon(lane3glyphs.Get("chev-d", t.Style == tokens.Studio)).Style(s.Of(
-				s.Width(11), s.Height(11), s.TextColor(t.Muted),
+				s.Width(12), s.Height(12), s.TextColor(t.Muted),
 				s.Dynamic(func() s.Attr {
 					if open.Get() {
 						return s.Attr{}
@@ -250,7 +250,7 @@ func thinkingBlock(t tokens.Theme, p Props, open *ui.Signal[bool]) {
 				s.Padding(2, 0, 2, 12),
 				s.BorderWidth(0, 0, 0, 1), s.BorderColor(alpha(t.Rail, 0.5)),
 				s.Gap(5),
-				ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
+				ui.Animate(motion.Transition(t, "base", ui.Transition{Opacity: true, Pose: true})),
 				s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
 			)).Children(func() {
 				for _, thought := range p.Thoughts {
@@ -290,17 +290,17 @@ func toolRow(t tokens.Theme, tool Tool, elapsedOf func() int) {
 			ui.Icon(lane2.Icon(name, t.Style == tokens.Studio)).Style(s.Width(13), s.Height(13))
 		})
 		ui.Text(tool.Name).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-			s.FontSize(13), s.TextColor(t.FG), s.NoWrap(true),
+			s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG), s.NoWrap(true),
 		))
 		ui.Text(tool.Args).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.Font(t.Mono), s.FontWeight(s.Weight(t.WeightRegular)),
-			s.FontSize(11.5), s.TextColor(t.Muted), s.Grow(1), s.MaxLines(1),
+			s.FontSize(11.5), s.LineHeight(1.5), s.TextColor(t.Muted), s.Grow(1), s.MinWidth(0), s.MaxLines(1),
 		))
 		if tool.Running {
 			ui.Spinner().Style(s.Of(s.Width(11), s.Height(11), s.TextColor(t.AccentMark))).Label("Running tool")
 			ui.Text(func() string { return "Running · " + itoa(elapsedOf()) + "s" }).
 				Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12), s.TextColor(t.Muted), s.NoWrap(true),
+				s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted), s.NoWrap(true),
 			))
 			return
 		}
@@ -308,7 +308,7 @@ func toolRow(t tokens.Theme, tool Tool, elapsedOf func() int) {
 			s.Width(12), s.Height(12), s.TextColor(t.OK),
 		))
 		ui.Text("Done").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-			s.FontSize(12), s.TextColor(t.Muted),
+			s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted),
 		))
 	})
 }
@@ -321,17 +321,13 @@ func reasoningList(t tokens.Theme, decisions []string) {
 			last := i == len(decisions)-1
 			ui.Box().Style(s.Of(s.Position(s.Relative), s.Padding(3, 0, 3, 26))).Children(func() {
 				if !last {
-					rail := s.Of(
+					ui.Box().Style(s.Of(
 						s.Position(s.Absolute), s.Left(8), s.Top(22), s.Bottom(-3),
 						s.Width(1), s.Background(t.Line),
-					)
-					if t.Style == tokens.Blueprint {
-						rail = s.Of(rail, ui.GradientFill(ui.Stripes{Color: t.Rail, Width: 1, Gap: 2, Angle: 180}))
-					}
-					ui.Box().Style(rail)
+					))
 				}
 				ui.Box().Style(s.Of(
-					s.Position(s.Absolute), s.Left(0), s.Top(3),
+					s.Position(s.Absolute), s.Left(0), s.Top(4),
 					s.Width(17), s.Height(17), s.Align(s.Center), s.Justify(s.Center),
 					s.Radius(t.RadiusTiny), s.Background(t.Hover), s.TextColor(t.FG2),
 					s.FontSize(10.5), s.FontWeight(t.WeightMedium),
@@ -384,7 +380,7 @@ func citationChip(t tokens.Theme, n int, hover *ui.Signal[int]) {
 	// As live-answer's chip: 17px, top-aligned in the line like CSS's
 	// vertical-align: super.
 	chip := ui.Box().Style(s.Of(
-		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(0, 2),
+		s.MinWidth(17), s.Height(17), s.Padding(0, 4), s.Margin(1, 2, 0, 2),
 		s.AlignSelf(s.Start),
 		s.Radius(t.RadiusTiny), s.Align(s.Center),
 		s.FontSize(10.5), s.FontWeight(t.WeightMedium),
@@ -409,7 +405,7 @@ func citationChip(t tokens.Theme, n int, hover *ui.Signal[int]) {
 		// Centred by the text's own box: a justified child paints its
 		// glyphs a pixel off the box that measures them.
 		ui.Text(itoa(n)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-			s.Width(s.Fill), s.TextAlign(s.Center), s.FontSize(10.5),
+			s.Width(s.Fill), s.TextAlign(s.Center), s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 		))
 	})
 }
@@ -429,7 +425,7 @@ func footer(t tokens.Theme, p Props, hover *ui.Signal[int]) {
 func sourcesRow(t tokens.Theme, sources []string, hover *ui.Signal[int]) {
 	ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
 		ui.Text("Sources").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-			s.FontSize(12), s.TextColor(t.Muted),
+			s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted),
 		))
 		for i, source := range sources {
 			n := i + 1

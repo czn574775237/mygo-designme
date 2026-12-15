@@ -1,43 +1,41 @@
 # command-palette parity
 
-Upstream: `packages/react/src/components/command-palette/{CommandPalette.tsx,command-palette.css}`
-at `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`.
-Behavioural reference: `components/command-palette.md` and the settled demo
-data in its example; markup reference: `components/command-palette.html`.
+## Upstream source
+
+- Solid 2 template: `web/src/components/command-palette/{CommandPalette.tsx,command-palette.css,Demo.tsx}`.
+- React: `packages/react/src/components/command-palette/{CommandPalette.tsx,command-palette.css}`, page copy in `components/command-palette.md` at `/tmp/designme-dev` (4af23ba).
 
 ## Matched anchors
 
 | Anchor | Upstream | Native |
 | --- | --- | --- |
-| Panel | 440px stage, 1px pop shadow, card radius, 16px content inset | 440px fixed card, `CardStyle`, `RadiusCard`, 16px padding; glass inset 21px as upstream's 16px + 5px margin |
-| Search row | 12/16px padding, hairline under it, 24px glass column | same, `t.Line` at 50% |
-| Rows | 36px tall, 10px gap, 10px radius (Studio: card radius minus 8) | same |
-| Tiles | 24px, 7px radius, tone ink/fill; Studio chip grey | same; Studio selection turns a tile white |
-| Group heading | 11.5px muted | same |
-| Hint | 12.5px muted, `FG2` on the highlighted row | same |
-| Keys | 11px, 1px 5px padding, tiny radius | same; Studio chips on the surface |
-| Ask row | accent tile, "Ask the agent" + `“query”`, Enter on highlight | same; Studio ink tile |
-| Footer | 16px, hairline above, dot + result at the left, `↑ ↓ move`, `↵ run` | same; Studio off-white foot strip |
-| List height | content height, max 236px (226 Studio) | computed from rows/headings, same caps, scrolls |
-| Mark | query run in accent (Studio `FG`, 500) | same |
-| Filter | letters in order anywhere | same subsequence rule |
-| Empty query | no ask row | same |
-| Row pitch | 36px rows with the demo page's 2px spacing (38px pitch) | same |
-| Edge | last row fades over 32px while more wait below | same gradient overlay |
-| Card | 440×336, centred in a 1440×900 stage at y=282 | same measured bounds |
+| Panel | 440px, card radius (Blueprint square), 16px inset, pop shadow | `CardStyle`, 440px fixed; list as tall as its content, max 236px (Studio 226px) |
+| Search row | 12/16px padding, hairline under, 24px glass column, 14px input | same; input `MinHeight(24)` so the row is 48px |
+| Rows | 36px tall, 2px gap only between adjacent rows, 10×rk-m radius (Studio card-8) | same; first row after a heading has no margin; 424px row width |
+| Tiles | 24px, 7×rk-m radius (Blueprint square), tone ink/fill; Studio chip with hairline and Surface on selected | same; local 12px glyphs |
+| Selected icon | Soft scales the tile 1.06; Blueprint/Studio do not | reactive `Scale`, `--dm-t-fast` pose transition |
+| Highlight | one absolute row-height fill, glides on `--dm-t-glide` spring; Studio uses the fast curve | single absolute Box with reactive `Top` + `Transition{Position,Colors}` on the glide token |
+| Hover | pointer enter moves the highlight | `OnHover` sets the same highlight index |
+| Hint/mark | 12.5px muted → `FG2` on highlight; query run in accent (Studio `FG`, 500) | reactive colors; same subsequence marking |
+| Keys | 11px chips on `--dm-chip-fill` (Soft/Blueprint hover grey, Studio chip), highlighted row chips Surface; Blueprint 1px inset hairline; Studio footer chips Surface + hair | same |
+| Pressed keys | ↑/↓/↩/esc dip 1px and take press fill for 140ms | reactive `Y` + press/row-on fill, `Pose/Colors` fast transition |
+| Ask row | accent tile, "Ask the agent" + `“query”`, right-aligned `↵` fading in on highlight | always laid out, `Opacity` transitions with the row highlight; Studio ink tile |
+| Footer | 16px padding, hairline, dot + status left, `↑ ↓ move`, `↵ run`; Studio 61px `--dm-strip` padding 8/16 | same; 51px min-height in Soft/Blueprint, 61px in Studio |
+| Empty query | no ask row; list scrolls, 32px bottom fade | same computed height; fade overlay |
+| Demo | Solid 2 settled state: `defaultQuery="tok"` filtered to Export tokens + Ask row | `StageProps` uses `Query: "tok"`, `NoMotion: true` |
+
+## Motion
+
+- The highlight glides on `--dm-t-glide` (`Transition{Position,Colors}`) and snaps in Blueprint quickly via the theme curve; hover and arrow keys share it.
+- List height eases with `Transition{Height}` when the query changes; Soft selected tiles scale; key caps dip; the Ask row's Enter chip fades.
+- `NoMotion` keeps the spin/dip still for static captures.
 
 ## Honest gaps
 
-- Icons are package-local 16px paths. The demo's Figma file icon is drawn as a
-  neutral frame (`frame`), not the Figma brand mark.
-- The highlight snaps between rows; upstream glides it and reflows rows with a
-  blur/rise entrance. Key chips dip by swapping to `Press` for 140ms.
-- Hovering a row does not move the highlight (only ↑/↓ do); upstream sets it on
-  pointer enter.
-- The list height changes instantly; upstream eases the box to its new height.
-- The edge fade is a 32px gradient of the surface drawn over the list, not a
-  CSS mask; a row under it keeps its top part tappable.
-- `role="listbox"`/`option` and `aria-activedescendant` have no mygo beta.12
-  equivalents; rows are labelled buttons.
-- Studio's footer key chips use the surface fill and hairline; the measured
-  `.dm-kbd.dm-kp` press fill is approximated with `Press`.
+- Row reflow (rows gliding to new positions, blur/rise entrance and fading ghosts when the list changes) is not ported; the new list appears at once and the box eases its height.
+- The edge fade is a 32px gradient overlay rather than a CSS mask, so a row under it keeps its top part tappable.
+- The active-row press deepens the highlight to `--dm-row-press` upstream via `:has(:active)`; the native highlight only changes with selection (clicking still runs the row).
+- `role="listbox"`/`option` and `aria-activedescendant` have no MyGo beta.13 equivalent; rows are labelled buttons.
+- Icons are package-local 16px paths; the Figma file icon is a neutral frame, not the brand mark.
+- Studio's Ask tile is a flat ink fill rather than the two-stop `--dm-btn-1/2` gradient (no shared gradient token).
+- `/tmp/ref-all/command-palette` is inconsistent across themes: Soft captures a mid-height-transition "tok" state (taller than settled) while Blueprint/Studio capture the empty query; the Solid 2 settled Demo is "tok", so Soft/soft-dark match and Blueprint/Studio intentionally differ from those stale frames.

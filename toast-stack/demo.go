@@ -1,13 +1,16 @@
 package toaststack
 
 import (
+	"time"
+
 	"github.com/czn574775237/mygo-designme/toast"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// StageProps is the accepted fanned stack shared by the gallery and shots.
+// StageProps is the accepted fanned stack shared by the gallery and shots:
+// the three toasts with their countdown rings full and steps closed.
 func StageProps(t tokens.Theme) Props {
 	return Props{
 		Expanded: ui.NewSignal(true),
@@ -18,8 +21,8 @@ func StageProps(t tokens.Theme) Props {
 				Status:      toast.Success,
 				Title:       "12 slides ready",
 				Description: "Q3 planning deck",
-				Document:    true,
-				CloseRing:   true,
+				Deck:        &toast.Deck{Phase: toast.DeckDone, Slides: 12, Made: 12, Active: -1, Flagged: -1},
+				Duration:    12 * time.Second,
 				Steps: []toast.Step{
 					{Label: "Read the notes", Status: toast.Done},
 					{Label: "Outline 12 slides", Status: toast.Done},
@@ -38,7 +41,7 @@ func StageProps(t tokens.Theme) Props {
 				Title:       "Frames synced",
 				Description: "6 frames from Pricing.fig",
 				Announce:    "Frames synced",
-				CloseRing:   true,
+				Duration:    9 * time.Second,
 				Ring:        true,
 			},
 			{
@@ -46,8 +49,8 @@ func StageProps(t tokens.Theme) Props {
 				Status:      toast.Success,
 				Title:       "42 tests passed",
 				Description: "Fixed in cart.ts · 1 line",
+				Duration:    10 * time.Second,
 				Ring:        true,
-				CloseRing:   true,
 				Steps: []toast.Step{
 					{Label: "Run checkout.spec", Status: toast.Done},
 					{Label: "Fix rounding in cart.ts", Status: toast.Done},
@@ -62,7 +65,13 @@ func StageProps(t tokens.Theme) Props {
 }
 
 // GalleryDemo builds the accepted settled state through the shared props.
-func GalleryDemo(t tokens.Theme) { New(t, StageProps(t)) }
+func GalleryDemo(t tokens.Theme) {
+	ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center))).Children(func() {
+		ui.Box().Style(s.Width(380)).Children(func() {
+			New(t, StageProps(t))
+		})
+	})
+}
 
 // StageDemo is the 440px centred stage used by the native shot exporter.
 func StageDemo(t tokens.Theme) func() {

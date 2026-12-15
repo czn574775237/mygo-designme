@@ -109,3 +109,43 @@ Side-by-side component crops:
 
 No brand icon is embedded; the eight lane hues are plain CSS colors from the
 upstream token table.
+
+## Solid 2 calibration
+
+Read against Solid 2 `web/src/components/parallel-agents/{ParallelAgents.tsx,parallel-agents.css,Demo.tsx}`.
+Where this section conflicts with older notes above, this section wins.
+
+- The root carries `line-height: 1.5`; rows use the upstream grid proportions
+  (34px badge, 1.2fr who, 1fr track, 92px status column, 12px gaps, 12×8
+  padding) over stable keyed lanes, so colour, status, activity and step
+  progress update in place.
+- Radii: row/lane `14px * --dm-rk-l` (Soft 23.8, Blueprint 14; Studio 14px),
+  badge `11px * --dm-rk-l` (Studio 13px·1.3), track 5px fallback / 4px Studio.
+  Badges are 34px; lane icons are 14px (default icon size), not 17px.
+- Relay line: Soft 2px at left 24, Blueprint 1px dashed at 24.5, Studio 1.5px
+  at 24.25 (`--dm-faint`) with top 46 and 12px cap. A delivered hand-off hides
+  the grey under its stretch and draws one from→to gradient stroke (Blueprint:
+  solid `--dm-to`) from badge to badge; incoming/outgoing caps are hidden when
+  lit.
+- Studio panel is a card with a 61px `--dm-strip` foot strip (`--dm-strip-y`
+  16px), top `--dm-line` border, content 16px in, rows inset 8px with 16/16
+  header padding. Footer summary includes `· N hand-off(s)` from the lit
+  stretches; finished icon is the 12px check at mix(ok-mark 85%, ok).
+- Status tags: 20px height, 0 7px padding, 5px gap, 11.5/500; Blueprint 19px,
+  uppercase 10.5/500 with 0.03em tracking; done `--dm-ok-bg`/`--dm-ok`;
+  working lane tint; paused warn; queued/waiting use `--dm-hover` outside
+  Studio and `--dm-chip` in Studio. Tags enter with upstream's 6px rise/blur
+  when status changes.
+- Motion: hand-off opens its line, waits 500ms, draws its lit stroke over
+  800ms with `cubic-bezier(.65,0,.35,1)`, appends to the lit stretches and
+  rings the receiving badge (900ms) for 950ms — all skipped/shortened under
+  reduced motion. Step fills transition with `scaleX` (250ms linear; 600ms
+  landing without explicit progress) using transform origin left; working
+  badges breathe with a 2.4s 4px ring; pull-down logs use `Collapse` height +
+  opacity with row entrance.
+
+Remaining gaps: the activity shimmer (`dm-shim`) on working lanes, the 1.6s
+step sheen sweep (working parts show a static fill/progress), Blueprint's
+1.1s working-badge border blink, hover glide and hover-white tag in Studio,
+and the local neutral lane glyphs. Residual static mismatch is 0.48–0.64%
+Soft/Blueprint dark/light (studio ~0.81–0.98%).

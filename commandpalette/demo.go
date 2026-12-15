@@ -17,10 +17,12 @@ var Commands = []Item{
 }
 
 // StageProps is the settled demo state used by the gallery and the static
-// shots: the whole list, nothing typed and nothing run.
+// shots: the query "tok" filtered to the tokens command and the Ask row,
+// matching Solid 2's settled Demo.
 func StageProps(t tokens.Theme) Props {
 	return Props{
 		Items:    Commands,
+		Query:    "tok",
 		NoMotion: true,
 		OnRun:    func(Item) {},
 		OnAsk:    func(string) {},

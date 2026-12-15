@@ -30,17 +30,38 @@
   In Studio it is the full-width strip fill with its hairline and the card's
   bottom corners.
 - The note is a 12.5px muted line with the green check, a live status; in Studio
-  it sits inside the panel as the last strip.
+  it sits inside the panel as the last strip. Outside Studio the empty note
+  still keeps its 20px line, as upstream's `.dm-mpk-note` does.
+- Text line heights follow the stylesheet's inherited 1.5 line height (the
+  trigger, 11px heads, 13px names, 12px notes and thinking detail); Studio's
+  heads use their 13px line height and its thinking label/detail share one
+  baseline in a row.
+- Trigger content morphs through `ContentTransition` and the chevron rotates
+  through `Pose` instead of swapping paths; the panel enters/exits with the
+  in/out duration tokens, rows stagger (40ms + index × 14/24/30ms), the check
+  springs in, and Studio meter bars fill with the 140ms + row/meter/pip
+  delays. The panel and menu use local copies of upstream `--dm-shadow` /
+  `--dm-shadow-pop`; `tokens.Theme.ShadowAttr()` is not the card shadow for
+  Blueprint or Studio light.
 - Demo copy is upstream's exactly: Opus 5.5 / Sonnet 5.5 / Haiku 5.5, their
   notes and figures, the four effort details, the confirmation, and the status
   lines. The settled stage is upstream's neutral open list: Sonnet on Medium,
   Opus with its normal violet tile, and no confirmation or suggestion.
 
+## Calibration pass (Solid 2, beta.13)
+
+The fold/crossfade, check spring, row stagger and Studio meter fill are now
+real transitions (in/out tokens, pop easing for the check, stagger delays above).
+Mismatch against `/tmp/ref-all` (threshold 16): blue/dark 3.28→0.62,
+blue/light 2.77→0.80, soft/dark 3.22→0.90, soft/light 2.15→0.62,
+studio/dark 2.01→0.63, studio/light 2.23→0.90.
+
 ## Honest gaps
 
-- The fold, trigger width and content crossfades, check spring, hover glide and
-  staggered meter fill are not animated; the native port changes state through
-  bindings and shared `motion` transitions.
+- The trigger box does not animate its width to the new words (its content
+  morphs, but the box reflows immediately); Studio's single gliding hover
+  highlight is a per-row hover background transition rather than one shared
+  highlight; the two are the remaining motion differences.
 - Studio's first-row meter tooltip does not move below the heads; tooltips keep
   the platform placement.
 - The roving tab stop is approximated with `FocusBind` on every row rather than
@@ -49,8 +70,10 @@
   controlled and uncontrolled open defaults.
 - Busy/checking is presentation only. `OnValueChange` fires for every pick and
   the caller runs any availability check, as upstream.
-- The trigger's chevron swaps between down and up rather than rotating.
 - The three model tile colours are measured upstream anchors (`#7314fa`,
   `#c0b6fd`, `#0c7a38`, `#6ad485`) because `tokens.Theme` exposes no model
   palette; they are the only hard-coded colours in the package.
 - The 480px phone layout (wrapping notes, tighter meters) is not implemented.
+- Soft's squircle corners are rendered as round corners at the squircle radius;
+  MyGo has no corner-shape squircle, which leaves corner arcs different in the
+  Soft diff.

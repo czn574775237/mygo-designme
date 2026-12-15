@@ -2,6 +2,7 @@ package actioncards
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
@@ -66,6 +67,35 @@ func TestActionCardsControlledHandled(t *testing.T) {
 	if u := tt.Untracked(); len(u) > 0 {
 		t.Errorf("untracked reads: %v", u)
 	}
+}
+
+func TestActionCardsLoopAndReducedMotion(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	tt := ui.NewTester(func() { New(th, StageProps(th)) }, 520, 540)
+	if tt.HasText("Sent") {
+		t.Fatalf("picture starts already handled: %q", tt.Texts())
+	}
+	// The third card starts at 1400+900ms and marks its draft as sent.
+	tt.Advance(2600 * time.Millisecond)
+	tt.Frame()
+	if !tt.HasText("Sent") {
+		t.Fatalf("loop did not advance the follow-up picture: %q", tt.Texts())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
+	}
+	tt.Close()
+
+	still := ui.NewTesterWith(func() { New(th, StageProps(th)) }, 520, 540, ui.TesterOptions{ReduceMotion: true})
+	still.Advance(6 * time.Second)
+	still.Frame()
+	if still.HasText("Sent") {
+		t.Fatalf("reduced motion still ran the picture loop: %q", still.Texts())
+	}
+	if u := still.Untracked(); len(u) > 0 {
+		t.Errorf("reduce untracked reads: %v", u)
+	}
+	still.Close()
 }
 
 func TestActionCardsSixThemes(t *testing.T) {

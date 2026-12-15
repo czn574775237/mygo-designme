@@ -5,6 +5,7 @@ package inlinetextdiff
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -253,7 +254,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					}
 					editRuns(t, *part.Edit, ordinal[part.Edit.Key], len(edits), openSig, decision, toggle)
 				}
-			}).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(14), s.FixedLineHeight(25), s.TextColor(t.FG))
+			}).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(14), s.FixedLineHeight(25.2), s.TextColor(t.FG))
 			toolbar(t, studio, p, edits, decSig, openSig, decide)
 			footer(t, studio, p, left)
 		})
@@ -344,15 +345,21 @@ func toolbar(t tokens.Theme, studio bool, p Props, edits []Edit, decSig *ui.Sign
 		barStyle := s.Of(
 			s.Width(260), s.Gap(t.Space2), s.Padding(t.Space2),
 			s.Background(t.Raised), s.Radius(t.RadiusIn), s.Shadow(t.ShadowPops[0], t.ShadowPops[1:]...),
-			ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
-			s.Enter(s.Opacity(0), s.Scale(0.96)),
+			ui.Animate(&ui.Transition{
+				Animation: motion.Animation(t, "in"), Opacity: true, Pose: true,
+				ExitDuration: 120 * time.Millisecond,
+			}),
+			s.Enter(s.Opacity(0), s.Scale(0.96)), s.Exit(s.Opacity(0), s.Scale(0.96)),
 		)
 		if studio {
 			barStyle = s.Of(
 				s.Width(260), s.Gap(t.Space2), s.Padding(t.Space2),
 				s.Background(t.Raised), s.Radius(t.RadiusCard), s.Shadow(t.ShadowPops[0], t.ShadowPops[1:]...),
-				ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
-				s.Enter(s.Opacity(0), s.Scale(0.96)),
+				ui.Animate(&ui.Transition{
+					Animation: motion.Animation(t, "in"), Opacity: true, Pose: true,
+					ExitDuration: 120 * time.Millisecond,
+				}),
+				s.Enter(s.Opacity(0), s.Scale(0.96)), s.Exit(s.Opacity(0), s.Scale(0.96)),
 			)
 		}
 		if edit.Note != "" {

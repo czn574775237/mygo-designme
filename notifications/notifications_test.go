@@ -61,6 +61,32 @@ func TestNotificationsReadAndFilters(t *testing.T) {
 	}
 }
 
+func TestNotificationsTabKeyboard(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	filter := ui.NewSignal("all")
+	tt := ui.NewTester(func() {
+		New(th, Props{Live: &Live{Filter: filter}})
+	}, 480, 420)
+	if err := tt.Focus("All"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Key(0, ui.KeyRight)
+	if filter.Peek() != "agent" {
+		t.Fatalf("Right moved filter to %q", filter.Peek())
+	}
+	tt.Key(0, ui.KeyLeft)
+	if filter.Peek() != "all" {
+		t.Fatalf("Left moved filter to %q", filter.Peek())
+	}
+	tt.Key(0, ui.KeyLeft)
+	if filter.Peek() != "mention" {
+		t.Fatalf("Left wrap moved filter to %q", filter.Peek())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
+	}
+}
+
 func TestNotificationsThemes(t *testing.T) {
 	for _, style := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {

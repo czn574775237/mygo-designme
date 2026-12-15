@@ -24,17 +24,21 @@ message above the composer.
 
 | Layer | Upstream source | Native evidence |
 | --- | --- | --- |
-| Person's message and file chip | Composer's `.dm-bub`: 14px/1.45, pad 9×13, max 374px; Blueprint uses `--dm-chip` + hairline | Same max width, 16px padding (the card's own inset), `t.Hover` / `t.Chip`, `t.RadiusCard` |
+| Person's message and file chip | Composer's `.dm-bub`: 14px/1.45, pad 16px in the thread, max 374px (Blueprint 300px); chip 26px centered, 6px gap | Same max width, 16px padding, explicit 14px/1.45 text, centered chip, `t.Hover` / `t.Chip`, `t.RadiusCard` |
 | Agent header | No upstream original; LiveAnswer's meta line typography | 22px accent mark, 13.5px/500 model, 12px muted meta |
 | Thinking block | Thinking's header mark and title; LiveAnswer's folded Thoughts toggle | 13.5px muted toggle, chevron −90° closed, 13px/1.5 muted lines behind a 50% `--dm-rail` hairline |
 | Tool calls | TraceView's tool spans (icon, name, input) plus the running state | 24px chip icon, 13px name, 11.5px mono argument, `Done` tick or spinner with a live `Running · Ns` clock |
-| Reasoning trail | ReasoningTrail's plan rows: numbered mark column, 13.5px labels, 1px rail at the mark centre | 17px numbered marker, 13px labels, 1px `t.Line` connector; Blueprint's rail is a 1px dash (`designme.css:98`) |
+| Reasoning trail | Solid 2's `answer-thread.css`: numbered mark column, 13px/1.6 labels, 1px rail, marker top 4px | 17px numbered marker at `Top(4)`, 13px/1.6 labels, 1px solid `t.Line` connector in every style |
 | Answer text and citation | LiveAnswer's paragraphs and citation chip: 14px/1.65, chip 15px high, 10.5px/500 | Same sizes; hover/selected uses `--dm-accent-bg` / `--dm-accent-fg` (`live-answer.css:27-29`) |
 | Footer sources and actions | LiveAnswer's numbered source badges and 28px action buttons; AnswerActionBar's icon-button row | 18px numbered chips, 28px icon buttons with `--dm-row` hover, copy→check, paired thumbs |
 
 Colors and radii are not hardcoded: every layer reads `tokens.Theme`, so the
-same card renders in all six style/mode pairs. Layout settles at 440 × ~630
-(Blueprint 632.6, Soft and Studio 630.6 at 440px in `ui.NewTester`).
+same card renders in all six style/mode pairs. Layout settles at 440 × 630 in
+the offscreen render (`ui.Render`), with a local upstream `--dm-shadow` for the
+card (`tokens.Theme.CardStyle()` is not Blueprint/Studio-light's card shadow).
+The citation chip has upstream's 1px top margin; the thinking fold uses the
+style's base duration; tool/source/agent text uses the stylesheet's 1.5 line
+height.
 
 ## Motion
 

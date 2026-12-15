@@ -24,12 +24,14 @@ page `components/step-loader.md`, settled demo markup `components/step-loader.ht
 
 ## Differences (not hidden)
 
-- The fold mounts and unmounts instead of animating its height; rows fade and
-  rise together rather than settling in upstream's one-after-another stagger.
+- The list folds with a fade-and-rise enter/exit (not a measured 0fr/auto
+  height); its rows settle one after another (40ms + 24ms × index) while the
+  list is live.
 - Track fills animate width rather than upstream's `transform: scaleX`; the
   running segment's 2.2s transition is shortened to the shared 900ms so a
   static capture settles.
 - The radar's open arc and the dots' turn are native boxes and poses, not
-  upstream's pseudo-element CSS; `Frozen` pins them for screenshots.
-- The label's shimmer and the loader swap are simplified to a morphing text
-  transition and a keyed mark.
+  upstream's pseudo-element CSS; `Frozen` and reduced motion pin them.
+- The label carries a clipped shimmer sweep while running and the loader /
+  done mark crossfades through a scale+opacity `ui.Animate`; `Frozen` and
+  reduced motion disable both.

@@ -2,6 +2,7 @@ package citationhovercard
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
@@ -81,6 +82,32 @@ func TestCitationHoverCardExternalOpenAndEscape(t *testing.T) {
 	tt.Close()
 }
 
+func TestCitationHoverCardLeaveGrace(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	p := StageProps(th)
+	p.Open = nil
+	tt := ui.NewTester(func() { New(th, p) }, 500, 620)
+	if err := tt.Hover("Source 1: Pricing page UX benchmark"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("baymard.com") {
+		t.Fatalf("hover did not open: %q", tt.Texts())
+	}
+	tt.MoveTo(ui.Point{X: 5, Y: 5})
+	if !tt.HasText("baymard.com") {
+		t.Fatalf("card should stay reachable during the leave grace: %q", tt.Texts())
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Frame()
+	if tt.HasText("baymard.com") {
+		t.Fatalf("card stayed open past the leave grace: %q", tt.Texts())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
+	}
+	tt.Close()
+}
+
 func TestCitationHoverCardThemes(t *testing.T) {
 	for _, style := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
@@ -89,16 +116,20 @@ func TestCitationHoverCardThemes(t *testing.T) {
 			if !tt.HasText("September") {
 				t.Errorf("%s/%s: %q", style, mode, tt.Texts())
 			}
-			if tt.HasText("baymard.com") {
-				t.Errorf("%s/%s: card starts open: %q", style, mode, tt.Texts())
+			if !tt.HasText("baymard.com") {
+				t.Errorf("%s/%s: demo card does not start open: %q", style, mode, tt.Texts())
 			}
-			if err := tt.Hover("Source 1: Pricing page UX benchmark"); err != nil {
+			tt.Key(0, ui.KeyEscape)
+			if tt.HasText("baymard.com") {
+				t.Errorf("%s/%s: Escape did not close the card: %q", style, mode, tt.Texts())
+			}
+			if err := tt.Hover("Source 2: Price anchoring in plan selection"); err != nil {
 				t.Fatal(err)
 			}
-			if !tt.HasText("baymard.com") {
-				t.Errorf("%s/%s: hover did not open: %q", style, mode, tt.Texts())
+			if !tt.HasText("cxl.com") {
+				t.Errorf("%s/%s: hover did not open the card: %q", style, mode, tt.Texts())
 			}
-			if !tt.HasText("Of 64 SaaS sites tested") {
+			if !tt.HasText("When the monthly price stayed visible") {
 				t.Errorf("%s/%s: no quote: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {

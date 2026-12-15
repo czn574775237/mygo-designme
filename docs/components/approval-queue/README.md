@@ -36,13 +36,17 @@ approvalqueue.New(th, approvalqueue.Props{
 
 - **Needs you** — filled Approve pill; a `failed` run turns its detail red and
   offers Retry instead. Buttons are named `Approve <title>` / `Retry <title>`.
-- **Running** — 11px spinner and a `m:ss` clock that counts on from `Seconds`
-  every second; the timer is cancelled with the view.
-- **Done** — green check (Studio uses the vivid `--dm-ok-mark`) and `Ended`.
+- **Running** — 11px ring spinner (a 270° arc turning 0.8s linear) and a
+  `m:ss` clock that counts on from `Seconds` every second; the timer is
+  cancelled with the view.
+- **Done** — green circle-check (Studio uses the vivid `--dm-ok-mark`) and `Ended`.
 - A run that changes group moves to the top of its new group in `Runs`; the
   rows and group headers animate to the new heights.
-- Blueprint uses square corners and hairline shadows; Studio uses the ink
-  primary button and the vivid done mark.
+- Soft and Blueprint rows are not buttons and have no hover fill; Studio
+  shows its hover fill. Blueprint uses square corners and hairline shadows;
+  Studio uses the gradient ink primary button, gradient white secondary Retry
+  and the vivid done mark. The demo's running clocks start at Solid 2's
+  `1:43` and `0:39`.
 
 ## Motion
 

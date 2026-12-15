@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -121,6 +122,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	sourcesOf := p.sourcesOf()
 	hovered := ui.NewSignal("")
+	hoveredChip := ui.NewSignal("")
+	pillHovered := ui.NewSignal(false)
+	ui.Watch(func() string { return filter.Get() }, func(string, string) { hovered.Set("") })
 
 	setOpen := func(v bool) {
 		open.Set(v)
@@ -141,8 +145,40 @@ func New(t tokens.Theme, p Props) ui.Element {
 	if studio {
 		chipFill, chipFillH = t.Chip, t.Hover
 	}
+	// Studio's --dm-row/--dm-row-on are translucent fills; the pill and
+	// chips sit on an opaque surface, so composite them here.
+	over := func(base, ink s.Color, pct float32) s.Color {
+		return tokens.Mix(base, ink, 1-pct)
+	}
+	rowOn := t.Row
+	if studio {
+		pct := float32(0.065)
+		if t.Mode == tokens.Dark {
+			pct = 0.12
+		}
+		rowOn = alpha(t.FG, pct)
+	}
+	pillBG := func() s.Color {
+		if studio && open.Get() {
+			return over(t.Chip, t.FG, 0.065)
+		}
+		return chipFill
+	}
+	pillHoverBG := func() s.Color {
+		if studio {
+			pct := float32(0.04)
+			if t.Mode == tokens.Dark {
+				pct = 0.07
+			}
+			return over(t.Chip, t.FG, pct)
+		}
+		return chipFillH
+	}
 	markRadius := 7 * t.RK
 	rowRadius := 10 * t.RK
+	if t.Style == tokens.Studio {
+		markRadius = 7 * 1.4
+	}
 	if t.Style == tokens.Blueprint {
 		markRadius, rowRadius = 0, 0
 	}
@@ -161,17 +197,23 @@ func New(t tokens.Theme, p Props) ui.Element {
 		root.Children(func() {
 			if p.Answer != "" {
 				ui.Text(p.Answer).Role(ui.RoleText).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-					s.Width(s.Fill), s.FontSize(14), s.LineHeight(1.6), s.TextColor(t.FG),
+					s.Width(s.Fill), s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG),
 				))
 			}
 
 			pill := ui.ButtonBase().Label(countLabel).Expanded(func() bool { return open.Get() })
 			pill.OnClick(func() { setOpen(!open.Peek()) })
+			pill.OnHover(func(in bool) { pillHovered.Set(in) })
 			pill.Style(s.Of(
 				s.Height(30), s.Padding(0, 10, 0, 6), s.Gap(8), s.Align(s.Center),
-				s.Radius(r), s.Background(chipFill), s.TextColor(t.FG2),
+				s.Radius(r),
 				s.Font(t.Sans), s.FontWeight(t.WeightRegular), s.FontSize(12.5),
-				s.Hover(s.Background(chipFillH), s.TextColor(t.FG)),
+				s.Dynamic(func() s.Attr {
+					if pillHovered.Get() {
+						return s.Of(s.Background(pillHoverBG()), s.TextColor(t.FG))
+					}
+					return s.Of(s.Background(pillBG()), s.TextColor(t.FG2))
+				}),
 				s.Pressed(s.Background(t.Press)),
 				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 			))
@@ -184,7 +226,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 							}
 							src := src
 							ui.Box().Style(s.Of(
-								s.Width(18), s.Height(18), s.Radius(t.RadiusPill),
+								s.Width(18), s.Height(18), s.Radius(round(t)),
 								s.Align(s.Center), s.Justify(s.Center),
 								s.Font(t.Sans), s.FontWeight(t.WeightMedium), s.FontSize(9),
 							)).Style(markStyle(t, src.Color)).Children(func() {
@@ -199,58 +241,119 @@ func New(t tokens.Theme, p Props) ui.Element {
 				})
 				ui.Text(func() string { return countLabel() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5))
 				ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
-					s.Width(11), s.Height(11), s.TextColor(t.Muted),
+					s.Width(12), s.Height(12), s.TextColor(t.Muted),
 					s.Dynamic(func() s.Attr {
 						if open.Get() {
 							return s.Rotate(180)
 						}
 						return s.Attr{}
 					}),
-					ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true})),
+					ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 400 * time.Millisecond, Ease: motion.Ease(t)}, Pose: true}),
 				))
 			})
 
 			ui.Show(func() bool { return open.Get() }, func() {
-				ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.PaddingTop(2), s.PaddingBottom(t.Space1))).Children(func() {
-					ui.Box().Style(s.Of(s.Direction(s.Horizontal), s.Gap(8), s.Wrap(true))).Children(func() {
-						for _, x := range filters {
-							x := x
-							on := func() bool { return filter.Get() == x.Value }
-							chip := ui.ButtonBase().Label(x.Label).Role(ui.RoleToggleButton).Checked(on)
-							chip.OnClick(func() { setFilter(x.Value) })
-							chip.Style(s.Of(
-								s.Height(24), s.Padding(0, 9), s.Radius(r),
-								s.Font(t.Sans), s.FontWeight(t.WeightRegular), s.FontSize(12),
-								s.Dynamic(func() s.Attr {
-									if on() {
-										return s.Of(s.Background(t.Surface), s.TextColor(t.FG),
-											s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Rail, 0.5), Inset: true}))
+				box := ui.Box().Style(s.Of(
+					s.Width(s.Fill),
+					ui.Animate(motion.Transition(t, "in", ui.Transition{Height: true, Opacity: true})),
+					s.Enter(s.Collapse(true), s.Opacity(0)), s.Exit(s.Collapse(true), s.Opacity(0)),
+				))
+				box.Children(func() {
+					ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.PaddingTop(2), s.PaddingBottom(t.Space1), s.Direction(s.Vertical))).Children(func() {
+						ui.Box().Style(s.Of(s.Direction(s.Horizontal), s.Gap(8), s.Wrap(true))).Children(func() {
+							for _, x := range filters {
+								x := x
+								on := func() bool { return filter.Get() == x.Value }
+								chip := ui.ButtonBase().Label(x.Label).Role(ui.RoleToggleButton).Checked(on)
+								chip.OnClick(func() { setFilter(x.Value) })
+								chip.OnHover(func(in bool) {
+									if in {
+										hoveredChip.Set(x.Value)
+									} else if hoveredChip.Peek() == x.Value {
+										hoveredChip.Set("")
 									}
-									return s.Of(s.Background(chipFill), s.TextColor(t.FG2))
-								}),
-								s.Hover(s.Background(chipFillH), s.TextColor(t.FG)),
-								s.Pressed(s.Background(t.Press)),
-								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-							))
-							chip.Children(func() {
-								ui.Text(x.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
-							})
-						}
-					})
-
-					list := ui.Box().Style(s.Of(s.Direction(s.Vertical), s.Gap(2), s.MarginLeft(-6), s.MarginRight(-6)))
-					list.Children(func() {
-						ui.For(func() []Source {
-							out := []Source{}
-							chosen := filter.Get()
-							for _, src := range sourcesOf() {
-								if chosen == "all" || src.Kind == chosen {
-									out = append(out, src)
-								}
+								})
+								chip.Style(s.Of(
+									s.Height(24), s.Padding(0, 9), s.Radius(r),
+									s.Font(t.Sans), s.FontWeight(t.WeightRegular), s.FontSize(12),
+									s.Dynamic(func() s.Attr {
+										hov := hoveredChip.Get() == x.Value
+										if studio {
+											ring := s.BoxShadow{Spread: 1, Color: alpha(t.Rail, 0.5), Inset: true}
+											overlay := s.BoxShadow{Spread: 99, Color: t.Row, Inset: true}
+											if on() {
+												overlay.Color = rowOn
+											} else if !hov {
+												return s.Of(s.Background(t.Surface), s.TextColor(t.FG2), s.Shadow(ring))
+											}
+											st := s.Of(s.Background(t.Surface), s.Shadow(ring, overlay))
+											if on() || hov {
+												st = s.Of(st, s.TextColor(t.FG))
+											} else {
+												st = s.Of(st, s.TextColor(t.FG2))
+											}
+											return st
+										}
+										if on() {
+											return s.Of(s.Background(t.Surface), s.TextColor(t.FG),
+												s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Faint, 0.5), Inset: true}))
+										}
+										if hov {
+											return s.Of(s.Background(t.Surface), s.TextColor(t.FG),
+												s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Faint, 0.5), Inset: true}))
+										}
+										return s.Of(s.Background(t.Surface), s.TextColor(t.FG2),
+											s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Rail, 0.5), Inset: true}))
+									}),
+									s.Pressed(s.Background(t.Press)),
+									ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Shadow: true})),
+								))
+								chip.Children(func() {
+									ui.Text(x.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
+								})
 							}
-							return out
-						}, func(src Source) string { return src.Title }, func(src Source) {
-							sourceRow(t, src, hovered, markStyle, markRadius, rowRadius)
+						})
+
+						list := ui.Box().Style(s.Of(
+							s.Direction(s.Vertical), s.Gap(2), s.MarginLeft(-6), s.MarginRight(-6),
+							s.Position(s.Relative),
+							ui.Animate(motion.Transition(t, "in", ui.Transition{Size: true})),
+						))
+						list.Children(func() {
+							// One highlight glides from row to row (Studio and the
+							// other styles take the same quiet row fill).
+							ui.Box().Style(s.Of(
+								s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0),
+								s.Height(38), s.Radius(rowRadius), s.Background(t.Row),
+								s.ZIndex(0),
+								ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 260 * time.Millisecond, Ease: motion.Ease(t)}, Position: true, Colors: true, Opacity: true}),
+								s.Dynamic(func() s.Attr {
+									idx := -1
+									chosen := filter.Get()
+									for _, src := range sourcesOf() {
+										if chosen != "all" && src.Kind != chosen {
+											continue
+										}
+										idx++
+										if src.Title == hovered.Get() {
+											return s.Of(s.Y(float32(idx)*40), s.Opacity(1))
+										}
+									}
+									return s.Of(s.Y(0), s.Opacity(0))
+								}),
+							))
+							ui.For(func() []Source {
+								out := []Source{}
+								chosen := filter.Get()
+								for _, src := range sourcesOf() {
+									if chosen == "all" || src.Kind == chosen {
+										out = append(out, src)
+									}
+								}
+								return out
+							}, func(src Source) string { return src.Title }, func(src Source) {
+								sourceRow(t, src, hovered, markStyle, markRadius, rowRadius)
+							})
 						})
 					})
 				})
@@ -275,8 +378,11 @@ func sourceRow(t tokens.Theme, src Source, hovered *ui.Signal[string], markStyle
 		s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(10),
 		s.Padding(7, 6), s.Radius(rowRadius),
 		s.Font(t.Sans), s.FontWeight(t.WeightRegular), s.FontSize(13),
-		s.Hover(s.Background(t.Row)),
-		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+		s.Position(s.Relative), s.ZIndex(1),
+		ui.Animate(motion.Transition(t, "in", ui.Transition{
+			Position: true, Opacity: true, Pose: true, Colors: true, Size: true, ExitDuration: 140 * time.Millisecond,
+		})),
+		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0)),
 	))
 	row.OnHover(func(in bool) {
 		if in {
@@ -312,17 +418,18 @@ func sourceRow(t tokens.Theme, src Source, hovered *ui.Signal[string], markStyle
 			open := src.OnOpen
 			b := ui.ButtonBase().Label("Open source").OnClick(open)
 			b.Style(s.Of(
-				s.Width(24), s.Height(24), s.Radius(t.RadiusPill),
+				s.Width(24), s.Height(24), s.Radius(round(t)),
 				s.Background(s.Transparent), s.TextColor(t.FG2),
 				s.Dynamic(func() s.Attr {
 					if on() {
 						return s.Of(s.Opacity(1))
 					}
-					return s.Of(s.Opacity(0.5))
+					return s.Of(s.Opacity(0))
 				}),
+				s.FocusVisible(s.Opacity(1)),
 				s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
 				s.Pressed(s.Background(t.Press)),
-				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Opacity: true})),
 			))
 			b.Children(func() {
 				ui.Icon(ext()).Style(s.Of(s.Width(14), s.Height(14)))

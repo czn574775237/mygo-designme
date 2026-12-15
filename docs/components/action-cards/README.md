@@ -25,8 +25,10 @@ actioncards.New(th, actioncards.Props{
 
 ## States / interactions
 
-- **Waiting** — title, muted line, outlined button, and a small preview: the
-  focused item is a window, its neighbour a grey slip.
+- **Waiting** — title, muted line, outlined button, and a small looping preview:
+  the focused item is a window with grey slips above and below. Each card runs
+  at its own pace; rest the pointer on the cards to hold the pictures, and reduced
+  motion leaves them still.
 - **Handled** — the port's addition: the card shows `Handled` with a green
   tick and the button becomes `Undo`. The preview settles its first item
   (commit ticks, date turns green, draft reads `Sent`).

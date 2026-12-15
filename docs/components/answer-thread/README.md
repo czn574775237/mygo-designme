@@ -72,6 +72,6 @@ keeps the squircle card, and Studio tightens the corner and the icon buttons.
 ## Motion
 
 Hover and selected colors use `motion.Transition(t, "fast", Colors)`, the
-thinking fold uses `"in"` enter/exit opacity and pose, the chevron uses
+thinking fold uses `"base"` enter/exit opacity and pose, the chevron uses
 `"base"` pose, and the copied icon morphs with the style's `"in"` animation.
 See [`parity.md`](parity.md#motion).

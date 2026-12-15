@@ -6,7 +6,8 @@ import "github.com/czn574775237/mygo-designme/tokens"
 // shortcut and the three recent searches.
 func StageProps(t tokens.Theme) Props {
 	return Props{
-		Open: true,
+		Open:         true,
+		DefaultValue: "why did pr",
 		Items: []Item{
 			{Icon: "figma", Label: "Pricing v4", Source: "Figma"},
 			{Icon: "figma", Label: "Pricing mobile", Source: "Figma"},

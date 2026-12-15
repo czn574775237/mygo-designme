@@ -28,23 +28,26 @@ func TestEverythingCardThemes(t *testing.T) {
 	}
 }
 
-func TestEverythingCardProgressMoves(t *testing.T) {
+func TestEverythingCardProgressFollowsLive(t *testing.T) {
 	th := tokens.Resolve(tokens.Soft, tokens.Light)
-	fill := ui.NewSignal(float32(0))
+	fill := ui.NewSignal(float32(35))
 	step := ui.NewSignal(1)
 	tt := ui.NewTester(func() {
 		New(th, Props{Live: &Live{Step: step, Fill: fill}})
 	}, 440, 680)
 
-	tt.Advance(400 * time.Millisecond)
-	if fill.Peek() <= 0 {
-		t.Fatalf("progress fill stayed at %v", fill.Peek())
+	// The component follows the caller's fill instead of animating one of its own.
+	tt.Advance(800 * time.Millisecond)
+	if fill.Peek() != 35 {
+		t.Fatalf("fill was overwritten to %v", fill.Peek())
 	}
-	moved := fill.Peek()
-	step.Set(3)
-	tt.Advance(200 * time.Millisecond)
-	if fill.Peek() == moved {
-		t.Fatalf("progress fill stayed at %v", fill.Peek())
+	fill.Set(70)
+	tt.Advance(700 * time.Millisecond)
+	if fill.Peek() != 70 {
+		t.Fatalf("fill did not stay at %v", fill.Peek())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
 	}
 }
 

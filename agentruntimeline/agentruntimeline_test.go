@@ -53,7 +53,7 @@ func TestTimelineSixThemes(t *testing.T) {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 760, 460)
-			if !tt.HasText("Run 4821, update the pricing page") || !tt.HasText("Plan the change") || !tt.HasText("1.2s") {
+			if !tt.HasText("Run 4821, update the pricing page") || !tt.HasText("Read 6 files, Search Figma") || !tt.HasText("2.3s") {
 				t.Errorf("%s/%s: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {

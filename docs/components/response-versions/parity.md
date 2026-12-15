@@ -58,7 +58,16 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 
 - Upstream's per-word fade/blur uses CSS animations with a 12ms stagger;
   native applies a per-word opacity transition with the same 12ms delay and
-  the same duration token (0.45s, 0.44s without blur in Studio).
+  the same duration token while streaming (0.45s, 0.44s without blur in
+  Studio). Paging swaps versions without upstream's 240ms exit/blur, still a
+  motion gap.
+- The prompt is a direct root child (no 16px inset wrapper) and the answer
+  group has upstream's 8px gap outside Studio (0 inside Studio); the Studio
+  card uses a local upstream `--dm-shadow` because `tokens.Theme.ShadowAttr()`
+  is not Studio light's card shadow.
+- Calibration mismatch against `/tmp/ref-all`: blue/dark 0.66→0.41,
+  blue/light 0.54→0.39, soft/dark 0.66→0.41, soft/light 0.54→0.39,
+  studio/dark 0.86→0.41, studio/light 1.24→0.45.
 - The native answer is a wrapping row of word nodes. Upstream's `aria-live`
   on the paragraph is not available on MyGo text nodes; the shown version is
   still announced through the native text tree.

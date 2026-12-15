@@ -6,13 +6,13 @@ import "github.com/czn574775237/mygo-designme/tokens"
 // still running with 656 of its tokens counted and 0.33s of latency. The
 // spans that start later are in the data but stay hidden at this Time.
 func StageProps(t tokens.Theme) Props {
-	now, tokens := demoMoment(t)
+	now := .37
 	return Props{
 		Title: "Pricing research",
 		Axis:  5,
 		Time:  &now,
 		Spans: []Span{
-			{ID: "plan", Kind: LLM, Name: "Plan the steps", Start: .04, Running: true, Tokens: tokens,
+			{ID: "plan", Kind: LLM, Name: "Plan the steps", Start: .04, Running: true, Tokens: 656,
 				Input: "The task and 2 earlier messages", Output: "Search notes, fetch the page, summarise"},
 			{ID: "notes", Kind: Retrieval, Name: "Search saved notes", Start: .70, Duration: .38, Tokens: 910,
 				Input: `"northwind pricing", top 4`, Output: "4 notes, best match 0.82"},
@@ -27,27 +27,6 @@ func StageProps(t tokens.Theme) Props {
 				Input: "The summary", Output: "3 prices saved to Pricing research"},
 		},
 	}
-}
-
-// demoMoment is the captured playhead and partial token count for each of the
-// six reference themes.
-func demoMoment(t tokens.Theme) (float64, int) {
-	switch t.Style {
-	case tokens.Blueprint:
-		if t.Mode == tokens.Dark {
-			return .41, 745
-		}
-		return .38, 681
-	case tokens.Studio:
-		if t.Mode == tokens.Dark {
-			return .39, 692
-		}
-		return .36, 638
-	}
-	if t.Mode == tokens.Dark {
-		return .38, 683
-	}
-	return .37, 656
 }
 
 // Demo draws the settled upstream demo state.

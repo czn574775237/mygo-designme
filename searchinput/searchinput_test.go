@@ -102,7 +102,7 @@ func TestSearchInputSixThemes(t *testing.T) {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { New(th, StageProps(th)) }, 420, 420)
-			if !tt.HasText("pricing contrast") || !tt.HasText("checkout copy") || !tt.HasText("Recent") {
+			if !tt.HasText("No matches. Press Enter to ask the agent") {
 				t.Errorf("%v/%v: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {

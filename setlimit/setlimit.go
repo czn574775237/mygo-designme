@@ -8,6 +8,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -199,10 +200,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root := ui.Column().Style(card)
 
 	root.Children(func() {
-		ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.End), s.Justify(s.SpaceBetween), s.Gap(t.Space3))).Children(func() {
+		ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Baseline), s.Justify(s.SpaceBetween), s.Gap(t.Space3))).Children(func() {
 			ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
 				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-					s.FontSize(14), s.FixedLineHeight(20), s.TextColor(t.FG),
+					s.FontSize(14), s.FixedLineHeight(21), s.TextColor(t.FG),
 				))
 				if p.Subtitle != "" {
 					ui.Text(p.Subtitle).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
@@ -210,7 +211,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					))
 				}
 			})
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space2), s.NoShrink(true))).Children(func() {
+			ui.Row().Style(s.Of(s.Align(s.Baseline), s.Gap(t.Space2), s.NoShrink(true))).Children(func() {
 				ui.Text(p.CapLabel).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.FontSize(12), s.TextColor(t.Muted),
 				))
@@ -224,27 +225,28 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 		})
 
+		br := barRadius(t)
 		bar := s.Of(
 			s.Width(s.Fill), s.Height(12), s.Position(s.Relative),
-			s.Radius(6*t.RK), s.Background(t.Chip), s.Margin(t.Space2, 0),
+			s.Radius(br), s.Background(t.Chip), s.Margin(t.Space2, 0),
 		)
 		if studio {
-			bar = s.Of(bar, s.Shadow(s.BoxShadow{Spread: 1, Color: t.Hair}))
+			bar = s.Of(bar, s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: t.Hair}))
 		}
 		ui.Box().Style(bar).Children(func() {
 			slider := ui.SliderBase(capSig, p.Min, p.Max, ui.SliderOptions{Step: p.Step})
 			slider.Label("Budget cap")
 			slider.Style(s.Of(
 				s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0),
-				s.Radius(6*t.RK), s.Cursor(s.CursorPointer),
+				s.Radius(br), s.Cursor(s.CursorPointer),
 				ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true})),
 			))
 			slider.Children(func() {
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Left(0), s.Top(0), s.Bottom(0),
 					s.Width(func() s.Length { return s.Percent(float32(usedPct())) }),
-					s.Radius(6*t.RK), s.Background(t.AccentMark),
-					ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Width: true}),
+					s.Radius(br), s.Background(t.AccentMark), s.ZIndex(1),
+					ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 800 * time.Millisecond, Ease: motion.Ease(t)}, Width: true}),
 				))
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Top(0), s.Bottom(0),
@@ -252,32 +254,32 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.Width(func() s.Length {
 						return s.Percent(float32(math.Max(0, fcPct()-usedPct())))
 					}),
-					s.Radius(6*t.RK), s.Background(alpha(t.AccentMark, 0.18)),
+					s.Radius(br), s.Background(alpha(t.AccentMark, 0.18)),
 					ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.45), Width: 3, Gap: 3, Angle: 315}),
-					ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Position: true, Width: true}),
+					ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 800 * time.Millisecond, Ease: motion.Ease(t)}, Position: true, Width: true}),
 				))
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Top(-7), s.Width(6), s.Height(26),
 					s.TranslatePercent(-50, 0), s.Radius(t.RadiusPill),
 					s.Background(t.FG), s.Cursor(s.CursorPointer),
-					ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Position: true}),
+					ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 450 * time.Millisecond, Ease: ui.CubicBezier(0.33, 1, 0.68, 1)}, Position: true}),
 					s.Left(func() s.Length { return s.Percent(float32(pct(capOf()))) }),
 				))
 			})
 		})
 
 		// the legend, with the same fill and stripes as the bar
-		ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space4))).Children(func() {
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6))).Children(func() {
+		ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space4), s.FixedLineHeight(18))).Children(func() {
+			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.FixedLineHeight(18))).Children(func() {
 				ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusTiny), s.Background(t.AccentMark)))
 				ui.Text("Spent").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 				ui.Text(func() string { return format(p.Spent) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12), s.TextColor(t.FG))
 			})
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6))).Children(func() {
+			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.FixedLineHeight(18))).Children(func() {
 				ui.Box().Style(s.Of(
 					s.Width(8), s.Height(8), s.Radius(t.RadiusTiny),
 					s.Background(alpha(t.AccentMark, 0.18)),
-					ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.45), Width: 2, Gap: 2, Angle: 315}),
+					ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.45), Width: 3, Gap: 3, Angle: 315}),
 				))
 				ui.Text("Forecast").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 				ui.Text(func() string { return format(p.Forecast) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12), s.TextColor(t.FG))
@@ -298,18 +300,23 @@ func New(t tokens.Theme, p Props) ui.Element {
 				text = fmt.Sprintf("On track. About %s left at month end.", format(left))
 			}
 			if p.Forecast > cap {
+				warnTint := alpha(t.WarnBg, 0.45)
+				if t.Mode == tokens.Dark {
+					// dark --dm-warn-bg is already rgb(255 184 40 / .2); 45% of it is 9%
+					warnTint = alpha(t.WarnBg, 0.09)
+				}
 				notice := s.Of(
 					s.Width(s.Fill), s.Align(s.Start), s.Gap(t.Space2),
 					s.Padding(t.Space2, 10), s.Radius(t.RadiusIn),
-					s.Background(alpha(t.WarnBg, 0.45)),
+					s.Background(warnTint),
 				)
 				if t.Style == tokens.Blueprint {
 					notice = s.Of(notice, s.Radius(0))
 				}
 				ui.Row().Style(notice).Role(ui.RoleStatus).Children(func() {
-					ui.Icon(warningIcon()).Style(s.Width(16), s.Height(16), s.TextColor(t.WarnMark))
+					warningBadge(t)
 					ui.Text(text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Grow(1), s.FontSize(12.5), s.FixedLineHeight(18),
+						s.Grow(1), s.FontSize(12.5), s.FixedLineHeight(18), s.MinHeight(18),
 						s.TextColor(t.FG), s.MaxLines(3),
 					))
 				})
@@ -362,26 +369,49 @@ func capField(t tokens.Theme, studio bool, p Props, capText *ui.Signal[string], 
 		pre, post = text[:first], text[last+1:]
 	}
 	box := s.Of(
-		s.Align(s.Center), s.Gap(2), s.Padding(3, t.Space2),
+		s.Align(s.Baseline), s.Padding(3, t.Space2),
 		s.Radius(t.RadiusField), s.Background(t.Surface),
-		s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLine, 0.5)}),
+		s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLine, 0.5)}),
+		s.FocusWithin(s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLineStrong, 0.5)})),
+		s.Cursor(s.CursorText),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Shadow: true, Colors: true})),
 	)
 	ui.Row().Style(box).Children(func() {
 		if pre != "" {
 			ui.Text(pre).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12), s.TextColor(t.Muted),
+				s.FontSize(14), s.TextColor(t.Muted), s.MarginRight(2),
 			))
 		}
 		ui.TextInputBase(capText).Label(p.Title + ", " + strings.ToLower(p.CapLabel)).Style(s.Of(
-			s.Width(34), s.Height(20), s.FontSize(14), s.FontWeight(t.WeightMedium),
-			s.TextColor(t.FG), s.Padding(0), s.Background(s.Transparent),
+			s.Width(27), s.Height(20), s.FontSize(14), s.FontWeight(t.WeightMedium),
+			s.TextColor(t.FG), s.Padding(0), s.Background(s.Transparent), s.TextAlign(s.End),
 		))
 		if post != "" {
 			ui.Text(post).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12), s.TextColor(t.Muted),
+				s.FontSize(14), s.TextColor(t.Muted),
 			))
 		}
 	})
+}
+
+func barRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 6 * 1.6
+	}
+	return 6 * t.RK
+}
+
+func toggleRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 9 * 1.4
+	}
+	return 9 * t.RK
 }
 
 func pauseWords(pause bool) string {
@@ -392,20 +422,24 @@ func pauseWords(pause bool) string {
 }
 
 func runSwitch(t tokens.Theme, label string, state *ui.Signal[bool]) {
+	sr := t.RadiusPill
+	if t.Style == tokens.Blueprint {
+		sr = 0
+	}
 	ui.SwitchBase(state).Label(label).Style(s.Of(
-		s.Width(30), s.Height(18), s.Radius(9*t.RK), s.NoShrink(true),
+		s.Width(30), s.Height(18), s.Radius(toggleRadius(t)), s.NoShrink(true),
 		s.Position(s.Relative), s.Cursor(s.CursorPointer),
-		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+		ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true, Shadow: true})),
 	)).Style(s.Dynamic(func() s.Attr {
 		if state.Get() {
-			return s.Background(t.Accent)
+			return s.Of(s.Background(t.Accent), s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: t.AccentMark}))
 		}
 		return s.Background(tokens.Mix(t.Muted, t.Surface, 0.8))
 	})).Children(func() {
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Top(2), s.Width(14), s.Height(14),
-			s.Radius(t.RadiusPill),
-			ui.Animate(motion.Transition(t, "fast", ui.Transition{Position: true, Colors: true})),
+			s.Radius(sr),
+			ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Position: true, Colors: true}),
 			s.Dynamic(func() s.Attr {
 				if state.Get() {
 					return s.Of(s.Left(14), s.Background(t.OnAccent))
@@ -419,8 +453,16 @@ func runSwitch(t tokens.Theme, label string, state *ui.Signal[bool]) {
 
 var okMark = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/></svg>`))
 
-var warningMark = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17v.01"/></svg>`))
+func warningBadge(t tokens.Theme) {
+	ui.Box().Style(s.Of(s.Width(16), s.Height(16), s.MarginTop(1), s.NoShrink(true), s.Position(s.Relative))).Children(func() {
+		ui.Icon(warningTri).Style(s.Of(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(16), s.Height(16), s.TextColor(t.WarnMark)))
+		ui.Icon(warningBang).Style(s.Of(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(16), s.Height(16), s.TextColor(t.Surface)))
+	})
+}
 
-func warningIcon() *ui.SVG { return warningMark }
+var (
+	warningTri  = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M12 3.6 2.6 19.9h18.8z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`))
+	warningBang = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M12 9.6v4.4M12 17v.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`))
+)
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }

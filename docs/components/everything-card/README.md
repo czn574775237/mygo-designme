@@ -22,10 +22,11 @@ step.
 | `Step` | `int` | Zero-based active step before `Live.Step` moves it. |
 | `Live` | `*Live` | `Step` (`*ui.Signal[int]`) and `Fill` (`*ui.Signal[float32]`, percent). |
 
-`New` creates private signals when a live one is absent. The active step's
-fill loops with `ui.Loop`, so advancing the tester clock moves `Live.Fill`
-without any work from the caller. A caller can also drive `Step` directly and
-the completed segments follow.
+`New` creates private signals when a live one is absent. The settled demo
+passes step 2 and fill 0 (as Solid's Demo does); there is no unconditional
+loop. A caller drives `Step` and `Fill` through `Live`, and the active bar
+width eases over the theme's slow duration with a linear curve, matching the
+template's width transition.
 
 ## Sections
 
@@ -50,6 +51,6 @@ squares the radii, Soft and Studio use their pill and small radii.
 ## Tests
 
 `everythingcard_test.go` renders all six style/mode combinations, checks that
-the card lays out between 560 and 680 DIPs high, advances the clock to watch
-`Live.Fill` move, and hovers every action button. Run
-`go test ./everythingcard/...`.
+the card lays out between 560 and 680 DIPs high, verifies the component
+follows rather than overwrites `Live.Fill`, and hovers every action button.
+Run `go test ./everythingcard/...`.

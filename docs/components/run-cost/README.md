@@ -45,6 +45,6 @@ track is a `role="meter"` over budget; the switch is `role="switch"` labelled
 
 ## Demo
 
-`Demo` is the settled upstream starting state: a fresh run at 0 of 2,000
-credits, idle, with the 90% cap on and zero input tokens, output tokens and
-tool calls.
+`Demo` is the Solid 2 settled state: a run in progress at 107 of 2,000
+credits, running, with the 90% cap on and 1,213 input tokens, 316 output
+tokens and 0 tool calls.

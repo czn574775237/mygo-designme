@@ -6,6 +6,7 @@ package feedbacksheet
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/lane2"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -116,6 +117,11 @@ type state struct {
 	sending  *ui.Signal[bool]
 	sent     *ui.Signal[*Feedback]
 	busy     *ui.Signal[bool]
+	area     *ui.TextAreaElement
+	// stagger is set when this sheet is opened from a closed state, so the
+	// question, reasons and box rise in one after another; an initially open
+	// demo stays settled.
+	stagger bool
 }
 
 // New builds the feedback sheet. It runs once; later changes arrive through
@@ -196,9 +202,9 @@ func (v *state) setSent(f *Feedback) {
 
 func (v *state) view() ui.Element {
 	t := v.t
-	st := s.Of(s.Width(440), s.Gap(t.Space2), s.FontSize(13), tokens.Font(t, t.WeightRegular), s.TextColor(t.FG))
+	st := s.Of(s.Width(440), s.Gap(t.Space2), s.FontSize(13), s.LineHeight(1.5), tokens.Font(t, t.WeightRegular), s.TextColor(t.FG))
 	if v.p.Card {
-		st = s.Of(st, t.CardStyle(), s.Padding(t.Space4))
+		st = s.Of(st, s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t), s.Padding(t.Space4))
 	}
 	root := ui.Box().Style(st)
 	root.Children(func() {
@@ -236,6 +242,14 @@ func (v *state) bar() {
 				v.setRating(RatingNone)
 			}
 			v.setOpen(on)
+			if on {
+				v.stagger = true
+				ui.Current().After(350*time.Millisecond, func() {
+					if v.area != nil {
+						v.area.Focus()
+					}
+				})
+			}
 		}, studio)
 		ui.Show(func() bool {
 			return v.sent.Get() == nil && v.rating.Get() == RatingUp
@@ -288,9 +302,18 @@ func (v *state) thumb(label string, rating Rating, pressed func() bool, click fu
 		if rating == RatingDown {
 			icon, filled = downOutline, downFilled
 		}
-		style := s.Of(s.Width(16), s.Height(16), s.When(func() bool {
-			return !studio && pressed()
-		}, s.Rotate(-8)))
+		style := s.Of(
+			ui.Animate(&ui.Transition{
+				Animation: ui.Animation{Duration: 450 * time.Millisecond, Ease: motion.Ease(t)},
+				Pose:      true,
+			}),
+			s.Width(16), s.Height(16), s.Dynamic(func() s.Attr {
+				if !studio && pressed() {
+					return s.Rotate(-8)
+				}
+				return s.Attr{}
+			}),
+		)
 		if studio {
 			ui.Show(pressed, func() {
 				ui.Icon(filled).Style(style)
@@ -306,30 +329,59 @@ func (v *state) thumb(label string, rating Rating, pressed func() bool, click fu
 func (v *state) sheet() {
 	t := v.t
 	studio := t.Style == tokens.Studio
-	panel := v.t.CardStyle()
+	panel := s.Of(s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t))
 	pad := float32(16)
 	panel = s.Of(panel, s.Width(s.Fill), s.Padding(pad), s.Gap(10), s.MarginTop(4))
 	if studio {
-		panel = s.Of(panel, s.Padding(16, 16, 0, 16), s.Gap(12))
+		panel = s.Of(panel, s.Padding(16, 16, 0, 16), s.Gap(12), s.Overflow(s.Clip))
 	}
 	panel = s.Of(panel,
 		ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
 		s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
 	)
+	stagger := v.stagger
+	v.stagger = false
+	step := 24
+	if t.Style == tokens.Blueprint {
+		step = 14
+	}
+	enter := func(idx int) s.Attr {
+		if !stagger {
+			return s.Attr{}
+		}
+		blur := float32(4.2)
+		if studio {
+			blur = 0
+		}
+		return s.Of(
+			ui.Animate(&ui.Transition{
+				Animation: ui.Animation{
+					Duration: motion.Animation(t, "in").Duration,
+					Ease:     motion.Ease(t),
+					Delay:    time.Duration(60+idx*step) * time.Millisecond,
+				},
+				Opacity: true, Pose: true,
+			}),
+			s.Enter(s.Opacity(0), s.Y(4), s.Blur(blur)),
+		)
+	}
 	ui.Column().Style(panel).Children(func() {
 		ui.Text(v.p.Question).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-			s.FontSize(13.5), s.TextColor(t.FG),
+			s.FontSize(13.5), s.FixedLineHeight(20.25), s.TextColor(t.FG),
 			s.When(studio, s.FontSize(14)),
+			s.When(studio, s.FixedLineHeight(20)),
+			enter(0),
 		))
 
 		if len(v.p.Reasons) > 0 {
 			ui.Row().Style(s.Of(s.Gap(6), s.Wrap(true))).Children(func() {
-				for _, reason := range v.p.Reasons {
+				for ci, reason := range v.p.Reasons {
 					reason := reason
 					on := func() bool {
 						return slices.Contains(v.selected.Get(), reason)
 					}
 					chip := ui.ButtonBase().Label(reason).Style(chipStyle(t, studio, on))
+					chip.Style(enter(ci + 1))
 					chip.OnClick(func() {
 						next := append([]string(nil), v.selected.Peek()...)
 						if slices.Contains(next, reason) {
@@ -358,14 +410,15 @@ func (v *state) sheet() {
 
 		area := ui.TextArea(v.comment).Placeholder(v.p.Placeholder).Lines(2, 2)
 		area.Label("Feedback comment")
-		area.AutoFocus()
+		v.area = area
 		area.Style(s.Of(
 			tokens.Font(t, t.WeightRegular),
-			s.Width(s.Fill), s.MinHeight(62), s.Padding(10, t.Space3),
+			enter(len(v.p.Reasons)+1),
+			s.Width(s.Fill), s.MinHeight(61), s.Padding(10, t.Space3),
 			s.Background(t.Surface), s.Radius(t.RadiusField),
-			s.BorderWidth(1), s.BorderColor(alpha(t.FieldLine, 0.5)),
+			s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLine, 0.5)}),
 			s.TextColor(t.FG), s.FontSize(13.5), s.LineHeight(1.5),
-			s.Focused(s.BorderColor(alpha(t.FieldLineStrong, 0.5))),
+			s.Focused(s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLineStrong, 0.5)})),
 		))
 		area.OnChange(func() {
 			if v.p.OnCommentChange != nil {
@@ -373,10 +426,15 @@ func (v *state) sheet() {
 			}
 		})
 
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(1), s.MarginTop(4), s.Background(alpha(t.Line, 0.5))))
-		footer := s.Of(s.Width(s.Fill), s.Gap(6), s.Padding(16, 0, 0, 0), s.Align(s.Center))
+		footer := s.Of(
+			s.Width(s.Fill), s.Gap(6), s.MarginTop(4), s.Padding(16, 0, 0, 0), s.Align(s.Center),
+			s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
+		)
 		if studio {
-			footer = s.Of(footer, s.Padding(16, 16, 16, 16), s.Margin(0, -16), s.Background(lane2.Strip(t)))
+			footer = s.Of(
+				s.Width(s.Fill), s.Gap(8), s.Margin(4, -16, 0, -16), s.Padding(16), s.Align(s.Center),
+				s.Background(lane2.Strip(t)), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
+			)
 		}
 		ui.Row().Style(footer).Children(func() {
 			ui.Text(v.p.Note).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
@@ -391,7 +449,13 @@ func (v *state) sheet() {
 				ui.Text("Cancel").Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
 			})
 
-			send := ui.ButtonBase().Label("Send").Style(primaryButton(t)).Busy(func() bool { return v.sending.Get() })
+			send := ui.ButtonBase().Label("Send").Style(s.Of(
+				primaryButton(t),
+				ui.Animate(&ui.Transition{
+					Animation: ui.Animation{Duration: 360 * time.Millisecond, Ease: ui.CubicBezier(0.34, 1.3, 0.64, 1)},
+					Width:     true,
+				}),
+			)).Busy(func() bool { return v.sending.Get() })
 			send.Disabled(func() bool { return !v.canSend() || v.sending.Get() })
 			send.OnClick(v.send)
 			send.Children(func() {
@@ -467,7 +531,7 @@ func chipStyle(t tokens.Theme, studio bool, on func() bool) s.Attr {
 			return t.Hover
 		}
 		if studio {
-			return t.Ink
+			return t.FG
 		}
 		return t.AccentBG
 	}
@@ -504,7 +568,7 @@ func ghostButton(t tokens.Theme) s.Attr {
 func primaryButton(t tokens.Theme) s.Attr {
 	bg, fg := t.Accent, t.OnAccent
 	if t.Style == tokens.Studio {
-		bg, fg = t.Ink, t.OnButton
+		bg, fg = t.FG, t.OnButton
 	}
 	st := s.Of(
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),

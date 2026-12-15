@@ -13,10 +13,14 @@
   rated fill. In Studio a rated thumb fills its icon in the selected row fill.
 - Thumbs up shows "Thanks, noted" in 12.5px muted beside the bar; it is a live
   status and gives way to the thank-you line once something is sent.
-- The sheet is a `CardStyle` panel with 16px padding and a 12px gap in Studio,
-  the question in 13.5/14px 500, 24px reason chips with a 6px gap and 9px inline
-  padding, the 13.5/1.5 comment field with the 50% field-line ring, and a footer
-  above the 50% hairline.
+- The sheet is a card panel (surface, card radius and local upstream
+  `--dm-shadow`) with 16px padding and a 10px gap (Studio 12px, clipped to the
+  card), the question in 13.5px 500 (Studio 14/20), 24px reason chips with a
+  6px gap and 9px inline padding, the 13.5/1.5 comment field with the 50%
+  field-line inset hairline, and a footer above the 50% hairline (Studio: strip
+  fill, full hairline, 8px gap). The footer hairline is the footer's own top
+  border, not an extra row, and the comment box is focused only after a
+  thumbs-down click's 350ms delay.
 - Picked reasons take the accent tint with the accent text colour; Studio takes
   the ink chip with the on-button ink.
 - Cancel is a 28px ghost pill, Send a 28px primary pill (Studio: the ink
@@ -28,13 +32,29 @@
   line.
 - Demo copy is upstream's exactly: the answer, the four reasons, the question,
   the placeholder, the note, the demo comment and the thank-you line. The
-  settled stage is the neutral answer and its two thumbs, as upstream.
+  settled demo state follows Solid 2's `Demo.tsx`: rated down, sheet open and
+  `Ignored my tokens` picked, with Send enabled.
+
+## Motion calibration (Solid 2, beta.13)
+
+- The sheet opens/closes through `ui.Show` with the out duration pose/opacity
+  exit; when opened from a closed state the question, reason chips and comment
+  field rise in with 60ms base + 14/24ms step, the rated thumb tilts over 450ms
+  with the style's ease, and Send animates width over the 360ms spring.
+- Mismatch against `/tmp/ref-all`: soft/dark 8.75→1.18, soft/light 0.83→1.32;
+  the Soft references were captured mid-story while the sheet's contents were
+  still fading/blurring in. Blueprint and Studio references show the closed
+  calm state (blue/dark 0.38→8.99 because the open dark panel crosses the
+  threshold, studio/light 0.37→1.26, studio/dark 0.39→1.89), while Solid 2's
+  settled demo is open. Those residual numbers are state/timing differences,
+  not layout gaps (the open panel's bounds align within 2px of the Soft
+  reference).
 
 ## Honest gaps
 
-- The growing box, the staggered question/reasons/box entrance, the Send width
-  spring and the thumb tilt transition are not animated; only the shared colour
-  and rotate attributes are applied.
+- The growing box height is not spring-animated; the sheet's own panel uses
+  the Show enter/exit pose. The comment box's opening stagger runs on the
+  thumbs-down action, not on an externally driven `Open` signal.
 - `aria-pressed` is not exposed by mygo beta.12's access props; thumbs and
   reason chips are labelled buttons with visible selected fills, without a
   pressed state in the access tree.

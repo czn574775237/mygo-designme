@@ -414,11 +414,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 					for _, w := range weekdayNames(weekStart) {
 						cell := ui.Box().Style(s.Of(s.Grow(1), s.Basis(0), s.Align(s.Center), s.Justify(s.Center)))
 						cell.Children(func() {
-							ui.Text(w).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(11), s.LineHeight(18), s.TextColor(t.Muted)))
+							ui.Text(w).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(11), s.FixedLineHeight(18), s.TextColor(t.Muted)))
 						})
 					}
 				})
 
+				var lastGridMonth time.Time
 				grid := ui.Column().Style(s.Of(s.Width(s.Fill)))
 				grid.Role(ui.RoleGrid).Label("Days")
 				grid.OnKey(func(k ui.KeyEvent) bool {
@@ -451,19 +452,35 @@ func New(t tokens.Theme, p Props) ui.Element {
 				grid.Children(func() {
 					ui.Dynamic(func() {
 						month := viewSig.Get()
-						days := monthGrid(month, weekStart)
-						for w := 0; w < 6; w++ {
-							row := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(34)))
-							row.Children(func() {
-								for i := range 7 {
-									d := days[w*7+i]
-									cell := ui.Box().Style(s.Of(s.Grow(1), s.Basis(0), s.Height(34), s.Align(s.Center), s.Justify(s.Center)))
-									cell.Children(func() {
-										day(t, d, month, today, valueSig, format, pick)
-									})
-								}
-							})
+						dir := 0
+						if !lastGridMonth.IsZero() && !sameMonth(month, lastGridMonth) {
+							if month.After(lastGridMonth) {
+								dir = 1
+							} else {
+								dir = -1
+							}
 						}
+						lastGridMonth = month
+						days := monthGrid(month, weekStart)
+						inner := ui.Column().Style(s.Of(s.Width(s.Fill)))
+						if dir != 0 && !p.NoMotion {
+							inner.Style(ui.Animate(motion.Transition(t, "base", ui.Transition{Opacity: true, Pose: true})),
+								s.Enter(s.Opacity(0), s.X(float32(dir)*24)))
+						}
+						inner.Children(func() {
+							for w := 0; w < 6; w++ {
+								row := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(34)))
+								row.Children(func() {
+									for i := range 7 {
+										d := days[w*7+i]
+										cell := ui.Box().Style(s.Of(s.Grow(1), s.Basis(0), s.Height(34), s.Align(s.Center), s.Justify(s.Center)))
+										cell.Children(func() {
+											day(t, d, month, today, valueSig, format, pick)
+										})
+									}
+								})
+							}
+						})
 					})
 				})
 			})

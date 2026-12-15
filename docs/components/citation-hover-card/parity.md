@@ -27,20 +27,32 @@ at 12%); otherwise it uses `--dm-accent-bg`.
 
 ## Honest gaps
 
-- The passage is 12.5px rather than upstream's 14px, with a 12px superscript
-  badge, so the settled 440px paragraph takes three lines with “… beside it².”
-  ending line two and “… update³.” ending line three.
-- The card is laid out in flow under the answer rather than absolutely under
-  its citation; it does not flip above when there is no room below, and it
-  does not glide between citations.
-- Leaving a citation keeps its card open, so the pointer can reach the card's
-  link; there is no 140ms pointer-leave grace and no tap-outside dismissal.
-  Escape closes it.
-- Keyboard focus opens a card, but blur closes it and Enter does not move the
-  focus onto the card's link. Escape closes it from inside the answer.
-- `Href` is carried for parity; the native card calls `OnOpenSource` and has
-  no browser tab to open.
-- Studio's foot is drawn as a normal foot with a top hairline, not the full
-  bleed off-white strip.
-- Source mark ink is chosen by luminance rather than upstream's per-avatar
-  ink tokens; the demo's blue, red and purple marks come out white.
+See the calibration section below for what is closed and the few remaining differences.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/citation-hover-card/{CitationHoverCard.tsx,citation-hover-card.css,Demo.tsx}`.
+The settled demo opens the first source (`Open: 0`), matching Solid's Demo.
+
+- Paragraph: 14px on 1.8 line-height (the `.dm-msg` base size), word/citation
+  cells with a break before a citation so long lines wrap like inline boxes.
+- Citation chip: 18px min-width and height, padding 0 5, margin 0 1 0 3,
+  11px tabular figures, Blueprint square, Soft/Studio 6px × rk radius.
+- Card: 290px wide, absolutely anchored 6px below its citation (and flipping
+  above when there is no room) through `ui.PopoverBase`; surface, card radius and
+  pop shadow. It is no longer in flow, so it overlays the answer.
+- Passage highlight uses `--dm-sel` (accent 6%/9% Soft, 7%/10% Blueprint) rather
+  than `--dm-accent-bg`; the quote's left rule is a 2px inset shadow so the text
+  keeps its 10px padding.
+- Studio foot is the full-bleed off-white strip (`--dm-strip`), 16px in and
+  21px top/bottom, with the card clipped to its bottom radius.
+- Hover, focus and tap open a source (only the first citation of each source is
+  an anchor); leaving waits a 140ms grace, the card hover cancels it; Escape and
+  an outside press dismiss through the popover layer.
+
+Remaining gaps: moving directly from one citation to another swaps the popover
+rather than gliding its box via a matched-geometry animation; the 90ms
+hover-open delay is omitted; Enter/Space does not move focus onto the card's
+link; `Href` still has no browser tab to open. The reference images for
+Blueprint and Studio were captured with the card closed, so the native open
+card (Solid's settled Demo) intentionally differs there.

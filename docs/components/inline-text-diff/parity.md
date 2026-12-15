@@ -38,3 +38,18 @@ Counting copy is upstream's: `N edits to review`, `N of M left`,
   the root height transition; the toolbar plays a 0.96 scale entrance.
 - The warning sign's exclamation is white rather than the theme surface, so
   the locally drawn SVG needs no per-theme reparse.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/inline-text-diff/{InlineTextDiff.tsx,inline-text-diff.css,Demo.tsx}`.
+The body copy uses the exact 14px × 1.8 = 25.2px line box (soft-light mismatch
+1.51% → 1.34%, soft-dark 1.56% → 1.36%, blueprint-light 1.78% → 1.59%); the
+Studio light number rose slightly (1.40% → 1.43%) from the wider 25.2px line
+spacing on its slightly different reference rasterization. The toolbar's 0.96
+scale entrance now also animates its exit over 120ms.
+
+Remaining gaps: the toolbar is still a slot under the copy inside the card,
+not an absolutely positioned popover under the edit's last line (flipping above
+when the stage has no room), so opening it still pushes the card height; click
+outside close, focus return, arrow-key navigation between Accept/Reject, and the
+theme-surface exclamation ink inside the warning sign remain as noted above.

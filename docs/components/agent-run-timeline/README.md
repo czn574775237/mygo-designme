@@ -36,6 +36,7 @@ sweep the axis, and totals count up.
 | `Stats` | `[]Stat` | Footer figures once done; defaults to total, cost, steps and retries. |
 | `KindLabels` | `map[Kind]string` | Names in the key; Model, Tools and Apps by default. |
 | `Bare` | `bool` | Drops the panel surface. |
+| `Frozen` | `bool` | Pins live loops (sheen, breathing, shimmer) for static captures. |
 | `Live` | `*Live` | Signals for time, running and status. |
 
 Kinds colour their bars, icon tiles and live times: model violet, tool teal,
@@ -45,7 +46,7 @@ drawn as a neutral app tile, never third-party brand artwork.
 
 ## Demo
 
-`Demo` is the upstream reference frame, 1.2 seconds into the run: Plan the
-change is at work, Model reads 1.2s while Tools and Apps are 0.0s, one step
-has started, and the footer reads `1.2s total`, `$0.02 cost`, `1 step` and
-`0 retries`.
+`Demo` is the Solid 2 settled state, 2.3 seconds into the run: `Read 6 files`
+and `Search Figma` are at work, Model reads 1.6s, Tools 0.7s and Apps 0.4s,
+and the footer reads `2.3s total`, `$0.04 cost`, `3 steps` and `0 retries`.
+The live loops are pinned by `Frozen` for static captures.

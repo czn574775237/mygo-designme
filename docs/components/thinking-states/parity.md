@@ -21,11 +21,15 @@ page `components/thinking-states.md`, settled demo markup `components/thinking-s
 
 ## Differences (not hidden)
 
-- Morph holds the circle pose of its rectangle → circle → triangle cycle;
-  it does not animate the morph. Orbit, Scan, Stream and Stack hold their
-  legible reduced-motion poses. Matrix keeps per-dot opacity pulses.
-- Stream shows the whole line with a blinking caret instead of typing the
-  line out letter by letter.
+- Live marks now loop: Orbit runs the ring with a fading tail and centre
+  breath, Morph cycles rectangle → circle → triangle with eased opacity
+  phases, Scan sweeps columns, Stream lights dots one by one, Matrix keeps
+  per-cell durations/delays, and Stack shuffles pages with translate/opacity.
+  `Frozen` and reduced motion hold the legible static poses.
+- A variant change crossfades the mark through a scale+opacity swap, and the
+  caret blinks in Stream.
+- Morph uses simplified phase frames instead of upstream's eight exact dot
+  keyframes; Stream still shows the whole line rather than typing it out.
 - The highlight band is a single native gradient sweep over a clipped label,
   not upstream's per-style `.shim` keyframes.
 - The visible line and the seconds are not separately hidden from assistive

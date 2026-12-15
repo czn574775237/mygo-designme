@@ -37,8 +37,10 @@ terminalstream.New(th, terminalstream.Props{
 
 Running, passed, failed and stopped tags; per-command running / ok / failed /
 stopped marks with duration and exit code; notes and edits; long output folded
-behind “Show N more lines”; the summary foot once the run is over. The log has
-`RoleLog`, follows its end as lines arrive and scrolls independently.
+behind “Show N more lines” (with a rotating chevron and height fold); the summary
+foot once the run is over. The log has `RoleLog`, follows its end as lines arrive
+and scrolls independently. The demo helpers (`StageProps`, `GalleryDemo`,
+`StageDemo`) render the full settled run, newest line pinned above the foot.
 
 ## Text sizes and colors (upstream source)
 

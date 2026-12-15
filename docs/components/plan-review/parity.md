@@ -137,3 +137,21 @@ Header mark matches upstream at the pinned commit: four `<i>` dots in a 2×2
 cluster (`motion.tsx:10`, `designme.css:290-292`). The native 14px SVG follows
 that source exactly, so the component-level comparison stays 1:1. All generic
 icons keep upstream semantics; no brand icon is used in this component.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/plan-review/{PlanReview.tsx,plan-review.css,Demo.tsx}`.
+The step number now sits in the shared 32px column with its 1px/6px margins,
+and the plain markers are filled chip circles without the extra hairline ring;
+only Studio draws the inset ring, uses a 20px spinner ring on the running step,
+and a 7×1.4 radius. Step inputs are 22px tall content (20px line + 1px vertical
+padding) and the skip button carries its -1.25px block margin, so steps sit on
+the 36px pitch. Header title/status use the 20.25/18.75px (Studio 20/18px)
+line boxes and the footer gets its 6px top margin. Soft-light fell from 1.54%
+to 1.34% and Studio-light from 1.87% to 1.63%.
+
+Remaining gaps: the `edited` tag is still drawn as a following line rather than
+the inline `::after`; step detail rows render directly rather than opening via
+the 0fr→1fr grid transition; the step hover highlight does not glide between
+rows; skip/run/retry/done marker crossfades use reactive swaps rather than
+matched geometry.

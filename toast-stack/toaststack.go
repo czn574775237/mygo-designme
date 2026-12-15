@@ -3,6 +3,10 @@
 package toaststack
 
 import (
+	"sort"
+	"time"
+
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/toast"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
@@ -43,6 +47,26 @@ func (p Props) disabledOf() bool {
 		return p.Live.Disabled.Get()
 	}
 	return p.Disabled
+}
+
+type leaveInfo struct {
+	toast  *toast.Data
+	at     int
+	y      float32
+	scale  float32
+	height float32
+}
+
+func sameLeaving(a, b []leaveInfo) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].toast != b[i].toast || a[i].at != b[i].at {
+			return false
+		}
+	}
+	return true
 }
 
 // New builds the stack. It stores no element: the deck and its height follow
@@ -88,20 +112,105 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 		return out
 	}
+	leaving := ui.NewSignalFunc([]leaveInfo(nil), sameLeaving)
+	leaveOf := func(id string) (leaveInfo, bool) {
+		for _, l := range leaving.Get() {
+			if l.toast.ID == id {
+				return l, true
+			}
+		}
+		return leaveInfo{}, false
+	}
+	indexIn := func(list []*toast.Data, id string) int {
+		for i, d := range list {
+			if d.ID == id {
+				return i
+			}
+		}
+		return -1
+	}
 
 	dismiss := func(id string, r toast.DismissReason) {
 		if p.disabledOf() || closed[id] {
 			return
 		}
+		live := liveOf()
+		at := indexIn(live, id)
+		if at < 0 {
+			return
+		}
+		front := frontOf(live)
+		fi := indexIn(front, id)
+		y, scale, _, h := place(fi, fanOf(), front, stepsOpenOf(p))
 		closed[id] = true
+		next := append([]leaveInfo(nil), leaving.Peek()...)
+		next = append(next, leaveInfo{toast: live[at], at: at, y: -y + 8, scale: scale * 0.98, height: h})
+		leaving.Set(next)
 		rev.Set(rev.Get() + 1)
 		if p.OnDismiss != nil {
 			p.OnDismiss(id, r)
 		}
+		remove := func() {
+			cur := leaving.Peek()
+			kept := cur[:0]
+			for _, l := range cur {
+				if l.toast.ID != id {
+					kept = append(kept, l)
+				}
+			}
+			leaving.Set(kept)
+		}
+		if c := ui.Current(); c != nil {
+			c.After(520*time.Millisecond, remove)
+		} else {
+			remove()
+		}
+	}
+
+	// New cards wait briefly, then rise into place; static captures start settled.
+	placed := map[string]bool{}
+	placedRev := ui.NewSignal(0)
+	isPlaced := func(id string) bool {
+		placedRev.Get()
+		return placed[id]
+	}
+	if p.NoMotion {
+		for _, d := range liveOf() {
+			placed[d.ID] = true
+		}
+	} else if c := ui.Current(); c != nil {
+		c.After(40*time.Millisecond, func() {
+			for _, d := range liveOf() {
+				placed[d.ID] = true
+			}
+			placedRev.Set(placedRev.Get() + 1)
+		})
+	}
+
+	// Oldest first, with leaving cards kept at their old position until they fade.
+	itemsOf := func() []*toast.Data {
+		rev.Get()
+		leaving.Get()
+		live := liveOf()
+		out := make([]*toast.Data, 0, len(live)+len(leaving.Peek()))
+		out = append(out, live...)
+		lv := append([]leaveInfo(nil), leaving.Get()...)
+		sort.SliceStable(lv, func(i, j int) bool { return lv[i].at < lv[j].at })
+		for _, l := range lv {
+			at := l.at
+			if at > len(out) {
+				at = len(out)
+			}
+			out = append(out, nil)
+			copy(out[at+1:], out[at:])
+			out[at] = l.toast
+		}
+		return out
 	}
 
 	root := ui.Box().Style(s.Of(
-		s.Position(s.Relative), s.Width(s.Fill), s.MaxWidth(380),
+		ui.Animate(motion.Transition(t, "in", ui.Transition{Height: true})),
+		s.Position(s.Relative), s.Width(s.Fill), s.MaxWidth(380), s.AlignSelf(s.Center),
 		s.Height(func() s.Length { return s.Length(stackHeight(frontOf(liveOf()), fanOf(), stepsOpenOf(p))) }),
 	)).Role(ui.RoleRegion).Label("Notifications")
 	root.Disabled(func() bool { return p.disabledOf() })
@@ -118,37 +227,77 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 	})
 
-	ui.Dynamic(func() {
-		front := frontOf(liveOf())
-		fan := fanOf()
-		// Back to front: the front card paints last, above its deck.
-		for i := len(front) - 1; i >= 0; i-- {
-			d := front[i]
-			y, scale, visible, h := place(i, fan, front, stepsOpenOf(p))
-			if !visible {
-				continue
+	ui.For(itemsOf, func(d *toast.Data) string { return d.ID }, func(d *toast.Data) {
+		contentOpacity := func() float32 {
+			if _, gone := leaveOf(d.ID); gone {
+				return 0
 			}
-			style := s.Of(
-				s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0),
-				s.Y(-y), s.Scale(scale),
-			)
-			if h > 0 {
-				style = s.Of(style, s.Height(h))
+			if fanOf() {
+				return 1
 			}
-			ui.Box().Style(style).Children(func() {
-				card := toast.New(t, toast.Props{
-					Toast:       d,
-					StepsOpen:   p.StepsOpen,
-					OnDismiss:   dismiss,
-					ReturnFocus: p.ReturnFocus,
-					Disabled:    p.disabledOf(),
-					NoMotion:    p.NoMotion,
-					Countdown:   0.32,
-				})
-				card.Style(s.Height(s.Fill))
-			})
+			front := frontOf(liveOf())
+			if i := indexIn(front, d.ID); i > 0 {
+				return 0
+			}
+			return 1
 		}
+		wrap := ui.Box().Style(s.Of(
+			ui.Animate(&ui.Transition{
+				Animation: ui.Animation{Duration: motion.Animation(t, "in").Duration * 14 / 10, Ease: motion.Ease(t)},
+				Opacity:   true, Pose: true, Height: true,
+			}),
+			s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Origin(0.5, 0),
+			s.Dynamic(func() s.Attr {
+				if l, gone := leaveOf(d.ID); gone {
+					return s.Of(s.Y(l.y), s.Scale(l.scale), s.Opacity(0), s.Height(l.height))
+				}
+				front := frontOf(liveOf())
+				i := indexIn(front, d.ID)
+				if i < 0 {
+					return s.Opacity(0)
+				}
+				y, scale, visible, h := place(i, fanOf(), front, stepsOpenOf(p))
+				if !isPlaced(d.ID) {
+					if !visible {
+						return s.Of(s.Opacity(0))
+					}
+					return s.Of(s.Y(16), s.Scale(0.97), s.Opacity(0), s.ZIndex(100-i))
+				}
+				attrs := s.Of(s.Y(-y), s.Scale(scale), s.ZIndex(100-i))
+				if !visible {
+					return s.Of(attrs, s.Opacity(0))
+				}
+				attrs = s.Of(attrs, s.Opacity(1))
+				if h > 0 {
+					attrs = s.Of(attrs, s.Height(h))
+				}
+				return attrs
+			}),
+		))
+		wrap.Children(func() {
+			countdown := float32(-1)
+			if p.NoMotion {
+				countdown = 0
+			}
+			card := toast.New(t, toast.Props{
+				Toast:          d,
+				StepsOpen:      p.StepsOpen,
+				OnDismiss:      dismiss,
+				ReturnFocus:    p.ReturnFocus,
+				Disabled:       p.disabledOf(),
+				NoMotion:       p.NoMotion,
+				Countdown:      countdown,
+				ContentOpacity: contentOpacity,
+			})
+			isGone := func() bool {
+				_, gone := leaveOf(d.ID)
+				return gone
+			}
+			card.IgnoreInput(isGone).AccessHidden(isGone)
+			card.Style(s.Height(s.Fill))
+		})
 	})
+
 	return root
 }
 
@@ -194,7 +343,7 @@ func stackHeight(live []*toast.Data, fan bool, stepsOpen bool) float32 {
 			n = fanCount
 		}
 		var h float32
-		for i := 0; i < n; i++ {
+		for i := range n {
 			h += estimate(live[i], stepsOpen) + gap
 		}
 		return h - gap
@@ -215,7 +364,7 @@ func estimate(d *toast.Data, stepsOpen bool) float32 {
 	if d == nil {
 		return 0
 	}
-	head := float32(62)
+	head := float32(68)
 	if d.Deck != nil {
 		head = 72
 	}

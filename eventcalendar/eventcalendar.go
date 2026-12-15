@@ -116,7 +116,54 @@ func SameSuggestions(a, b []Suggestion) bool { return fmt.Sprint(a) == fmt.Sprin
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
-const rowHeight = 28
+const (
+	rowHeight    = 28 // half-hour row in the narrow calendar
+	hourHeight   = 44 // hour row in the week view (--dm-ph)
+	narrowHeight = 56
+)
+
+// selColor is upstream --dm-sel: the accent tint on the Ask pill.
+func selColor(t tokens.Theme) s.Color {
+	a := float32(0.06)
+	if t.Mode == tokens.Dark {
+		a = 0.09
+	}
+	if t.Style == tokens.Studio {
+		a += 0.01
+	}
+	return alpha(t.Accent, a)
+}
+
+// pickOn is upstream --dm-pick-on (designme.css:112): faint in Soft/Studio.
+func pickOn(t tokens.Theme) s.Color {
+	if t.Style == tokens.Soft || t.Style == tokens.Studio {
+		return t.Faint
+	}
+	return t.LineStrong
+}
+
+// strip is upbstream --dm-strip: Studio's header/footer surface.
+func strip(t tokens.Theme) s.Color {
+	if t.Mode == tokens.Dark {
+		return s.Hex("#181818")
+	}
+	return s.Hex("#fafafa")
+}
+
+// hourLabel is the wide calendar's time column: 9am, 12pm, 1pm.
+func hourLabel(h int) string {
+	h12 := h
+	if h12 > 12 {
+		h12 -= 12
+	}
+	if h12 == 0 {
+		h12 = 12
+	}
+	if h >= 12 {
+		return strconv.Itoa(h12) + "pm"
+	}
+	return strconv.Itoa(h12) + "am"
+}
 
 var dayNames = [7]string{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
 
@@ -326,27 +373,30 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	root := ui.Column().Style(s.Of(
 		s.Width(width), s.Background(t.Surface), s.Radius(t.RadiusCard),
-		t.ShadowAttr(), s.Font(t.Sans), s.FontSize(13), s.TextColor(t.FG),
-		s.Position(s.Relative),
+		t.ShadowAttr(), s.Font(t.Sans), s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG),
+		s.Position(s.Relative), s.Padding(0, 16), s.Overflow(s.Clip),
 	))
-	if p.Compact {
-		root.Style(s.Height(544), s.Overflow(s.Clip))
-	}
 	root.Role(ui.RoleGroup).Label("Event calendar")
 
 	root.Children(func() {
 		head := ui.Row().Style(s.Of(
-			s.Width(s.Fill), s.MinHeight(40), s.Padding(8, 12), s.Gap(8),
+			s.Width(s.Fill), s.MinHeight(40), s.Padding(16), s.Margin(0, -16), s.Gap(8),
 			s.Align(s.Center), s.Wrap(true),
 			s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
 		))
+		if t.Style == tokens.Studio {
+			head.Style(s.Of(
+				s.MinHeight(61),
+				s.Background(strip(t)), s.BorderColor(t.Line),
+			))
+		}
 		if p.Compact {
-			head.Style(s.Height(50), s.MinHeight(50), s.Padding(0, 16), s.Wrap(false))
+			head.Style(s.Wrap(false))
 		}
 		head.Children(func() {
 			ui.Text(title).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(13.5), s.NoWrap(true)))
 			ui.Text(func() string { return statusSig.Get() }).Style(s.Of(
-				tokens.Font(t, t.WeightRegular), s.FontSize(12.5), s.TextColor(t.Muted), s.Grow(1),
+				tokens.Font(t, t.WeightRegular), s.FontSize(12.5), s.TextColor(t.Muted), s.Grow(1), s.Margin(0, 8, 0, 0),
 			))
 			if p.OnAsk != nil || p.AskLabel != "" {
 				ask := p.AskLabel
@@ -356,21 +406,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 				b := ui.ButtonBase().Label(ask)
 				b.Style(s.Of(
 					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-					s.Gap(6), s.Dynamic(func() s.Attr {
-						if findingSig.Get() {
-							return s.Of(
-								s.Height(28), s.Padding(0), s.Radius(0),
-								s.Background(s.Transparent), s.TextColor(t.Accent),
-								s.FontSize(13),
-							)
-						}
-						return s.Of(
-							s.Height(28), s.Padding(0, 10), s.Radius(t.RadiusPill),
-							s.FontSize(12.5), s.TextColor(t.FG2), s.Background(t.Wash),
-							s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.6), Inset: true}),
-							s.Hover(s.Background(t.Row)),
-						)
-					}),
+					s.Height(28), s.Padding(0, 11), s.Gap(7), s.Radius(t.RadiusPill),
+					s.FontSize(12.5), s.Background(selColor(t)), s.TextColor(t.AccentFG),
+					s.Hover(s.Background(alpha(t.Accent, 0.14))),
 				))
 				b.OnClick(func() {
 					if p.OnAsk != nil {
@@ -384,19 +422,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Show(func() bool { return !findingSig.Get() }, func() {
 						ui.Icon(sparkIcon).Style(s.Of(s.Width(13), s.Height(13)))
 					})
-					ui.Text(func() string { return ask }).Style(s.Of(tokens.Font(t, t.WeightRegular), s.Dynamic(func() s.Attr {
-						if findingSig.Get() {
-							return s.FontWeight(s.Weight(t.WeightMedium))
-						}
-						return s.Attr{}
-					})))
+					ui.Text(func() string { return ask }).Style(tokens.Font(t, t.WeightMedium))
 				})
 			}
 		})
 
 		if p.Compact {
 			tabs := ui.Row().Style(s.Of(
-				s.Width(s.Fill), s.Height(48), s.Padding(0, 16), s.Gap(4), s.Align(s.Center),
+				s.Width(s.Fill), s.Padding(8, 0), s.Gap(4), s.Align(s.Center),
 				s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
 			))
 			tabs.Role(ui.RoleGroup).Label("Day")
@@ -407,25 +440,26 @@ func New(t tokens.Theme, p Props) ui.Element {
 					tab := ui.ButtonBase().Label(d.Format("Monday, January 2"))
 					tab.Style(s.Of(
 						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-						s.Grow(1), s.Basis(0), s.Height(42), s.Gap(2),
+						s.Grow(1), s.Basis(0), s.Padding(4, 0), s.Gap(2),
 						s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center),
 						s.Dynamic(func() s.Attr {
 							if daySig.Get() == idx {
-								return s.Of(s.Radius(t.RadiusSm), s.Background(t.Surface),
-									s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.LineStrong, 0.45), Inset: true}))
+								return s.Of(s.TextColor(t.FG), s.Radius(t.RadiusSm), s.Background(t.Surface),
+									s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(pickOn(t), 0.5), Inset: true}))
 							}
-							return s.Of(s.Radius(t.RadiusSm), s.Hover(s.Background(t.Row)))
+							return s.Of(s.TextColor(t.FG2), s.Radius(t.RadiusSm),
+								s.Hover(s.Background(t.Row), s.TextColor(t.FG)))
 						}),
 					))
 					tab.AccessSelected(func() bool { return daySig.Get() == idx })
 					tab.OnClick(func() { setDay(idx) })
 					tab.Children(func() {
 						ui.Text(dayNames[d.Weekday()]).Style(s.Of(
-							tokens.Font(t, t.WeightRegular), s.FontSize(11.5), s.TextColor(t.Muted),
+							tokens.Font(t, t.WeightRegular), s.FontSize(11.5),
 						))
 						num := ui.Box().Style(s.Of(
-							s.Width(22), s.Height(22), s.Radius(t.RadiusPill),
-							s.Align(s.Center), s.Justify(s.Center),
+							s.Width(24), s.Height(24), s.Radius(t.RadiusPill),
+							s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG),
 						))
 						if p.Now != nil && sameDay(d, *p.Now) {
 							num.Style(s.Of(s.Background(t.Accent), s.TextColor(t.OnAccent)))
@@ -440,7 +474,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		// Day headings in the week view.
 		if !p.Compact {
-			daysHead := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(30)))
+			daysHead := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(32)))
 			daysHead.Children(func() {
 				ui.Box().Style(s.Of(s.Width(44), s.NoShrink(true)))
 				for i := range p.Days {
@@ -452,53 +486,59 @@ func New(t tokens.Theme, p Props) ui.Element {
 					))
 					cell.Children(func() {
 						ui.Text(dayNames[d.Weekday()]).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12), s.TextColor(t.FG2)))
-						num := ui.Box().Style(s.Of(s.Width(22), s.Height(22), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center)))
 						today := p.Now != nil && sameDay(d, *p.Now)
+						num := ui.Box().Style(s.Of(s.Align(s.Center), s.Justify(s.Center)))
 						if today {
-							num.Style(s.Of(s.Background(t.Accent), s.TextColor(t.OnAccent)))
+							num.Style(s.Of(s.Width(22), s.Height(22), s.Radius(t.RadiusPill), s.Background(t.Accent), s.TextColor(t.OnAccent)))
 						}
 						num.Children(func() {
-							ui.Text(strconv.Itoa(d.Day())).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(11.5)))
+							ui.Text(strconv.Itoa(d.Day())).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(12)))
 						})
 					})
 				}
 			})
 		}
 
+		lastDayIdx := -1
 		ui.DynamicOn(func() int {
 			if p.Compact {
 				return daySig.Get()
 			}
 			return -1
 		}, func(dayIdx int) {
+			animateDay := !p.NoMotion && lastDayIdx >= 0 && lastDayIdx != dayIdx
+			lastDayIdx = dayIdx
 			cells := p.Hours
-			pitch := float32(rowHeight)
-			unit := float32(rowHeight)
+			pitch := float32(hourHeight)
+			unit := float32(hourHeight)
 			if p.Compact {
 				cells = p.Hours * 2
-				pitch = 27
-				unit = 54
+				pitch = float32(rowHeight)
+				unit = float32(narrowHeight)
 			}
-			body := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(float32(cells)*pitch)))
+			body := ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Start)))
 			if p.Compact {
-				body.Style(s.Padding(69, 0, 0, 0))
+				body.Style(s.Padding(8, 0, 0, 0))
+			}
+			if animateDay {
+				body.Style(ui.Animate(motion.Transition(t, "slow", ui.Transition{Opacity: true, Pose: true})),
+					s.Enter(s.Opacity(0), s.Y(6)))
 			}
 			body.Children(func() {
-				timeWidth := float32(44)
-				if p.Compact {
-					timeWidth = 60
-				}
-				timeCol := ui.Column().Style(s.Of(s.Width(timeWidth), s.NoShrink(true)))
+				timeCol := ui.Column().Style(s.Of(s.Width(44), s.NoShrink(true)))
 				timeCol.Children(func() {
 					for h := range cells {
-						label := tm(float64(p.StartHour + h))
+						label := hourLabel(p.StartHour + h)
 						if p.Compact {
 							label = tm(float64(p.StartHour) + float64(h)/2)
 						}
-						row := ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(pitch), s.Padding(3, 6, 0, 0)))
+						row := ui.Box().Style(s.Of(
+							s.Width(s.Fill), s.Height(pitch), s.Padding(0, 8, 0, 0),
+							s.TextAlign(s.End), s.Pose(s.Transform{Y: -6}),
+						))
 						row.Children(func() {
 							ui.Text(label).Style(s.Of(
-								tokens.Font(t, t.WeightRegular), s.FontSize(11), s.TextColor(t.Muted), s.NoShrink(true),
+								tokens.Font(t, t.WeightRegular), s.FontSize(10.5), s.TextColor(t.Muted), s.NoShrink(true),
 							))
 						})
 					}
@@ -515,7 +555,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				for _, di := range shown {
 					idx := di
 					col := ui.Column().Style(s.Of(
-						s.Grow(1), s.Basis(0), s.Height(s.Fill), s.Position(s.Relative),
+						s.Grow(1), s.Basis(0), s.Height(float32(cells)*pitch), s.Position(s.Relative),
 						s.BorderWidth(0, 0, 0, 1), s.BorderColor(alpha(t.Line, 0.5)),
 					))
 					col.Children(func() {
@@ -554,11 +594,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 							if p.Now != nil && sameDay(*p.Now, day) {
 								h := hourOf(*p.Now)
 								if h >= float64(p.StartHour) && h <= float64(p.StartHour+p.Hours) {
-									ui.Box().Style(s.Of(
-										s.Position(s.Absolute), s.Left(0), s.Right(0), s.Height(2),
+									nowH := float32(2)
+									dot := float32(8)
+									if t.Style == tokens.Studio {
+										nowH = 1
+										dot = 7
+									}
+									now := ui.Box().Style(s.Of(
+										s.Position(s.Absolute), s.Left(0), s.Right(0), s.Height(nowH),
 										s.Top(float32(h-float64(p.StartHour))*unit-1),
 										s.Background(t.BadMark), s.ZIndex(3),
 									))
+									now.Children(func() {
+										ui.Box().Style(s.Of(
+											s.Position(s.Absolute), s.Left(-4), s.Top(dot/2*-1+1),
+											s.Width(dot), s.Height(dot), s.Radius(t.RadiusPill),
+											s.Background(t.BadMark),
+										))
+									})
 								}
 							}
 						})
@@ -583,8 +636,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 				return
 			}
 			card := ui.Column().Style(s.Of(
-				ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-				s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+				ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true, ScaleContent: true})),
+				s.Enter(s.Opacity(0), s.Y(6), s.Scale(0.95)), s.Exit(s.Opacity(0), s.Y(4), s.Scale(0.95)),
 				s.Position(s.Absolute), s.Top(46), s.Right(10), s.Width(248),
 				s.Padding(12), s.Gap(8), s.Background(t.Raised),
 				s.Radius(t.RadiusLg), t.ShadowAttr(), s.ZIndex(20),
@@ -713,33 +766,49 @@ func addEvent(t tokens.Theme, p Props, eventsSig *ui.Signal[[]Event], selectedSi
 
 func eventBlock(t tokens.Theme, p Props, e Event, selected *ui.Signal[string], selectEvent func(string), unit float32) {
 	pair := toneColors(t, e.Tone)
-	top := float32(hourOf(e.Start)-float64(p.StartHour)) * unit
-	height := float32(hourOf(e.End)-hourOf(e.Start)) * unit
-	if unit > rowHeight {
-		height += 2
-	}
-	if height < 20 {
-		height = 20
+	lenH := float32(hourOf(e.End) - hourOf(e.Start))
+	top := float32(hourOf(e.Start)-float64(p.StartHour))*unit + 1
+	height := lenH*unit - 3
+	mixAmt := float32(0.07)
+	if t.Style == tokens.Studio {
+		mixAmt = 0.09
 	}
 	b := ui.ButtonBase().Label(e.title() + ", " + tm(hourOf(e.Start)) + " to " + tm(hourOf(e.End)))
 	b.Style(s.Of(
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})),
-		s.Position(s.Absolute), s.Left(3), s.Right(3), s.Top(top), s.Height(height),
-		s.Padding(2, 6), s.Radius(t.RadiusSm), s.Overflow(s.Clip),
+		s.Position(s.Absolute), s.Left(3), s.Right(3), s.Top(top),
+		s.Padding(4, 7), s.Radius(t.RadiusSm), s.Overflow(s.Clip),
 		s.Direction(s.Vertical), s.Align(s.Start), s.Justify(s.Start),
-		s.Background(pair.bg), s.TextColor(pair.fg), s.FontSize(11),
+		s.Background(pair.bg), s.TextColor(pair.fg), s.FontSize(11.5), s.LineHeight(1.3),
 		s.BorderWidth(0, 0, 0, 2), s.BorderColor(pair.fg),
-		s.Hover(s.Background(tokens.Mix(pair.fg, pair.bg, 0.12))),
+		s.Hover(s.Background(tokens.Mix(pair.fg, pair.bg, mixAmt))),
 		s.Dynamic(func() s.Attr {
 			if selected.Get() == e.ID {
-				return s.Shadow(s.BoxShadow{Spread: 2, Color: t.AccentMark})
+				if t.Style == tokens.Studio {
+					return s.Shadow(
+						s.BoxShadow{Spread: 1, Color: alpha(t.FG, 0.4), Inset: true},
+						s.BoxShadow{Spread: 99, Color: alpha(pair.fg, 0.11), Inset: true},
+					)
+				}
+				return s.Shadow(
+					s.BoxShadow{Spread: 99, Color: alpha(pair.fg, 0.10), Inset: true},
+					s.BoxShadow{Spread: 1, Color: alpha(pair.fg, 0.35), Inset: true},
+				)
 			}
 			return s.Attr{}
 		}),
 		s.ZIndex(2),
 	))
+	if lenH < 1 {
+		b.Style(s.Of(s.MinHeight(unit*lenH - 3)))
+		if t.Style != tokens.Studio {
+			b.Style(s.Of(s.Padding(2, 6)))
+		}
+	} else {
+		b.Style(s.Of(s.Height(height), s.MinHeight(height)))
+	}
 	if t.Style == tokens.Studio {
-		b.Style(s.Of(s.BorderWidth(0), s.Radius(10), s.Padding(2, 8)))
+		b.Style(s.Of(s.BorderWidth(0), s.Radius(10), s.Padding(4, 8)))
 	}
 	b.OnClick(func() {
 		if selected.Peek() == e.ID {
@@ -764,10 +833,10 @@ func eventBlock(t tokens.Theme, p Props, e Event, selected *ui.Signal[string], s
 }
 
 func suggestionBlock(t tokens.Theme, p Props, sg Suggestion, pick bool, suggestionsSig *ui.Signal[[]Suggestion], unit float32) {
-	top := float32(hourOf(sg.Start)-float64(p.StartHour)) * unit
-	height := float32(hourOf(sg.End)-hourOf(sg.Start)) * unit
-	if height < 24 {
-		height = 24
+	top := float32(hourOf(sg.Start)-float64(p.StartHour))*unit + 1
+	height := float32(hourOf(sg.End)-hourOf(sg.Start))*unit - 3
+	if height < 21 {
+		height = 21
 	}
 	box := ui.Column().Style(s.Of(
 		s.Position(s.Absolute), s.Left(3), s.Right(3), s.Top(top), s.MinHeight(height),

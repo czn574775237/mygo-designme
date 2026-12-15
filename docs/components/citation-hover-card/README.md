@@ -38,10 +38,11 @@ accent's tint. A marker with no matching source stays plain text.
 
 ## States
 
-Closed; open on hover, keyboard focus, a tap or externally, and kept open when
-the pointer leaves so the card's link can be reached. The open citation takes
-the accent tint; Escape closes from inside the answer. Studio draws
-source marks in its neutral chip grey.
+Closed; open on hover, keyboard focus, a tap or externally. Leaving waits 140ms
+so the pointer can reach the card; the card's hover cancels it, and Escape or an
+outside press dismisses. The open citation takes the accent tint; Studio draws
+source marks in its neutral chip grey and its foot as the off-white strip.
+`StageProps` opens the first source for the settled gallery demo.
 
 ## Motion
 

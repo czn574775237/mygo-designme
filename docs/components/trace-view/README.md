@@ -44,11 +44,10 @@ span under it. Build `Live.Spans` with `ui.NewSignalFunc[[]Span](v, nil)`.
 
 ## States
 
-The gallery `Demo` is the run in its first second: `Running · 1 span` and one
-`Plan the steps` row. Each theme captures its reference moment (0.36–0.41s,
-638–745 tokens, 0.32–0.37s latency), so the header, total and row agree. The
-six-span finished run is exercised in tests and can be passed through
-`Props.Spans`.
+The gallery `Demo` follows the Solid 2 settled demo in all six themes:
+`Running · 1 span`, one `Plan the steps` row at 0.37s with 656 tokens and
+0.33s latency, axis 5. The six-span finished run is exercised in tests and
+can be passed through `Props.Spans`.
 
 The head shows the run mark, title, status line, total tokens and total time.
 The key counts LLM calls, tool calls and retrievals that have started. Each

@@ -116,3 +116,6 @@ Progress fill: upstream 800ms; native 800ms via `motion.ExactDuration("status-pr
 - In motion, a clipped 24px band sweeps in 2200ms linear via
   `ui.Keyframes` + `ui.LivePose(X)`, matching upstream `.dm-shim`.
 - All label, meta and chip text sets `tokens.Font(t, t.WeightRegular)`.
+- Calibration check against the Solid 2 template: static mismatch stays at
+  0.15–0.20% across all six themes (2–4px alignment residue from the stage
+  capture); no further style change was warranted.

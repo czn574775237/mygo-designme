@@ -2,6 +2,7 @@ package contextmenu
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
@@ -47,6 +48,17 @@ func TestContextMenuActions(t *testing.T) {
 	if err := tt.Click("Summarise"); err != nil {
 		t.Fatal(err)
 	}
+	if !tt.HasText("Writing a summary") {
+		t.Fatalf("busy line missing: %q", tt.Texts())
+	}
+	tt.Advance(960 * time.Millisecond)
+	if !tt.HasText("Mobile shoppers") {
+		t.Fatalf("streamed words missing: %q", tt.Texts())
+	}
+	if tt.HasText("Mobile shoppers drop at the address step because the keyboard hides Continue. Moving it up could win back about 300 orders a week.") {
+		t.Fatal("answer finished before streaming")
+	}
+	tt.Advance(2500 * time.Millisecond)
 	if !tt.HasText("Mobile shoppers drop at the address step because the keyboard hides Continue. Moving it up could win back about 300 orders a week.") {
 		t.Fatalf("summary: %q", tt.Texts())
 	}
@@ -68,6 +80,7 @@ func TestContextMenuActions(t *testing.T) {
 	if open.Get() || tt.HasText("Follow replies") {
 		t.Fatal("menu stayed open after follow")
 	}
+	tt.Advance(600 * time.Millisecond)
 	if err := tt.RightClick(targetLabel); err != nil {
 		t.Fatal(err)
 	}

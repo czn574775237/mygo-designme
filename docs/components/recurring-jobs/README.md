@@ -57,5 +57,6 @@ form.
 ## Motion
 
 Color transitions follow `--dm-t-fast`/`--dm-t` through `internal/motion`;
-the switch knob slides in the base duration. Studio's head and foot are
-`--dm-strip` bands with a hairline.
+the switch knob slides in the base duration; detail/result/status text morphs
+on change and the New schedule form rises/fades in. Studio's head and foot are
+61px `--dm-strip` bands with a hairline; Blueprint squares every corner.

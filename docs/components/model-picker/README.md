@@ -59,4 +59,6 @@ busy model too: checking availability belongs to the caller, as upstream.
 
 `Demo` and `StageProps` settle upstream's initial demo state: the list is open,
 Sonnet 5.5 is picked with Medium thinking, and no confirmation shows. The
-gallery shows it in all six themes.
+gallery shows it in all six themes. The open/close fold, row stagger, check
+spring, trigger content morph, rotating chevron and Studio meter fill are
+native transitions.

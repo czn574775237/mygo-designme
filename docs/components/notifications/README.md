@@ -37,5 +37,8 @@ empty filter, unread count hidden at zero, Mark all read. Six themes render.
 
 ## Motion
 
-Rows fade in with the theme's fast transition. Live drop-in and count bump
-animations are not implemented; see [`parity.md`](parity.md).
+Rows enter with a 40ms stagger (no blur in Studio), read dots scale/fade over
+300ms, Mark all read clears dots 50ms apart, and the hover "Mark as unread"
+button fades in on row hover/focus. The active-tab underline fades per tab but
+does not slide, the count does not bump, and the card height does not ease; see
+[`parity.md`](parity.md).

@@ -120,7 +120,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root := ui.Box().Style(s.Of(s.Width(s.Fill), s.Align(s.Center)))
 	root.Children(func() {
 		bar := ui.Box().Style(s.Of(
-			s.Direction(s.Vertical), s.Align(s.Center), s.Padding(8, 6),
+			s.Direction(s.Vertical), s.Align(s.Center), s.Padding(t.Space1),
 			s.Radius(r), s.Background(t.Raised), t.ShadowAttr(),
 		)).Role(ui.RoleToolbar).Label("Tools").Orientation(ui.Vertical)
 		bar.OnKey(func(ev ui.KeyEvent) bool {
@@ -157,11 +157,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 			return false
 		})
 		bar.Children(func() {
-			tools := ui.Box().Style(s.Of(s.Direction(s.Vertical), s.Align(s.Center), s.Gap(3.5))).Role(ui.RoleRadioGroup).Label("Tool")
+			tools := ui.Box().Style(s.Of(s.Direction(s.Vertical), s.Align(s.Center))).Role(ui.RoleRadioGroup).Label("Tool")
 			tools.Children(func() {
 				for gi, g := range groups {
 					if gi > 0 {
-						ui.Box().Style(s.Of(s.Width(16), s.Height(1), s.Margin(8, 0), s.Background(t.Line)))
+						ui.Box().Style(s.Of(s.Width(16), s.Height(1), s.Margin(t.Space1, 0), s.Background(t.Line)))
 					}
 					group := ui.Box().Style(s.Of(s.Direction(s.Vertical), s.Align(s.Center)))
 					group.Children(func() {
@@ -180,10 +180,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 										}
 										return s.Of(s.Background(tint(t)), s.TextColor(t.AccentFG))
 									}
-									return s.Attr{}
+									return s.Of(s.Hover(s.Background(t.Row), s.TextColor(t.FG)), s.Pressed(s.Background(t.Press), s.TextColor(t.FG)))
 								}),
-								s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
-								s.Pressed(s.Background(t.Press)),
 								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							))
 							b.Children(func() {

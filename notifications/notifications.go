@@ -4,6 +4,7 @@ package notifications
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
@@ -84,15 +85,27 @@ func (p Props) filters() []Filter {
 func toneColors(t tokens.Theme, tone string) (s.Color, s.Color) {
 	switch tone {
 	case "ok":
-		return t.OKBg, t.OKMark
+		return t.OKBg, t.OK
 	case "warn":
-		return t.WarnBg, t.WarnMark
+		return t.WarnBg, t.Warn
 	case "bad":
-		return t.BadBg, t.BadMark
+		return t.BadBg, t.Bad
 	case "accent":
-		return t.AccentBG, t.AccentMark
+		return t.AccentBG, t.AccentFG
 	}
-	return t.Chip, t.Muted
+	return t.Chip, t.FG2
+}
+
+// softenedRadius is a radius scaled by --dm-rk-m (1.4 in Studio, --dm-rk
+// otherwise); Blueprint squares everything.
+func scaledRadius(t tokens.Theme, base float32) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return base * 1.4
+	}
+	return base * t.RK
 }
 
 // New builds the inbox. It runs once; changes arrive through Props.Live.
@@ -129,6 +142,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	studio := t.Style == tokens.Studio
 	filters := p.filters()
+	c := ui.Current()
+	pending := ui.NewSignalFunc([]string(nil), func(a, b []string) bool {
+		if len(a) != len(b) {
+			return false
+		}
+		for i := range a {
+			if a[i] != b[i] {
+				return false
+			}
+		}
+		return true
+	})
+	var timers []func()
+	ui.OnCleanup(func() {
+		for _, stop := range timers {
+			stop()
+		}
+	})
 
 	shownOf := func() []Item {
 		cur := filterSig.Get()
@@ -171,93 +202,179 @@ func New(t tokens.Theme, p Props) ui.Element {
 		})
 	}
 	markAll := func() {
+		rows := make([]string, 0)
+		for _, x := range shownOf() {
+			if !x.Read {
+				rows = append(rows, x.ID)
+			}
+		}
 		update(func(list []Item) {
 			for i := range list {
 				list[i].Read = true
 			}
 		})
+		// dots clear one row after another, 50ms apart, as upstream.
+		pending.Set(append([]string(nil), rows...))
+		for i, id := range rows {
+			id := id
+			timers = append(timers, c.After(time.Duration(i)*50*time.Millisecond, func() {
+				next := make([]string, 0, len(pending.Peek()))
+				for _, k := range pending.Peek() {
+					if k != id {
+						next = append(next, k)
+					}
+				}
+				pending.Set(next)
+			}))
+		}
 	}
 
-	root := ui.Box().Style(s.Of(t.CardStyle(), s.Width(436), tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG))).Role(ui.RoleRegion).Label("Notifications")
+	rowHover := tokens.Mix(t.FG, t.Surface, 0.05)
+
+	root := ui.Box().Style(s.Of(
+		t.CardStyle(), s.Width(s.Fill), s.Padding(t.Space4),
+		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+	)).Role(ui.RoleRegion).Label("Notifications")
 	root.Children(func() {
-		ui.Column().Style(s.Of(s.Padding(t.Space2, 0, 0, 0))).Children(func() {
+		ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space2))).Children(func() {
 			// head: the bell, the title, the unread count and Mark all read
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(8), s.Padding(8, t.Space4, 8, t.Space4))).Children(func() {
-				ui.Box().Style(s.Of(
-					s.Width(28), s.Height(28), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center),
-					s.Background(t.Chip), s.TextColor(t.FG2),
-				)).Children(func() {
-					ui.Icon(bellIcon(studio)).Style(s.Width(15), s.Height(15))
+			head := s.Of(s.Align(s.Center), s.Gap(t.Space3), s.Margin(0, -t.Space4, 0, -t.Space4), s.Padding(0, t.Space4, t.Space4, t.Space4))
+			if studio {
+				head = s.Of(
+					s.Align(s.Center), s.Gap(t.Space3), s.Margin(-t.Space4, -t.Space4, 0, -t.Space4),
+					s.Padding(t.Space4, t.Space4, t.Space4, t.Space4), s.FixedLineHeight(20),
+					s.Background(lane1tokens.Strip(t)), s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
+				)
+			} else {
+				head = s.Of(head, s.FixedLineHeight(20))
+			}
+			ui.Row().Style(head).Children(func() {
+				hi := s.Of(
+					s.Width(30), s.Height(30), s.Radius(scaledRadius(t, 10)), s.Align(s.Center), s.Justify(s.Center),
+					s.Background(t.Chip), s.TextColor(t.FG2), s.NoShrink(true),
+				)
+				if studio {
+					hi = s.Of(hi, s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: t.Hair}))
+				}
+				ui.Box().Style(hi).Children(func() {
+					ui.Icon(bellIcon(studio)).Style(s.Width(14), s.Height(14))
 				})
 				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.TextColor(t.FG)))
 				ui.Show(func() bool { return unreadOf() > 0 }, func() {
 					ui.Text(func() string { return fmt.Sprintf("%d", unreadOf()) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-						s.MinWidth(18), s.Height(18), s.Padding(0, 5), s.Radius(t.RadiusXs),
-						s.Background(t.Accent), s.TextColor(t.OnAccent), s.FontSize(11), s.Align(s.Center),
+						s.MinWidth(20), s.Height(20), s.Padding(0, 6), s.MarginLeft(-t.Space1),
+						s.Radius(notifRadius(t)), s.Background(t.Accent), s.TextColor(t.OnAccent),
+						s.FontSize(11), s.Align(s.Center), s.Justify(s.Center),
+						ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true})),
 					)).Label(func() string { return fmt.Sprintf("%d unread", unreadOf()) })
 				})
 				ui.Box().Style(s.Grow(1))
 				ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(p.MarkAllLabel).OnClick(markAll).Style(s.Of(
-					s.Height(28), s.Padding(0, 10), s.Radius(actionRadius(t)), s.FontSize(12),
-					s.Background(s.Transparent), s.TextColor(t.FG2), s.Hover(s.Background(t.Row)),
+					s.Height(28), s.Padding(0, t.Space2), s.MarginRight(-t.Space2), s.Radius(notifRadius(t)), s.FontSize(12.5),
+					s.Background(s.Transparent), s.TextColor(t.FG2),
+					s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 				)).Children(func() {
-					ui.Text(p.MarkAllLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12), s.TextColor(t.FG2)))
+					ui.Text(p.MarkAllLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(t.FG2)))
 				})
 			})
 
-			// underline filter tabs on a hairline
-			ui.Row().Style(s.Of(s.Gap(2), s.Padding(0, t.Space4))).Role(ui.RoleTabList).Label("Filter").Children(func() {
-				for _, f := range filters {
+			// underline filter tabs on a hairline that runs edge to edge
+			filterBox := ui.Row().Style(s.Of(
+				s.Position(s.Relative), s.Gap(t.Space4), s.Padding(0, t.Space4),
+				s.Margin(-t.Space2, -t.Space4, t.Space2, -t.Space4),
+				s.BorderWidth(0, 0, 1, 0), s.BorderColor(notifLine(t)),
+				s.Align(s.Center),
+			)).Role(ui.RoleTabList).Label("Filter")
+			if studio {
+				filterBox.Style(s.Background(lane1tokens.Strip(t)), s.BorderColor(t.Line))
+			}
+			tabs := make([]ui.Element, len(filters))
+			filterBox.Children(func() {
+				for i, f := range filters {
 					f := f
-					ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(f.Label).Role(ui.RoleTab).OnClick(func() {
+					i := i
+					selected := func() bool { return filterSig.Get() == f.Value }
+					btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(f.Label).Role(ui.RoleTab).OnClick(func() {
 						filterSig.Set(f.Value)
 						if p.OnFilterChange != nil {
 							p.OnFilterChange(f.Value)
 						}
-					}).Style(s.Of(
-						s.Height(34), s.Padding(0, 10), s.FontSize(12.5), s.Align(s.Center),
+					})
+					tabs[i] = btn
+					btn.Style(s.Of(
+						s.Position(s.Relative), s.Height(32), s.Padding(0), s.FontSize(13),
 						s.Background(s.Transparent),
 						s.TextColor(func() s.Color {
-							if filterSig.Get() == f.Value {
+							if selected() {
 								return t.FG
 							}
 							return t.Muted
-						}),
-						s.BorderWidth(0, 0, 2, 0), s.BorderColor(func() s.Color {
-							if filterSig.Get() == f.Value {
-								return t.FG
-							}
-							return s.Transparent
 						}),
 						s.Hover(s.TextColor(t.FG)),
-					)).Children(func() {
-						ui.Text(f.Label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(func() s.Color {
-							if filterSig.Get() == f.Value {
-								return t.FG
-							}
-							return t.Muted
-						})))
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+					))
+					btn.OnKey(func(k ui.KeyEvent) bool {
+						dir := 0
+						if k.Key == ui.KeyRight {
+							dir = 1
+						} else if k.Key == ui.KeyLeft {
+							dir = -1
+						}
+						if dir == 0 {
+							return false
+						}
+						nextIdx := (i + dir + len(filters)) % len(filters)
+						filterSig.Set(filters[nextIdx].Value)
+						if p.OnFilterChange != nil {
+							p.OnFilterChange(filters[nextIdx].Value)
+						}
+						tabs[nextIdx].Focus()
+						return true
+					})
+					btn.Children(func() {
+						ui.Text(f.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+							s.FontSize(13),
+							s.TextColor(func() s.Color {
+								if selected() {
+									return t.FG
+								}
+								return t.Muted
+							}),
+						))
+						ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(-1), s.Height(2),
+							s.Radius(2, 2, 0, 0),
+							s.Background(func() s.Color {
+								if selected() {
+									return t.FG
+								}
+								return s.Transparent
+							}),
+							ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true})),
+						))
 					})
 				}
 			})
-			ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(1), s.Background(t.Line)))
 
 			// the list
-			ui.Column().Style(s.Of(s.Padding(4, t.Space2, t.Space2, t.Space2))).Role(ui.RoleTabPanel).Label("Notifications").Children(func() {
+			ui.Column().Style(s.Of(
+				s.Margin(0, -t.Space2, -t.Space2, -t.Space2),
+			)).Role(ui.RoleTabPanel).Label("Notifications").Children(func() {
 				ui.Show(func() bool { return len(shownOf()) > 0 }, func() {
-					ui.For(shownOf, func(x Item) string { return x.ID }, func(x Item) {
-						row(t, x, p, mark)
+					ui.ForStore(func() []rowItem {
+						cur := filterSig.Get()
+						list := shownOf()
+						out := make([]rowItem, len(list))
+						for i, x := range list {
+							out[i] = rowItem{Item: x, Index: i, Filter: cur}
+						}
+						return out
+					}, func(x rowItem) string { return x.Filter + "|" + x.ID }, func(store *ui.Store[rowItem]) {
+						row(t, store, p, pending, rowHover, mark)
 					})
 				}, func() {
-					ui.Column().Style(s.Of(s.Align(s.Center), s.Gap(4), s.Padding(t.Space5, 0))).Children(func() {
-						ui.Row().Style(s.Of(s.Gap(4), s.Height(16))).Children(func() {
-							for _, w := range []float32{26, 38, 20} {
-								ui.Box().Style(s.Of(s.Width(w), s.Height(4), s.Radius(2), s.Background(t.Rail)))
-							}
-						})
-						ui.Text(p.EmptyLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(13), s.TextColor(t.FG)))
-						ui.Text(p.EmptyDetail).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
-					})
+					emptyState(t, p, studio)
 				})
 			})
 		})
@@ -265,73 +382,195 @@ func New(t tokens.Theme, p Props) ui.Element {
 	return root
 }
 
-func row(t tokens.Theme, x Item, p Props, mark func(string, bool)) {
+func notifRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+func notifLine(t tokens.Theme) s.Color {
+	return tokens.Mix(t.Line, t.Surface, 0.5)
+}
+
+type rowItem struct {
+	Item
+	Index  int
+	Filter string
+}
+
+func row(t tokens.Theme, item *ui.Store[rowItem], p Props, pending *ui.Signal[[]string], hover s.Color, mark func(string, bool)) {
 	studio := t.Style == tokens.Studio
+	x := item.Peek()
+	rowRadius := float32(0)
+	if t.Style != tokens.Blueprint {
+		rowRadius = t.RadiusCard - t.Space2
+	}
+	enterDur := motion.Animation(t, "slow")
+	enterDur.Delay = time.Duration(x.Index) * 40 * time.Millisecond
+	blur := float32(3)
+	if studio {
+		blur = 0
+	}
 	rowBox := ui.Row().Style(s.Of(
-		s.Align(s.Center), s.Gap(4), s.Padding(0, 6, 0, 0), s.Radius(t.RadiusSm),
+		s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3),
+		s.Padding(t.Space2), s.Radius(rowRadius), s.Position(s.Relative),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-		s.Hover(s.Background(t.Row)),
+		s.Hover(s.Background(hover)),
+		ui.Animate(&ui.Transition{Animation: enterDur, Opacity: true, Pose: true}),
+		s.Enter(s.Opacity(0), s.Y(6), s.Blur(blur)), s.Exit(s.Opacity(0), s.Y(-4)),
 	)).Group()
 	rowBox.Children(func() {
-		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(x.Subject + " " + x.Text).OnClick(func() {
-			mark(x.ID, true)
+		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(func() string {
+			cur := item.Get()
+			return cur.Subject + " " + cur.Text
+		}).OnClick(func() {
+			cur := item.Peek()
+			mark(cur.ID, true)
 			if p.OnOpen != nil {
-				y := x
+				y := cur.Item
 				y.Read = true
 				p.OnOpen(y)
 			}
 		}).Style(s.Of(
-			s.Grow(1), s.Padding(7, 8, 7, 4), s.Gap(9), s.Radius(t.RadiusSm),
-			s.Background(s.Transparent), s.Align(s.Center),
+			s.Grow(1), s.MinWidth(0), s.Padding(0), s.Gap(t.Space3), s.Background(s.Transparent), s.Align(s.Center),
 		)).Children(func() {
-			tile(t, x, studio)
-			ui.Column().Style(s.Of(s.Grow(1), s.Gap(1))).Children(func() {
-				ui.Row().Style(s.Of(s.Wrap(true), s.Gap(4))).Children(func() {
-					ui.Text(x.Subject).Style(tokens.Font(t, t.WeightSemibold)).Style(s.Of(s.FontSize(13.5), s.TextColor(t.FG)))
-					if x.Text != "" {
-						ui.Text(x.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.TextColor(t.FG2)))
-					}
+			tile(t, x.Item, studio)
+			ui.Column().Style(s.Of(s.Grow(1), s.MinWidth(0), s.Gap(0))).Children(func() {
+				ui.Row().Style(s.Of(s.Wrap(true), s.GapX(4), s.GapY(0))).Children(func() {
+					ui.Text(func() string { return item.Get().Subject }).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(13), s.FixedLineHeight(19), s.TextColor(t.FG),
+					))
+					ui.Show(func() bool { return item.Get().Text != "" }, func() {
+						ui.Text(func() string { return item.Get().Text }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+							s.FontSize(13), s.FixedLineHeight(19), s.TextColor(t.FG2),
+						))
+					})
 				})
-				ui.Text(x.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(11.5), s.TextColor(t.Muted)))
+				ui.Text(func() string { return item.Get().Time }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					s.FontSize(11.5), s.FixedLineHeight(15), s.TextColor(t.Muted), s.PaddingTop(2),
+				))
 			})
 		})
-		if x.Read {
-			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(p.MarkUnreadLabel).OnClick(func() { mark(x.ID, false) }).Style(s.Of(
-				s.Width(24), s.Height(24), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(s.Transparent), s.Hover(s.Background(t.Hover)),
-				s.Opacity(0), s.GroupHover(s.Opacity(1)), s.Focused(s.Opacity(1)),
-			)).Children(func() {
-				ui.Box().Style(s.Of(s.Width(9), s.Height(9), s.Radius(t.RadiusPill), s.BorderWidth(1.4), s.BorderColor(t.Muted)))
-			})
-		} else {
-			ui.Box().Style(s.Of(s.Width(24), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-				ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusPill), s.Background(t.AccentMark)))
-			})
+
+		// the unread dot and, on a read row, the hollow Mark as unread button
+		// that takes its place under the pointer or with focus in the row.
+		markerRadius := t.RadiusPill
+		if t.Style == tokens.Blueprint {
+			markerRadius = 0
 		}
+		showing := func() bool {
+			cur := item.Get()
+			if !cur.Read {
+				return false
+			}
+			for _, id := range pending.Get() {
+				if id == cur.ID {
+					return false
+				}
+			}
+			return true
+		}
+		ui.Box().Style(s.Of(s.Position(s.Relative), s.Width(7), s.Height(7), s.NoShrink(true))).Children(func() {
+			ui.Box().Style(s.Of(
+				s.Width(7), s.Height(7), s.Radius(markerRadius), s.Background(t.AccentMark),
+				ui.Animate(&ui.Transition{
+					Animation: ui.Animation{Duration: 300 * time.Millisecond, Ease: motion.Ease(t)},
+					Opacity:   true, Pose: true,
+				}),
+				s.Opacity(func() float32 {
+					if showing() {
+						return 0
+					}
+					return 1
+				}),
+				s.Pose(func() s.Transform {
+					if showing() {
+						return s.Transform{Scale: 0.01}
+					}
+					return s.Transform{Scale: 1}
+				}),
+			))
+			ui.Show(func() bool { return item.Get().Read }, func() {
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(p.MarkUnreadLabel).OnClick(func() {
+					mark(item.Peek().ID, false)
+				}).Style(s.Of(
+					s.Position(s.Absolute), s.Left(-8.5), s.Top(-8.5), s.Width(24), s.Height(24),
+					s.Radius(notifRadius(t)), s.Align(s.Center), s.Justify(s.Center),
+					s.Background(s.Transparent), s.Hover(s.Background(t.Hover)),
+					s.Opacity(0), s.GroupHover(s.Opacity(1)), s.GroupFocusWithin(s.Opacity(1)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Colors: true})),
+				)).Children(func() {
+					ui.Box().Style(s.Of(
+						s.Width(7), s.Height(7), s.Radius(markerRadius),
+						s.Shadow(s.BoxShadow{Inset: true, Spread: 1.5, Color: t.Muted}),
+					))
+				})
+			})
+		})
 	})
 }
 
 func tile(t tokens.Theme, x Item, studio bool) {
-	ui.Box().Style(s.Of(
-		s.Width(28), s.Height(28), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center),
-		s.FontSize(10.5),
-	)).Children(func() {
-		if x.AvatarInitials != "" {
-			bg, _ := lane1tokens.AvatarInk(x.AvatarColor)
-			tint := tokens.Mix(bg, t.Surface, 0.16)
-			ui.Box().Style(s.Of(s.Width(28), s.Height(28), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Background(tint), s.TextColor(bg))).Children(func() {
-				ui.Text(x.AvatarInitials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(10.5), s.TextColor(bg)))
-			})
-			return
+	if x.AvatarInitials != "" {
+		bg, ink := lane1tokens.AvatarInk(x.AvatarColor)
+		radius := t.RadiusPill
+		if t.Style == tokens.Blueprint {
+			radius = 0
 		}
-		bg, ink := toneColors(t, x.Tone)
-		ui.Box().Style(s.Of(s.Width(28), s.Height(28), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center), s.Background(bg), s.TextColor(ink))).Children(func() {
-			name := x.Icon
-			if name == "" {
-				name = "alert"
-			}
-			ui.Icon(statusIcon(name, studio)).Style(s.Width(14), s.Height(14))
+		ui.Box().Style(s.Of(
+			s.Width(30), s.Height(30), s.Radius(radius), s.Align(s.Center), s.Justify(s.Center),
+			s.Background(bg), s.TextColor(ink), s.NoShrink(true),
+		)).Children(func() {
+			ui.Text(x.AvatarInitials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11), s.TextColor(ink)))
 		})
+		return
+	}
+	bg, ink := toneColors(t, x.Tone)
+	ui.Box().Style(s.Of(
+		s.Width(30), s.Height(30), s.Radius(scaledRadius(t, 10)), s.Align(s.Center), s.Justify(s.Center),
+		s.Background(bg), s.TextColor(ink), s.NoShrink(true),
+	)).Children(func() {
+		name := x.Icon
+		if name == "" {
+			name = "bell"
+		}
+		ui.Icon(statusIcon(name, studio)).Style(s.Width(12), s.Height(12))
+	})
+}
+
+func emptyState(t tokens.Theme, p Props, studio bool) {
+	artRadius := scaledRadius(t, 10)
+	lineBg := t.Chip
+	if studio {
+		artRadius = t.RadiusCard - t.Space4
+	}
+	ui.Column().Style(s.Of(s.Align(s.Center), s.Gap(t.Space1), s.Padding(t.Space6, t.Space4, t.Space4, t.Space4))).Children(func() {
+		art := ui.Box().Style(s.Of(
+			s.Width(136), s.Height(70), s.MarginBottom(t.Space4), s.Radius(artRadius),
+			s.Background(t.Surface), s.Shadow(t.ShadowPops),
+		)).Group()
+		if t.Style == tokens.Blueprint {
+			art.Style(s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: t.Line}))
+		}
+		art.Children(func() {
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(14), s.Top(14), s.Width(10), s.Height(10), s.Radius(5),
+				s.Background(t.Chip),
+				s.Shadow(s.BoxShadow{Y: 16, Color: t.Chip}, s.BoxShadow{Y: 32, Color: t.Row}),
+			))
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(32), s.Top(16), s.Width(58), s.Height(6), s.Radius(3),
+				s.Background(lineBg),
+				s.Shadow(s.BoxShadow{Y: 16, Color: lineBg}, s.BoxShadow{Y: 32, Color: t.Row}),
+			))
+		})
+		ui.Text(p.EmptyLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+			s.FontSize(13.5), s.FixedLineHeight(18), s.TextColor(t.FG),
+		))
+		ui.Text(p.EmptyDetail).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+			s.FontSize(12.5), s.FixedLineHeight(19), s.TextColor(t.Muted), s.MaxWidth(290), s.Align(s.Center),
+		))
 	})
 }
 

@@ -101,6 +101,46 @@ func TestCommentsAgentActions(t *testing.T) {
 	}
 }
 
+func TestCommentsMentionKeyboard(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	value := ui.NewSignal("")
+	tt := ui.NewTester(func() {
+		New(th, Props{
+			Title:    "Pricing, frame 2",
+			Comments: []Comment{{ID: "c1", Author: Maya, Text: "The secondary button feels too faint next to the CTA.", Time: "2h"}},
+			People:   []Person{Agent, Maya, Jon},
+			Live:     &Live{Value: value},
+		})
+	}, 560, 420)
+	if err := tt.Focus("Reply"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Type("@")
+	if !tt.HasText("Design agent") || !tt.HasText("Maya Kim") {
+		t.Fatalf("mention list did not open: %q", tt.Texts())
+	}
+	// Escape puts the list away until the text changes again.
+	tt.Key(0, ui.KeyEscape)
+	if tt.HasText("Design agent") {
+		t.Fatalf("mention list stayed open after Escape: %q", tt.Texts())
+	}
+	tt.Type("m")
+	if err := tt.Focus("Reply"); err != nil {
+		t.Fatal(err)
+	}
+	// The first match is picked with Enter.
+	if !tt.HasText("Maya Kim") {
+		t.Fatalf("mention list did not reopen: %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeyEnter)
+	if got := value.Get(); !strings.HasPrefix(got, "@maya ") {
+		t.Fatalf("Enter pick = %q", got)
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
+	}
+}
+
 func TestCommentsThemes(t *testing.T) {
 	for _, style := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {

@@ -8,6 +8,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -301,7 +302,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		ui.Row().Style(s.Of(s.Align(s.Center), s.Justify(s.SpaceBetween))).Children(func() {
 			ui.Text(func() string { return titleOf() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
 			chip := ui.Row().Style(s.Of(s.Height(20), s.Padding(0, 7), s.Gap(5), s.Align(s.Center), s.Radius(tagRadius(t)), s.NoShrink(true),
-				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true}))))
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 300 * time.Millisecond, Ease: motion.Ease(t)}, Colors: true})))
 			chip.Style(s.Dynamic(func() s.Attr {
 				bg, fg, _ := tagColors(t, statusOf())
 				return s.Of(s.Background(bg), s.TextColor(fg))
@@ -318,7 +319,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return s.Background(dot)
 					}),
 				))
-				ui.Text(statusLabelOf(p, statusOf, capAtOf, t.Style == tokens.Blueprint)).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(11.5))
+				ui.Text(statusLabelOf(p, statusOf, capAtOf, t.Style == tokens.Blueprint)).
+					Style(tokens.Font(t, t.WeightMedium)).
+					ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).
+					Style(s.FontSize(11.5))
 			})
 		})
 
@@ -341,8 +345,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 		track := ui.Box().Style(trackStyle).Role(ui.RoleMeter).Label(func() string { return titleOf() })
 		track.Range(0, p.Budget, usedOf)
 		track.Children(func() {
-			ui.Box().Style(s.Of(
+			fillStyle := s.Of(
 				s.Height(s.Fill), s.Radius(t.RadiusXs),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 400 * time.Millisecond, Ease: motion.Ease(t)}, Colors: true}),
 				s.Dynamic(func() s.Attr {
 					bg := t.AccentMark
 					if statusOf() == Paused {
@@ -350,8 +355,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 					}
 					return s.Of(s.Width(s.Percent(clamp(usedOf()/budgetOf()*100))), s.Background(bg))
 				}),
-			))
+			)
+			if t.Style == tokens.Studio {
+				fillStyle = s.Of(fillStyle, s.Radius(t.RadiusTiny))
+			}
+			ui.Box().Style(fillStyle)
 			capStyle := s.Of(
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 300 * time.Millisecond, Ease: motion.Ease(t)}, Opacity: true}),
 				s.Position(s.Absolute), s.Top(-5), s.Bottom(-5), s.Width(2), s.Radius(1),
 				s.Background(t.FG2),
 				s.Dynamic(func() s.Attr {
@@ -468,7 +478,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 			btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(actionLabelOf(p, statusOf)).Style(btnStyle)
 			btn.Children(func() {
-				ui.Text(actionLabelOf(p, statusOf)).Style(tokens.Font(t, t.WeightMedium))
+				ui.Text(actionLabelOf(p, statusOf)).Style(tokens.Font(t, t.WeightMedium)).
+					ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")})
 			})
 			btn.Style(s.Dynamic(func() s.Attr {
 				line := statusOf() == Running || statusOf() == Stopped

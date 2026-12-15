@@ -70,7 +70,10 @@ type Props struct {
 	OnRate          func(int, Rating)
 	OnReason        func(int, string)
 	OnReadingChange func(ReadingState)
-	Live            *Live
+	// Settled skips the first word entrance for offscreen static baselines;
+	// interactive and motion views leave it false.
+	Settled bool
+	Live    *Live
 }
 
 var defaultReasons = []string{"Wrong numbers", "Too long", "Not our tone", "Missed the brief"}
@@ -231,10 +234,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 				if pos > 0 {
 					lit = int(pos / p.SecondsPerWord)
 				}
-				answerWords(t, version, func() int { return lit })
+				answerWords(t, version, func() int { return lit }, streamingOf, p.Settled)
 			})
 		})
-		row := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.Align(s.Center), s.Wrap(true)))
+		row := ui.Row().Style(s.Of(s.Width(s.Fill), s.GapY(8), s.GapX(12), s.Align(s.Center), s.Wrap(true)))
 		row.Children(func() {
 			toolbar(t, p, at, goTo, version, versionsOf, wordsOf, positionSig, readingSig, total,
 				streamingOf, busyPeek, peekVersion, copied, spin, ratingSig, asked)
@@ -263,7 +266,7 @@ func toolbar(t tokens.Theme, p Props, at func() int, goTo func(int), version fun
 
 	bar := ui.Row().Style(s.Of(
 		s.Gap(1), s.Padding(3), s.Radius(t.RadiusPill),
-		s.Background(t.Surface), t.ShadowAttr(), s.Align(s.Center),
+		s.Background(t.Surface), cardShadow(t), s.Align(s.Center),
 	))
 	bar.Children(func() {
 		cp := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(func() string {
@@ -317,7 +320,7 @@ func toolbar(t tokens.Theme, p Props, at func() int, goTo func(int), version fun
 		ui.Show(func() bool { return len(versionsOf()) > 1 }, func() {
 			pg := ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(0)))
 			pg.Children(func() {
-				lane2.IconButton(t, "chev-l", "Previous version", 12, s.Disabled(s.TextColor(t.Disabled), s.Background(s.Transparent))).
+				lane2.IconButton(t, "chev-l", "Previous version", 16, s.Disabled(s.TextColor(t.Disabled), s.Background(s.Transparent))).
 					Disabled(func() bool { return at() == 0 || streaming() }).
 					OnClick(func() { goTo(peekVersion() - 1) })
 				ui.Text(func() string { return lane2.Itoa(at()+1) + " / " + lane2.Itoa(len(versionsOf())) }).
@@ -325,7 +328,7 @@ func toolbar(t tokens.Theme, p Props, at func() int, goTo func(int), version fun
 					s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted),
 					s.Width(32), s.Align(s.Center),
 				))
-				lane2.IconButton(t, "chev-r", "Next version", 12, s.Disabled(s.TextColor(t.Disabled), s.Background(s.Transparent))).
+				lane2.IconButton(t, "chev-r", "Next version", 16, s.Disabled(s.TextColor(t.Disabled), s.Background(s.Transparent))).
 					Disabled(func() bool { return at() == len(versionsOf())-1 || streaming() }).
 					OnClick(func() { goTo(peekVersion() + 1) })
 			})
@@ -373,7 +376,10 @@ func thumb(t tokens.Theme, icon, label string, rating Rating, at func() int,
 			return s.Transparent
 		}
 		if t.Style == tokens.Studio {
-			return t.Row
+			if t.Mode == tokens.Dark {
+				return alpha(t.FG, 0.12)
+			}
+			return alpha(t.FG, 0.065)
 		}
 		if rating == RatingUp {
 			return t.OKBg
@@ -406,7 +412,19 @@ func thumb(t tokens.Theme, icon, label string, rating Rating, at func() int,
 		}
 	})
 	b.Children(func() {
-		ui.Icon(lane2.Icon(icon, t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
+		ui.Icon(lane2.Icon(icon, t.Style == tokens.Studio)).Style(s.Of(
+			ui.Animate(&ui.Transition{
+				Animation: ui.Animation{Duration: motion.Animation(t, "in").Duration * 14 / 10, Ease: popEase()},
+				Pose:      true,
+			}),
+			s.Width(16), s.Height(16),
+			s.Dynamic(func() s.Attr {
+				if pressed() && t.Style != tokens.Studio {
+					return s.Rotate(-8)
+				}
+				return s.Attr{}
+			}),
+		))
 	})
 }
 
@@ -473,12 +491,16 @@ func readControl(t tokens.Theme, p Props, wordsOf func() []string,
 			}).Style(s.Width(12), s.Height(12))
 		})
 		ui.Show(func() bool { return readingSig.Get() != ReadingIdle }, func() {
-			ui.Box().Style(s.Of(s.Width(56), s.Height(3), s.Radius(t.RadiusTiny), s.Background(alpha(t.FG2, 0.22)), s.Margin(0, 0, 0, 8))).Children(func() {
+			barW := float32(56)
+			if t.Style == tokens.Studio {
+				barW = 40
+			}
+			ui.Box().Style(s.Of(s.Width(barW), s.Height(3), s.Radius(t.RadiusTiny), s.Background(alpha(t.FG2, 0.22)), s.Margin(0, 0, 0, 8))).Children(func() {
 				ui.Box().Style(s.Dynamic(func() s.Attr {
 					n := len(wordsOf())
 					w := float32(0)
 					if n > 0 {
-						w = 56 * positionSig.Get() / (float32(n) * p.SecondsPerWord)
+						w = barW * positionSig.Get() / (float32(n) * p.SecondsPerWord)
 					}
 					return s.Of(s.Width(w), s.Height(3), s.Radius(t.RadiusTiny), s.Background(t.FG2))
 				}))
@@ -572,44 +594,77 @@ func statusLine(t tokens.Theme, status func() string, tone func() string, stream
 
 // answerWords draws the changed phrase (answer-action-bar.css:22) and the
 // word the reading clock is on (:23, :79).
-func answerWords(t tokens.Theme, version func() Version, litOf func() int) {
+func answerWords(t tokens.Theme, version func() Version, litOf func() int, streaming func() bool, settled bool) {
 	row := ui.Row().Style(s.Of(s.Wrap(true), s.Gap(0), s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG)))
 	row.Children(func() {
 		v := version()
 		words := lane2.SplitWords(v.Text)
 		lit := litOf()
+		from, to := -1, -1
+		if v.Changed != "" {
+			if i := strings.Index(v.Text, v.Changed); i >= 0 {
+				from, to = i, i+len(v.Changed)
+			}
+		}
+		pos := 0
 		for i, w := range words {
-			shown := w
-			if i > 0 {
-				shown = " " + w
+			at := strings.Index(v.Text[pos:], w)
+			if at < 0 {
+				at = 0
 			}
-			word := ui.Text(shown).Style(tokens.Font(t, t.WeightRegular))
-			changed := v.Changed != "" && strings.Contains(" "+v.Changed+" ", " "+w+" ")
+			at += pos
+			pos = at + len(w)
+			changed := from >= 0 && at < to && at+len(w) > from
 			reading := i == lit
-			if changed || reading {
-				word.Style(s.Of(
-					s.Background(func() s.Color {
-						if reading {
-							if t.Style == tokens.Studio {
-								return t.Press
-							}
-							return t.AccentBG
-						}
-						return lane2.Highlight(t)
-					}),
-					s.TextColor(func() s.Color {
-						if reading {
-							if t.Style == tokens.Studio {
-								return t.FG
-							}
-							return t.AccentFG
-						}
-						return t.FG
-					}),
+			group := ui.Row().Style(s.Of(s.NoWrap(true), s.Align(s.Center)))
+			group.Children(func() {
+				word := ui.Text(w).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG),
 				))
-			}
+				if changed || reading {
+					word.Style(s.Of(
+						s.Background(func() s.Color {
+							if reading {
+								if t.Style == tokens.Studio {
+									return t.Press
+								}
+								return t.AccentBG
+							}
+							return lane2.Highlight(t)
+						}),
+						s.TextColor(func() s.Color {
+							if reading {
+								if t.Style == tokens.Studio {
+									return t.FG
+								}
+								return t.AccentFG
+							}
+							return t.FG
+						}),
+					))
+				}
+				if !settled {
+					word.Style(s.Of(s.Enter(s.Opacity(0), s.Blur(4))))
+					a := motion.Animation(t, "base")
+					a.Duration = 420 * time.Millisecond
+					if !streaming() {
+						a.Delay = time.Duration(i) * 10 * time.Millisecond
+					}
+					word.Style(ui.Animate(&ui.Transition{
+						Animation: a, Opacity: true, Pose: true,
+					}))
+				}
+				if i < len(words)-1 {
+					space := ui.Box().Style(s.Of(s.Width(3.6), s.Height(17)))
+					if changed {
+						space.Style(s.Background(lane2.Highlight(t)))
+					}
+				}
+			})
 		}
 	})
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func popEase() ui.Easing { return ui.CubicBezier(0.34, 1.3, 0.64, 1) }

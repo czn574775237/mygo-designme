@@ -26,8 +26,8 @@ reasoningtrail.New(th, reasoningtrail.Props{
 | `Plan`, `Notes`, `Sources`, `Edits` | slices | The four views. A view with nothing yet says "No notes yet" etc. |
 | `View`, `DefaultView`, `OnViewChange` | `View` / `func(View)` | Selects `ViewPlan`, `ViewNotes`, `ViewSources` or `ViewEdits`. |
 | `Open`, `DefaultOpen`, `OnOpenChange` | `bool` / `func(bool)` | Header fold. Upstream's default is open. |
-| `Bare` | `bool` | Flat in a thread; Studio always draws a card. |
-| `Settled` | `bool` | Removes entrance animations for static baselines. |
+| `Panel` | `bool` | Draws its own card in Soft and Blueprint. The trail is flat in a thread by default; Studio always draws its card. |
+| `Settled` | `bool` | Accepted for API compatibility; MyGo suppresses entrances on the first frame so static renders already settle. |
 | `Live` | `*Live` | Signals for running, seconds, plan, notes, sources, edits, view and open. |
 
 `New` runs once; signals drive later changes. Enter/Space toggle the header,
@@ -35,9 +35,9 @@ and `aria-expanded` follows the open signal.
 
 ## Motion
 
-The header chevron turns 90° over 400ms. Rows enter 50ms apart; in Studio a
-step that just finished draws its tick (300ms, 140ms delay), fills the rail
-into the next step (440ms, 200ms delay) and turns that step's ring (300ms,
-500ms delay). Switching views rebuilds the body with the same entrance.
+The header chevron turns 90° over 400ms and the body folds with a height and
+opacity transition (`--dm-t`). Rows enter 50ms apart; in Studio a step's disc
+settles in and its rail fill scales down into the next step (440ms, 200ms
+delay). Switching views rebuilds the body with the same row entrance.
 See [`../../motion-parity.md`](../../motion-parity.md#reasoning-trail) and
 [`parity.md`](parity.md#motion-proof).

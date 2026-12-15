@@ -108,7 +108,7 @@ func TestTraceViewSixThemes(t *testing.T) {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 760, 900)
-			now, tokens := demoMoment(th)
+			now, tokens := .37, 656
 			for _, want := range []string{
 				"Pricing research", "Running · 1 span",
 				fmt.Sprintf("%d tokens", tokens), sec(now), "Plan the steps", sec(now - .04),

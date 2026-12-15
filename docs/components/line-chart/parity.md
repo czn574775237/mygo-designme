@@ -1,8 +1,9 @@
 # line-chart parity
 
-Upstream: `components/line-chart.md`, `components/line-chart.html`, and
-`packages/react/src/components/line-chart/{LineChart.tsx,line-chart.css}` in
-`bydesignme/designme-dev`.
+Upstream/Solid 2 template:
+`packages/react/src/components/line-chart/{LineChart.tsx,line-chart.css}`
+and `web/src/components/line-chart/{LineChart.tsx,line-chart.css,Demo.tsx}`
+in `bydesignme/designme-dev`.
 
 ## Matched anchors
 
@@ -13,37 +14,39 @@ Upstream: `components/line-chart.md`, `components/line-chart.html`, and
 - Demo numbers: the same seeded wobble (`sin(seed*91.7+i*12.9898)*43758.5453`),
   the same per-range bases, scale factors and project sizes, and the month's
   own weekday shape.
-- Layout: 440px panel, 16px padding, 162px plot, 360px plot width, 36px
-  value column, 12px column gap, a hairline under the head, values on the
-  left.
-- Drawing: sharp polyline segments, the accent line, a fading area beneath it,
-  an open square at `Now`, a dotted projection to the end, a dotted comparison
+- Layout: 440px panel, 16px padding and gap, 168px plot, 360px plot width,
+  36px value column with -8px overflow margins, 12px column gap, a hairline
+  under the head, values on the left; Studio draws the head and legend on
+  off-white 16px strips that follow the card's corners (legend cells 28px
+  pills, pressed uses the row fill).
+- Drawing: sharp polyline segments, the accent line, vertical-gradient fills
+  under the main and projected areas (SVG `linearGradient`, 20/10% light,
+  30/15% dark, Studio dark 16/8%), a 12px open ring at `Now` with a centre dot
+  (square in Blueprint), a dotted projection to the end, a dotted comparison
   in the chart palette's second colour, and dashed gridlines chosen about
   40px apart.
+- Legend: 26px toggles on the content edge, pressed text FG and unpressed
+  muted, dotted swatches for projected/compare, 4px gaps.
 - Scale: a 1/2/2.5/5/10 step that gives three to four bands above zero with
   the top 4% over the highest value.
 - Interaction: range switch, project menu, legend toggles with the
   one-line-always-on rule, pointer readout, and arrow-key/Home/End/Escape
-  reading. The plot is a labelled focusable group.
-- The projection carries the value at `Now` along the comparison's shape when
-  the view does not pass its own values.
+  reading. The plot is a labelled focusable group; the readout and project
+  menu animate their pose/opacity.
+- Studio's project mark uses the ink tile with on-ink letter; other styles use
+  the measured chart avatar anchors (`#126fe6`, `#834ff5`, `#27cf86`).
 
 ## Honest gaps
 
 - **Line draw-in** is omitted. Upstream draws the lines from the left on
-  mount and after each pick; native renders immediately so screenshots
+  mount and after each pick; native renders immediately so static captures
   settle.
-- **Fills** are flat translucent accents instead of the upstream vertical
-  gradient (mygo's SVG parser does not paint gradients). They are kept very
-  pale, 5% for the main area and 3% for the projection, so the pixels under
-  the line stay near white as upstream's gradient does.
 - **Picker menu** opens inline under the head rather than as a floating
   popover. It is a labelled menu of full-width options, not a positioned
   overlay.
 - **Comparison colour** is a measured anchor: `#7c4dff` light and `#9b7bff`
   dark from upstream `--dm-c2`; the theme tokens do not expose the chart
-  palette. The picker marks use upstream's avatar anchors: `#126fe6`,
-  `#834ff5` and `#27cf86`.
+  palette.
 - **Axis `Now`** is accent text under the latest point (or under the read
   point); neighbouring tick labels are not hidden, so they can meet on
   narrow ranges.

@@ -108,3 +108,30 @@ property-for-property match.
 
 - Outside Studio the finished header mark is a 1.5px green outline ring with
   the check, with transparent fill; Studio keeps the filled green disc.
+
+## Solid 2 calibration
+
+Read against Solid 2 `web/src/components/thinking/{Thinking.tsx,thinking.css,Demo.tsx}`.
+
+- Non-Studio finished header mark is the upstream `ok` circle-check glyph (14px)
+  in `--dm-ok`, not a hand-drawn ring; running uses the four-dot `Think` mark
+  turning 180° over 1.6s. Studio keeps the filled 16px `--dm-ok-mark` disc and
+  draws its 10px tick at stroke 3.2.
+- Header geometry: non-Studio `width: calc(100% + 16px)` with `-8px` side
+  margin, 6/8 padding and `10px * --dm-rk` radius; hover/press is a 6px halo
+  around the chevron, not a row fill. Studio header keeps 16px padding, a
+  20px line-height, 2px mark top offset and 3px chevron top offset.
+- Studio list has its hairline on top (`border-top`), steps use 5px vertical
+  padding, labels/time 19px line-height and results 17px. Result words fade/rise
+  at 300ms Blueprint, 420ms Soft, 560ms Studio (no blur in Studio).
+- Connectors follow upstream: 1.5px at left 8.25, top 29, bottom −5 (Studio
+  1px at 7.5, top 26.5, bottom −2.5 in `--dm-line-strong`; Blueprint 1px dashed
+  rail at 8.5 with solid `--dm-ok` done segment). The done overlay grows from
+  the top with a scaleY enter.
+- Fold/unfold now uses MyGo `Collapse` height + opacity over `--dm-t`, matching
+  `.dm-fold`; static shots stay settled.
+
+Remaining gaps: `resultTip` tooltip on results, the grid-row reveal of the
+result container when a result first appears, exact CSS ring-spinner geometry
+in Studio (mygo `ui.Spinner`), and residual ~0.6–1.1% soft/studio pixel
+difference from font rasterization and the reference's captured word reveal.

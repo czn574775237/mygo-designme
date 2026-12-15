@@ -24,13 +24,27 @@ details, `Agent decides`, and the demo's `Starting the redesign`.
 
 ## Honest gaps
 
-- The card's measured grow/shrink and the question's leave/enter pieces are not
-  reproduced; `ui.Dynamic` swaps the question and summary directly. The root
-  has a height/colour transition only.
-- The shimmer on the starting line is a static thinking-dots mark; there is no
-  moving highlight band.
+- The card grows/shrinks through its height transition; the question body and
+  summary enter/leave with the x±12 slide, but the per-piece stagger is omitted.
+- The shimmer on the starting line is still a static thinking-dots mark; there is
+  no moving highlight band.
 - Double-clicking an option to continue is not ported. Keyboard picking,
   Enter to continue and `Skipped` are.
 - The hidden `All questions answered` announcement is omitted; the summary
   rows are ordinary text.
 - `Skipped` is `-1` in Go rather than upstream's `null`.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/decision-prompt/{DecisionPrompt.tsx,decision-prompt.css,Demo.tsx}`.
+Question/option body now enters from x=12 and exits to x=-12 over the in/out
+transitions (exit 120ms, matching the fast leave); summary rises in the same
+way at completion; progress dots animate width (16px current vs 6px) and
+colour/opacity over the base transition. The card keeps its height transition
+for grow/shrink.
+
+Remaining gaps: the shimmer band on the “Starting the redesign” line is still
+the static three-dot think mark; the per-piece 20ms staggered question/option
+entrance, the 50ms summary-row stagger, double-click-to-continue, and the
+hidden all-questions-answered announcement are not ported. `Skipped` remains
+`-1` rather than `null`.

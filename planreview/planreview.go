@@ -179,10 +179,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.Icon(lane1icons.Get("think4", studio)).Style(s.Width(14), s.Height(14))
 			})
 			ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
+				titleLH, statusLH := float32(20.25), float32(18.75)
+				if studio {
+					titleLH, statusLH = 20, 18
+				}
 				// .dm-plx-ht b: CSS line 13, 500 / 13.5px.
-				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13.5), s.TextColor(t.FG))
+				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13.5), s.FixedLineHeight(titleLH), s.TextColor(t.FG))
 				// .dm-plx-st: CSS line 14, 12.5px / muted.
-				ui.Text(statusOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
+				ui.Text(statusOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.FixedLineHeight(statusLH), s.TextColor(t.Muted))
 			})
 			if p.Meta != "" {
 				// .dm-plx-tm: CSS line 33, 12px / muted.
@@ -234,25 +238,31 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 		s.Hover(s.Background(t.Row)), ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true, Opacity: true})),
 		s.Enter(s.Opacity(0)))
 	if studio {
-		stRow = s.Of(s.Width(s.Fill), s.Align(s.Start), s.Gap(t.Space3), s.Padding(7, t.Space2), s.Radius(7*t.RK), s.FontSize(13), s.Hover(s.Background(t.Row)))
+		stRow = s.Of(s.Width(s.Fill), s.Align(s.Start), s.Gap(t.Space3), s.Padding(7, t.Space2), s.Radius(7*1.4), s.FontSize(13), s.Hover(s.Background(t.Row)))
 	}
 	if st.Skipped {
 		stRow = s.Of(stRow, s.Opacity(0.45))
 	}
 	ui.Row().Style(stRow).Children(func() {
-		// .dm-plx-s .dm-n (CSS line 21; Studio :78-83): a 20px circular badge
-		// with a visible neutral fill and hairline ring in every style.
-		marker := s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
-			s.Background(t.Chip), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)),
-			s.TextColor(t.Muted), s.FontSize(11))
+		// .dm-plx-s .dm-n: a 20px chip circle with 6px side margins inside
+		// the shared 32px column (Studio draws a hairline ring instead).
+		marker := s.Of(
+			s.Width(20), s.Height(20), s.Margin(1, 6, 0, 6), s.Radius(10),
+			s.Align(s.Center), s.Justify(s.Center),
+			s.Background(t.Chip), s.TextColor(t.Muted), s.FontSize(11),
+		)
 		if studio {
-			marker = s.Of(s.Width(20), s.Height(20), s.Radius(10), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(t.Chip), s.TextColor(t.FG), s.BorderWidth(1), s.BorderColor(alpha(t.LineStrong, 0.5)))
+			marker = s.Of(
+				s.Width(20), s.Height(20), s.Margin(1, 6, 0, 6), s.Radius(10),
+				s.Align(s.Center), s.Justify(s.Center),
+				s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.LineStrong, 0.5), Inset: true}),
+				s.TextColor(t.Muted), s.FontSize(11),
+			)
 		}
 		switch st.State {
 		case Run:
 			if studio {
-				marker = s.Of(marker, s.TextColor(t.FG), s.BorderWidth(0)) // CSS :80
+				marker = s.Of(marker, s.TextColor(t.FG), s.Shadow(s.BoxShadow{Color: s.Transparent}))
 			} else {
 				marker = s.Of(marker, s.Background(t.AccentBG), s.TextColor(t.AccentFG))
 			}
@@ -260,7 +270,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			col := t.Warn
 			if studio {
 				col = t.WarnMark
-				marker = s.Of(marker, s.TextColor(col), s.BorderColor(col)) // CSS :82
+				marker = s.Of(marker, s.TextColor(col), s.Shadow(s.BoxShadow{Spread: 1.5, Color: col, Inset: true}))
 			} else {
 				marker = s.Of(marker, s.Background(t.WarnBg), s.TextColor(col))
 			}
@@ -268,7 +278,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			col := t.OK
 			if studio {
 				col = t.OKMark
-				marker = s.Of(marker, s.Background(t.Surface), s.TextColor(col), s.BorderColor(col)) // CSS :83
+				marker = s.Of(marker, s.Background(t.Surface), s.TextColor(col), s.Shadow(s.BoxShadow{Spread: 1.5, Color: col, Inset: true}))
 			} else {
 				marker = s.Of(marker, s.Background(t.Chip), s.TextColor(col))
 			}
@@ -276,7 +286,11 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 		ui.Box().Style(marker).Children(func() {
 			switch st.State {
 			case Run:
-				ui.Spinner().Style(s.Width(10), s.Height(10))
+				size := float32(10)
+				if studio {
+					size = 20
+				}
+				ui.Spinner().Style(s.Width(size), s.Height(size))
 			case Retry:
 				ui.Icon(glyphs.Get("clock", studio)).Style(s.Width(11), s.Height(11))
 			case Done:
@@ -299,12 +313,12 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 					})
 				})
 				input.Label("Step " + num)
-				input.Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG), s.FixedLineHeight(20), s.Background(s.Transparent), s.MaxLines(1)))
+				input.Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG), s.FixedLineHeight(20), s.Height(20), s.Padding(1, 3), s.MarginX(-3), s.Background(s.Transparent), s.MaxLines(1)))
 				if st.Skipped {
 					input.Style(s.Strikethrough(true))
 				}
 			}, func() {
-				txt := ui.Text(st.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG), s.FixedLineHeight(20))
+				txt := ui.Text(st.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG), s.FixedLineHeight(20), s.Padding(1, 3), s.MarginX(-3))
 				if st.Skipped {
 					txt.Style(s.Strikethrough(true))
 				}
@@ -333,7 +347,7 @@ func step(t tokens.Theme, p Props, st Step, studio bool, n *int, editorFor func(
 			}
 			ui.ButtonBase().Label(label).OnClick(func() {
 				update(st.ID, func(dst *Step) { dst.Skipped = !dst.Skipped })
-			}).Style(s.Of(s.Width(24), s.Height(24), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.RadiusPill), s.TextColor(t.FG2), s.Opacity(0), s.Hover(s.Opacity(1)), s.Focused(s.Opacity(1)), s.Hover(s.Background(t.Row)))).Children(func() {
+			}).Style(s.Of(s.Width(24), s.Height(24), s.MarginY(-1.25), s.Align(s.Center), s.Justify(s.Center), s.Radius(radius(t, t.RadiusPill)), s.TextColor(t.FG2), s.Opacity(0), s.Hover(s.Opacity(1)), s.Focused(s.Opacity(1)), s.Hover(s.Background(t.Row)))).Children(func() {
 				icon := "x"
 				if st.Skipped {
 					icon = "refresh"
@@ -352,7 +366,7 @@ func phaseOf(p Props) Phase {
 }
 
 func footer(t tokens.Theme, p Props, studio bool, phaseOf func() Phase) {
-	foot := ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.End), s.Gap(6), s.PaddingTop(t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5))))
+	foot := ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.End), s.Gap(6), s.MarginTop(6), s.PaddingTop(t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5))))
 	if studio && !p.Bare {
 		foot.Style(s.Of(s.Margin(6, -t.Space4, 0, -t.Space4), s.Padding(16, t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line), s.Background(lane1tokens.Strip(t))))
 	}
@@ -413,3 +427,10 @@ func footer(t tokens.Theme, p Props, studio bool, phaseOf func() Phase) {
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func radius(t tokens.Theme, base float32) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return base
+}

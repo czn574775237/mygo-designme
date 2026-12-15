@@ -224,13 +224,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	studio := t.Style == tokens.Studio
 	card := s.Of(
-		t.CardStyle(), s.Width(440), s.FontSize(13), s.Font(t.Sans),
+		cardStyle(t), s.Width(440), s.FontSize(13), s.Font(t.Sans),
 		s.TextColor(t.FG), s.Padding(t.Space4), s.Gap(0),
 	)
 	if studio {
 		card = s.Of(
-			t.CardStyle(), s.Width(440), s.FontSize(13), s.Font(t.Sans),
-			s.TextColor(t.FG), s.Padding(0), s.Gap(0), s.Overflow(s.Clip),
+			cardStyle(t), s.Width(440), s.FontSize(13), s.Font(t.Sans),
+			s.TextColor(t.FG), s.Padding(0), s.Gap(0),
 		)
 	}
 	root := ui.Column().Style(card)
@@ -246,7 +246,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	headTile := s.Of(
 		s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
-		s.Radius(8*t.RK), s.Background(t.Chip), s.TextColor(t.FG2),
+		s.Radius(t.RadiusSm), s.Background(t.Chip), s.TextColor(t.FG2),
 	)
 	if studio {
 		headTile = s.Of(
@@ -259,14 +259,14 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root.Children(func() {
 		ui.Row().Style(headStyle).Children(func() {
 			ui.Box().Style(headTile).Children(func() {
-				ui.Icon(localIcon("clock", studio)).Style(s.Width(16), s.Height(16))
+				ui.Icon(localIcon("clock", studio)).Style(s.Width(12), s.Height(12))
 			})
 			ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
 				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
 					s.FontSize(14), s.FixedLineHeight(20), s.TextColor(t.FG),
 				))
 				if p.Status != "" {
-					ui.Text(p.Status).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					ui.Text(p.Status).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
 						s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted),
 						s.MaxLines(1), s.NoWrap(true),
 					))
@@ -286,7 +286,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		if p.OnCreate != nil {
 			footStyle := s.Of(
-				s.Align(s.Center), s.Padding(10, 0, 0, 0),
+				s.Align(s.Center), s.Padding(10, 0, 0, 0), s.Margin(t.Space2, 0, -6, 0),
 				s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
 			)
 			if studio {
@@ -312,7 +312,7 @@ func addButton(t tokens.Theme, studio bool, open *ui.Signal[bool]) {
 	st := s.Of(
 		s.Height(32), s.Align(s.Center), s.Gap(t.Space3),
 		s.Padding(0, t.Space3, 0, 0), s.FontSize(13), s.TextColor(t.FG2),
-		s.Radius(8*t.RK), s.Cursor(s.CursorPointer),
+		s.Radius(t.RadiusSm), s.Cursor(s.CursorPointer),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
 	)
@@ -321,7 +321,7 @@ func addButton(t tokens.Theme, studio bool, open *ui.Signal[bool]) {
 		st = s.Of(
 			s.Height(28), s.Align(s.Center), s.Gap(6), s.Padding(0, 12, 0, 10),
 			s.FontSize(13), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
-			s.Radius(t.RadiusPill), s.Cursor(s.CursorPointer),
+			s.Radius(pill(t)), s.Cursor(s.CursorPointer),
 			ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
 				{Color: from, At: 0}, {Color: to, At: 1},
 			}, Angle: 180}),
@@ -335,8 +335,8 @@ func addButton(t tokens.Theme, studio bool, open *ui.Signal[bool]) {
 		if studio {
 			ui.Icon(localIcon("plus", true)).Style(s.Width(12), s.Height(12))
 		} else {
-			ui.Box().Style(s.Of(s.Width(28), s.Padding(0, 8))).Children(func() {
-				ui.Icon(localIcon("plus", false)).Style(s.Width(16), s.Height(16))
+			ui.Box().Style(s.Of(s.Width(28), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				ui.Icon(localIcon("plus", false)).Style(s.Width(12), s.Height(12))
 			})
 		}
 		ui.Text("New schedule").Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13))
@@ -352,7 +352,7 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 			tile := s.Of(
 				s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
 				s.NoShrink(true),
-				s.Radius(8*t.RK),
+				s.Radius(t.RadiusSm),
 				ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
 			)
 			bg, ink := lane1tokens.AvatarInk(r.Color)
@@ -375,8 +375,12 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 			if r.Brand != "" {
 				mark = "layers"
 			}
+			iconSize := float32(12)
+			if r.Brand != "" {
+				iconSize = 15
+			}
 			ui.Box().Style(tile).Children(func() {
-				ui.Icon(localIcon(mark, studio)).Style(s.Width(16), s.Height(16))
+				ui.Icon(localIcon(mark, studio)).Style(s.Width(iconSize), s.Height(iconSize))
 			})
 
 			ui.Column().Style(s.Of(s.Grow(1), s.Gap(0), s.MaxLines(1))).Children(func() {
@@ -392,7 +396,7 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 				if !on {
 					when = r.Schedule + " · Paused"
 				}
-				ui.Text(when).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+				ui.Text(when).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
 					s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted),
 					s.MaxLines(1), s.NoWrap(true),
 				))
@@ -411,10 +415,11 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 
 		if r.Result == Failed && r.Fix != "" {
 			ui.Row().Style(s.Of(s.Width(s.Fill), s.Padding(t.Space2, 0, 0, 40))).Children(func() {
+				fbg, ffg := lane1tokens.Primary(t)
 				fixStyle := s.Of(
-					s.Height(28), s.Align(s.Center), s.Gap(6), s.Padding(0, 12),
-					s.Radius(t.RadiusPill), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
-					s.Background(t.Accent), s.TextColor(t.OnAccent), s.Cursor(s.CursorPointer),
+					s.Height(28), s.Align(s.Center), s.Gap(6), s.Padding(0, 11),
+					s.Radius(pill(t)), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
+					s.Background(fbg), s.TextColor(ffg), s.Cursor(s.CursorPointer),
 				)
 				if t.Style == tokens.Blueprint {
 					fixStyle = s.Of(fixStyle, s.Radius(0))
@@ -430,7 +435,7 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 					p.OnFix(r.Key)
 				}).Style(fixStyle).Children(func() {
 					if r.Fixing {
-						ring(t, p.FrozenSpinner, t.OnAccent)
+						ring(t, p.FrozenSpinner, ffg)
 					}
 					ui.Text(label).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5))
 				})
@@ -441,19 +446,31 @@ func runRow(t tokens.Theme, r Run, p Props, studio bool, edit func(string, func(
 
 func resultLine(t tokens.Theme, r Run, frozen, studio bool) {
 	color := t.Muted
-	if r.Result == Failed {
+	align := s.Align(s.Center)
+	failed := r.Result == Failed
+	if failed {
 		color = t.Bad
+		align = s.Align(s.Start)
 	}
-	ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(5), s.FixedLineHeight(18))).Children(func() {
+	okColor := t.OKMark
+	if studio {
+		okColor = tokens.Mix(t.OKMark, t.OK, 0.2)
+	}
+	row := s.Of(s.Align(s.Center), s.Gap(5), s.FixedLineHeight(18))
+	if failed {
+		row = s.Of(s.Align(s.Start), s.Gap(5), s.MinHeight(18), s.FixedLineHeight(18))
+	}
+	_ = align
+	ui.Row().Style(row).Children(func() {
 		switch r.Result {
 		case Running:
 			ring(t, frozen, t.AccentMark)
 		case Passed:
-			ui.Icon(localIcon("ok", studio)).Style(s.Width(16), s.Height(16), s.TextColor(t.OKMark))
+			ui.Icon(localIcon("ok", studio)).Style(s.Width(12), s.Height(12), s.TextColor(okColor))
 		case Failed:
-			ui.Icon(localIcon("alert", studio)).Style(s.Width(16), s.Height(16), s.TextColor(t.BadMark))
+			ui.Icon(localIcon("alert", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.BadMark), s.Margin(3, 0, 0, 0))
 		}
-		ui.Text(resultText(r)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+		ui.Text(resultText(r)).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
 			s.FontSize(12), s.TextColor(color), s.MaxLines(2),
 		))
 	})
@@ -481,10 +498,11 @@ func resultText(r Run) string {
 func runNow(t tokens.Theme, r Run, on, running bool, fn func(string)) {
 	st := s.Of(
 		s.Height(28), s.Align(s.Center), s.Padding(0, t.Space2),
-		s.Radius(t.RadiusPill), s.FontSize(12.5), s.TextColor(t.FG2),
+		s.Radius(pill(t)), s.FontSize(12.5), s.TextColor(t.FG2),
 		s.Cursor(s.CursorPointer),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
+		s.Pressed(s.Background(t.Press)),
 	)
 	if t.Style == tokens.Blueprint {
 		st = s.Of(st, s.Radius(0))
@@ -495,7 +513,7 @@ func runNow(t tokens.Theme, r Run, on, running bool, fn func(string)) {
 	ui.ButtonBase().Label("Run " + r.Name + " now").Disabled(running || !on).OnClick(func() {
 		fn(r.Key)
 	}).Style(st).Children(func() {
-		ui.Text("Run now").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5))
+		ui.Text("Run now").Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5))
 	})
 }
 
@@ -512,23 +530,35 @@ func pauseSwitch(t tokens.Theme, r Run, on bool, onChange func(bool)) {
 		onChange(v)
 	})
 	el := ui.SwitchBase(state).Label(r.Name)
+	onBG := t.Accent
+	onKnob := t.OnAccent
+	checkShadow := s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: t.AccentMark})
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			onBG = s.Hex("#e0e0e0")
+		} else {
+			onBG = s.Hex("#0a0a0a")
+		}
+		onKnob = t.OnButton
+		checkShadow = s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: onBG}, s.BoxShadow{Inset: true, Y: 2, Blur: 4, Spread: -1, Color: s.RGBA(0, 0, 0, 0.3)})
+	}
 	el.Style(s.Of(
-		s.Width(30), s.Height(18), s.Radius(9*t.RK), s.NoShrink(true),
+		s.Width(30), s.Height(18), s.Radius(pill(t)), s.NoShrink(true),
 		s.Position(s.Relative), s.Cursor(s.CursorPointer),
-		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Shadow: true})),
 	)).Style(s.Dynamic(func() s.Attr {
 		if state.Get() {
-			return s.Background(t.Accent)
+			return s.Of(s.Background(onBG), checkShadow)
 		}
 		return s.Background(tokens.Mix(t.Muted, t.Surface, 0.8))
 	})).Children(func() {
 		ui.Box().Style(s.Of(
 			s.Position(s.Absolute), s.Top(2), s.Width(14), s.Height(14),
-			s.Radius(t.RadiusPill),
+			s.Radius(pill(t)),
 			ui.Animate(motion.Transition(t, "fast", ui.Transition{Position: true, Colors: true})),
 			s.Dynamic(func() s.Attr {
 				if state.Get() {
-					return s.Of(s.Left(14), s.Background(t.OnAccent))
+					return s.Of(s.Left(14), s.Background(onKnob))
 				}
 				return s.Of(s.Left(2), s.Background(s.RGB(255, 255, 255)))
 			}),
@@ -550,6 +580,11 @@ func newSchedule(t tokens.Theme, p Props, studio bool, task, repeat *ui.Signal[s
 			s.Radius(t.RadiusCard), s.Shadow(t.ShadowPops),
 		)
 	}
+	panel = s.Of(panel,
+		ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
+		s.Enter(s.Opacity(0), s.Y(-4)),
+		s.Exit(s.Opacity(0), s.Y(-4)),
+	)
 	bottom := float32(0)
 	if studio {
 		bottom = t.Space4
@@ -574,7 +609,7 @@ func newSchedule(t tokens.Theme, p Props, studio bool, task, repeat *ui.Signal[s
 					o := o
 					ui.ButtonBase().Label(o.label).OnClick(func() { repeat.Set(o.key) }).Style(s.Of(
 						s.Grow(1), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
-						s.Radius(8*t.RK), s.FontSize(12.5), s.Cursor(s.CursorPointer),
+						s.Radius(t.RadiusSm), s.FontSize(12.5), s.Cursor(s.CursorPointer),
 						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 						s.Dynamic(func() s.Attr {
 							if repeat.Get() == o.key {
@@ -615,7 +650,7 @@ func newSchedule(t tokens.Theme, p Props, studio bool, task, repeat *ui.Signal[s
 				))
 				create := s.Of(
 					s.Height(28), s.Padding(0, 12), s.Align(s.Center), s.Justify(s.Center),
-					s.Radius(t.RadiusPill), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
+					s.Radius(pill(t)), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
 					s.Cursor(s.CursorPointer),
 				)
 				ui.ButtonBase().Label("Create").Disabled(func() bool {
@@ -673,3 +708,35 @@ func ring(t tokens.Theme, frozen bool, color s.Color) {
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+func cardShadow(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Shadow(s.BoxShadow{Color: alpha(t.Line, 0.5)})
+	}
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.Shadow(
+				s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.1)},
+				s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+				s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+			)
+		}
+		return s.Shadow(
+			s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+		)
+	}
+	return t.ShadowAttr()
+}
+
+func cardStyle(t tokens.Theme) s.Attr {
+	return s.Of(s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t))
+}

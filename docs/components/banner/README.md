@@ -48,5 +48,7 @@ only.
 
 ## Motion
 
-Colours animate with the theme's slow token. The drawing is static in this
-port; see [`parity.md`](parity.md).
+Dismissing fades and lifts the card over 320ms before the Undo line enters;
+the drawing eases a small scale/rise under the pointer; colours animate with
+the theme's tokens. The drawing does not draw itself in line by line; see
+[`parity.md`](parity.md).

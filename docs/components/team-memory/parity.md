@@ -3,24 +3,30 @@
 ## Upstream source
 
 - Page: `components/team-memory.md` (behaviour, props, copy).
-- Settled markup: `components/team-memory.html`, the `DM.def('team-memory', …)` block.
-- React: `packages/react/src/components/team-memory/TeamMemory.tsx` and `team-memory.css` in the upstream checkout (`/tmp/designme-dev`).
+- Solid 2 template: `web/src/components/team-memory/{TeamMemory.tsx,team-memory.css,Demo.tsx}`.
+- React: `packages/react/src/components/team-memory/TeamMemory.tsx` and `team-memory.css` in `/tmp/designme-dev` (commit `4af23ba`).
 
 ## Matched anchors
 
-- Panel: 440x533 in the 1440x900 stage (183px top), 16px padding, a soft peach 32px header tile (`--dm-pp` / `--dm-pp-bg`), 14px/500 title, 13px body text; Soft/Blueprint card and Studio off-white header and footer strips.
-- Upstream demo copy is exact: the seven memories, their sources, "All", "Brand", "Process", "New", "Used", "Edited by you, just now", the activity "Used in 14 answers this week" and the `Forgot “…”` line.
-- Kind word in the kind's colour (`--dm-pl` / `--dm-pt`, light and dark values measured in `designme.css:38-39,83-84,97-98`), in the source's mark column.
-- 18px neutral monogram marks in the source column (16px icon marks), one-line titles with 53px rows and a 51px footer; New and Used tags on the accent tint; activity footer with a hairline in Soft/Blueprint and a strip in Studio.
+- Panel: 440x534 in the 1440x900 stage, 16px padding, flex gap 8px, card shadow (`--dm-shadow`, not the pop shadow), ombre header tile 28x28 (`--dm-pp-bg` / `--dm-pp`), 14px/500 title, 13px/1.5 body text.
+- Filter: underline tabs span the card edge to edge (`margin: 0 -16px`, 16px inner padding), 32px tall, hairline under them; the selected label is `t.FG` with a 2px foreground underline; Soft/Blueprint tabs sit on the card, Studio tabs sit on `--dm-strip` with a full `--dm-line` hairline.
+- List: rows reach 8px into the card padding (`margin: 0 -8px`, 424px row width), 8px padding, 12px gap, selected/rows radius `10 * rk-m`; 28x28 source tile on the content column (`margin-top: 1px`, Surface + 50% rail hairline, Studio hair), 15px brand stand-ins / 12px icons, 11.5px meta line; Edit and Forget are 24px buttons after the words (visible on hover), ending 6px outside the content edge.
+- Kind colours use the measured light/dark pairs; Upstream copy is exact: the seven memories, sources, "All", "Brand", "Process", "New", "Used", "Edited by you, just now", the activity line and the `Forgot “…”` line.
+- Footer: hairline above, 16px padding above, 4px margin-top; Studio is a 61px `--dm-strip` chest with 16px side padding and bottom corners, aligned on the card's columns.
 - Edit saves on Enter or focus leave; Forget leaves Undo in the row's place for 4s; Learning disables the actions and shows a spinner.
-- Filter tabs are transparent underline tabs with the selected label in the foreground colour and a 2px foreground bottom border (never the accent pill); rows are list items; Edit and Forget sit over the row and appear on hover, with names and tooltips.
+- Blueprint squares every corner and uses the ring-only card shadow; Studio uses the smaller card shadow (`--dm-shadow`) rather than the shared `ShadowPops` pop shadow.
+
+## Motion
+
+- Source tile/header/edit state colors transition on `--dm-t-fast`/`--dm-t-out`; the edit field fades in; edited memory text and source morph (`ContentTransition`); row actions transition opacity.
+- Used memories get the existing one-shot row highlight; Learning text shimmers unless `NoShimmer` is set.
 
 ## Honest gaps
 
-- Brand marks are neutral monogram tiles, never third-party artwork, so the source is read from its letter instead of Figma's or Slack's logo. `Icon` sources (`comment`, `edit`) use local glyphs.
-- The filter's staggered reflow, the row height grow and the panel's spring resize are not ported; the list updates immediately.
-- A used memory gets a one-shot background transition rather than upstream's inset-grey pulse and source lift. Blueprint's stepped pulse is not ported.
-- The activity line does not shimmer while `Activity.Live` is set; the learning text does, unless `NoShimmer` is set.
-- The Undo line disappears on its timer without the upstream 320ms leave animation.
-- The edit field does not explicitly place its caret at the end of the text the way upstream does.
-- A learning memory keeps its Edit and Forget buttons visible but disabled at low opacity; upstream hides them until learning finishes.
+- The brand marks are neutral monogram tiles, never third-party artwork, so the source reads from its initial instead of Figma's/Slack's logo. Icon sources use local glyphs.
+- The filter's staggered row entrance and layout reflow (rows gliding between positions), the row's height-grow entrance, and the panel's spring grow are not ported; the list updates immediately.
+- The "Used" pulse is a background transition, not upstream's 1.4s inset-grey keyframe with source lift; Blueprint's stepped pulse is not ported.
+- The Undo line disappears on its timer without the 320ms leave animation.
+- A learning memory keeps its Edit and Forget buttons visible (disabled at 40% opacity); upstream hides them until learning finishes.
+- Editing uses a MyGo text input rather than a contenteditable span; the caret is not explicitly placed at the end, and the focus ring uses the field-line hairline.
+- Soft's squircle-scaled radii are drawn as circular radii from `tokens.Theme` (`RK=1.7`), which looks slightly rounder than the upstream browser's `corner-shape:squircle`.

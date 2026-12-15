@@ -5,7 +5,7 @@ import "github.com/czn574775237/mygo-designme/tokens"
 // StageProps is the settled upstream demo state: the default toolbar and the
 // team beside its agent.
 func StageProps(t tokens.Theme) Props {
-	return Props{Groups: DefaultGroups(), People: DefaultPeople(), CardDelay: 300}
+	return Props{Groups: DefaultGroups(), People: DefaultPeople(), CardDelay: 300, OpenTip: "ask"}
 }
 
 // Demo is the settled upstream demo state used by the gallery and shots.

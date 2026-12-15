@@ -16,7 +16,7 @@ bundled font licences.
 - Port: the full 55-component upstream library, in its ten sections, plus two
   gallery-only showcase cards (`answer-thread`, `everything-card`)
 - Upstream: `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`
-- MyGo: `github.com/egoist/mygo v1.0.0-beta.12` (latest beta), signals
+- MyGo: `github.com/egoist/mygo v1.0.0-beta.13` (latest beta), signals
 - Go: 1.27.3 or newer
 
 ## Gallery
@@ -112,8 +112,8 @@ npm run build      # dist/
 npm run serve      # dev server
 ```
 
-The Solid tree starts with `status-pill`; each following component lands with
-its demo, its title, and a matching entry in the gallery.
+The Solid tree carries all 57 components with their demos, titles and gallery
+entries. It is the visual template the native MyGo port is calibrated against.
 
 ## Scope
 

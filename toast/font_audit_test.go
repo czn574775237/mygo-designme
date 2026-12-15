@@ -127,7 +127,27 @@ func max(a, b float32) float32 {
 	return b
 }
 
-// TestLane4FontAudit applies the product's gate: a real component node must
+// terminalPinned renders the earlier failed-test block so the Exit tag and
+// folded build output stay in the font audit even though the settled gallery
+// demo follows the newest output line.
+func terminalPinned(t tokens.Theme) func() {
+	p := terminalstream.StageProps(t)
+	p.PinScroll = 121
+	p.Summary = "-"
+	return func() {
+		ui.Box().Style(s.Of(
+			s.Width(s.Fill), s.Height(s.Fill), s.Background(t.Page),
+			s.Font(t.Sans), s.FontSize(14), s.TextColor(t.FG),
+			s.Align(s.Center), s.Justify(s.Center),
+		)).Children(func() {
+			ui.Box().Style(s.Of(s.Width(440), s.Align(s.Center))).Children(func() {
+				terminalstream.New(t, p)
+			})
+		})
+	}
+}
+
+// TestLane4FontAudit applies the product's gate:// TestLane4FontAudit applies the product's gate: a real component node must
 // match an isolated Inter render at the same size/weight/color at both the
 // 190 core-ink and 220 strict cuts (±15%). Upstream raw ink is reported as
 // raster-only evidence, never as a pass/fail criterion. Face/outline hash
@@ -148,8 +168,8 @@ func TestLane4FontAudit(t *testing.T) {
 		{"toast-stack", "middle description", "6 frames from Pricing.fig", "reference/upstream/toast-stack/soft-light.png", image.Rect(578, 469, 854, 482), 12, th.WeightRegular, th.Muted, toaststack.StageDemo},
 		{"toast-stack", "View diff button", "View diff", "reference/upstream/toast-stack/soft-light.png", image.Rect(831, 601, 882, 611), 12.5, th.WeightMedium, th.FG, toaststack.StageDemo},
 		{"terminal-stream", "Passed tag", "Passed", "reference/upstream/terminal-stream/soft-light.png", image.Rect(646, 266, 687, 277), 12, th.WeightRegular, th.OK, terminalstream.StageDemo},
-		{"terminal-stream", "Exit tag", "Exit 1", "reference/upstream/terminal-stream/soft-light.png", image.Rect(848, 399, 890, 410), 11.5, th.WeightMedium, th.Bad, terminalstream.StageDemo},
-		{"terminal-stream", "fold button", "Show 3 more lines", "reference/upstream/terminal-stream/soft-light.png", image.Rect(558, 421, 663, 430), 12, th.WeightRegular, th.Muted, terminalstream.StageDemo},
+		{"terminal-stream", "Exit tag", "Exit 1", "reference/upstream/terminal-stream/soft-light.png", image.Rect(848, 399, 890, 410), 11.5, th.WeightMedium, th.Bad, terminalPinned},
+		{"terminal-stream", "fold button", "Show 3 more lines", "reference/upstream/terminal-stream/soft-light.png", image.Rect(558, 421, 663, 430), 12, th.WeightRegular, th.Muted, terminalPinned},
 		{"terminal-stream", "agent note", "The test expects whole dollars, but formatPrice always adds cents. Dropping them for round amounts.", "reference/upstream/terminal-stream/soft-light.png", image.Rect(540, 534, 924, 566), 12.5, th.WeightRegular, th.FG2, terminalstream.StageDemo},
 		{"terminal-stream", "summary", "Ran 3 commands", "reference/upstream/terminal-stream/soft-light.png", image.Rect(541, 629, 646, 641), 13, th.WeightRegular, th.FG, func(t tokens.Theme) func() {
 			return func() { terminalstream.GalleryDemo(t) }

@@ -50,5 +50,7 @@ Only changed is a pressed toggle.
 
 ## Motion
 
-Color changes use `--dm-t-fast`; Studio rows use 10px corners and its hover
-fill for the selection.
+Color changes use `--dm-t-fast`; the chevron rotates 90° with a Pose
+transition; the footer path/summary morphs on change. Studio rows use 10px
+corners and `--dm-row-on` for the selection; Blueprint uses `--dm-bp-pick` and
+squares every corner.

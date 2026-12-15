@@ -83,7 +83,7 @@ func TestCommandPaletteSixThemes(t *testing.T) {
 		for _, mode := range modes {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 620, 620)
-			if !tt.HasText("Audit this page for contrast") {
+			if !tt.HasText("Export tokens as CSS variables") || !tt.HasText("Ask the agent") {
 				t.Errorf("%v/%v: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {
@@ -91,5 +91,50 @@ func TestCommandPaletteSixThemes(t *testing.T) {
 			}
 			tt.Close()
 		}
+	}
+}
+
+func TestCommandPaletteSettledHighlightHoverAndArrows(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	query := ui.NewSignal("tok")
+	ran := []Item{}
+	asked := ""
+	tt := ui.NewTester(func() {
+		New(th, Props{
+			Items:    Commands,
+			NoMotion: true,
+			Live:     &Live{Query: query},
+			OnRun:    func(it Item) { ran = append(ran, it) },
+			OnAsk:    func(q string) { asked = q },
+		})
+	}, 620, 620)
+	if err := tt.Focus("Command"); err != nil {
+		t.Fatal(err)
+	}
+	// The settle state starts on the first filtered command.
+	tt.Key(0, ui.KeyEnter)
+	if len(ran) != 1 || ran[0].Label != "Export tokens as CSS variables" {
+		t.Fatalf("initial highlight ran %+v", ran)
+	}
+	// Down moves the one highlight onto the Ask row.
+	tt.Key(0, ui.KeyDown)
+	tt.Key(0, ui.KeyEnter)
+	if asked != "tok" {
+		t.Fatalf("Ask row did not run after ArrowDown: asked=%q", asked)
+	}
+	// Hovering a row moves the highlight too: back to the first command.
+	tt.Hover("Export tokens as CSS variables")
+	tt.Key(0, ui.KeyEnter)
+	if len(ran) != 2 || ran[1].Label != "Export tokens as CSS variables" {
+		t.Fatalf("hover did not move highlight: ran=%+v asked=%q", ran, asked)
+	}
+	// Hovering the Ask row hands over the query.
+	tt.Hover("Ask the agent")
+	tt.Key(0, ui.KeyEnter)
+	if asked != "tok" {
+		t.Fatalf("hovering Ask did not move highlight: asked=%q", asked)
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
 	}
 }

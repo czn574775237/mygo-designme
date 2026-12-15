@@ -6,7 +6,7 @@ happens at the cap.
 
 ```go
 th := tokens.Resolve(tokens.Blueprint, tokens.Dark)
-cap := ui.NewSignal(float64(200))
+cap := ui.NewSignal(float64(170))
 pause := ui.NewSignal(true)
 view := setlimit.New(th, setlimit.Props{
     Live:  &setlimit.Live{Value: cap, PauseAtCap: pause},
@@ -14,9 +14,10 @@ view := setlimit.New(th, setlimit.Props{
 })
 ```
 
-`Demo` is live and `StageProps` is upstream's settled state: cap **$200**,
-spent **$128**, forecast **$184**, so the line reads "On track. About $16 left
-at month end." with the green circled check.
+`Demo` and `StageProps` are Solid's settled state: cap **$170**, spent **$128**,
+forecast **$184**, so the line reads "Forecast passes your cap around Oct 27.
+Runs will pause." with the warning notice. `Value` still defaults to 200 when
+unset, so a cap above the forecast shows the green checked "On track." line.
 
 ## Props
 
@@ -44,7 +45,7 @@ at month end." with the green circled check.
 - On track: green tick and "On track. About $16 left at month end."
 - Over: a faint warning notice, the warning sign, "Forecast passes your cap
   around Oct 27." and "Runs will pause." / "Runs will keep going past it."
-- Editing: the cap reads as a small field ("Cap $200"); digits only, kept
+- Editing: the cap reads as a small field ("Cap $170"); digits only, kept
   within min and max.
 - Slider: the bar is a `slider` with min/max/step; arrows, Home and End move
   the cap; a drag snaps to `step`.
@@ -54,6 +55,7 @@ labelled `switch` whose words match the foot label.
 
 ## Motion
 
-The knob's `left` and the fills' `width` use the base duration and easing
-(`ui.Transition{Position, Width}`); colors use `--dm-t-fast`. Studio's bar
-carries a hairline ring.
+The fills' `width` ease over 800ms with the theme ease, the knob's `left` over
+450ms on an ease-out cubic, and the switch knob slides with the base duration;
+colours and the cap field hairline use `--dm-t-fast`. Studio's bar carries an
+inset hairline ring.

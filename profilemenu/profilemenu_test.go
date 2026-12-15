@@ -2,6 +2,7 @@ package profilemenu
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
@@ -47,6 +48,7 @@ func TestProfileMenuOpenSwitchThemeAndSignOut(t *testing.T) {
 	if err := tt.Click("Keyboard shortcuts"); err != nil {
 		t.Fatal(err)
 	}
+	tt.Advance(600 * time.Millisecond)
 	if !keys.Get() || !tt.HasText("Move through the menu") {
 		t.Fatalf("shortcuts: %q", tt.Texts())
 	}

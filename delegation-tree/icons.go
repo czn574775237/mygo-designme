@@ -5,6 +5,7 @@ import (
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane3glyphs"
+	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,13 +34,23 @@ func localSvg(name string, thin bool) *ui.SVG {
 	return v
 }
 
+var tickSVG = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`))
+var crossSVG = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></svg>`))
+
+func markGlyph(_ tokens.Theme, name string) *ui.SVG {
+	if name == "x" {
+		return crossSVG
+	}
+	return tickSVG
+}
+
 func iconFor(name string, thin bool) *ui.SVG {
 	switch name {
 	case "palette":
 		return lane3glyphs.Get("palette", thin)
 	case "edit":
 		return glyphs.Get("edit", thin)
-	case "file":
+	case "file", "file-text":
 		return glyphs.Get("file", thin)
 	case "globe", "cpu", "spark":
 		return localSvg(name, thin)

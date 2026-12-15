@@ -49,8 +49,11 @@ the upstream values are pixels.
 - `Outline` on the secondary footer pill is a 1px `--dm-line` border rather
   than upstream's inset box-shadow (`designme.css:182`); both are hairlines.
 - The countdown ring is a conic border instead of an SVG `stroke-dasharray`
-  (`toast.css:51-55`); it drains over the same `Duration` and stops under
-  hover/focus.
+  (`toast.css:51-55`); it drains over the same `Duration`, starts full at
+  rest, and stops under hover/focus.
+- Step rows align their marks in a 64px column when the card has a glyph and
+  a 20px column for plain status cards; the footer uses the Studio strip
+  background, and the chevron rotates over the base duration.
 - Swipe is exposed as a `DismissReason`; the native card does not implement a
   pointer-drag gesture in this batch.
 - The screen-reader announcements (`role=status` / `role=alert`) are labelled

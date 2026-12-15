@@ -102,19 +102,34 @@ func (p Props) commentsOf() func() []Comment {
 }
 
 func avatar(t tokens.Theme, p Person) {
-	bg, _ := lane1tokens.AvatarInk(p.Color)
-	tint := tokens.Mix(bg, t.Surface, 0.16)
+	bg, ink := lane1tokens.AvatarInk(p.Color)
+	radius := t.RadiusPill
+	if t.Style == tokens.Blueprint {
+		radius = 0
+	}
 	initials := p.Initials
 	if initials == "" {
 		initials = strings.ToUpper(firstRunes(p.Name, 2))
 	}
 	ui.Box().Style(s.Of(
-		s.Width(24), s.Height(24), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center),
-		s.Background(tint), s.TextColor(bg), s.FontSize(10),
+		s.Width(24), s.Height(24), s.Radius(radius), s.Align(s.Center), s.Justify(s.Center),
+		s.Background(bg), s.TextColor(ink), s.FontSize(10), s.NoShrink(true),
 	)).Children(func() {
-		ui.Text(initials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(10), s.TextColor(bg)))
+		ui.Text(initials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(10), s.TextColor(ink)))
 	})
 }
+
+// lineColor is the thread's thin reply line: half the rail over the surface,
+// a little stronger in dark mode.
+func lineColor(t tokens.Theme) s.Color {
+	w := float32(0.5)
+	if t.Mode == tokens.Dark {
+		w = 0.8
+	}
+	return tokens.Mix(t.Rail, t.Surface, w)
+}
+
+func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
 func firstRunes(s string, n int) string {
 	r := []rune(s)
@@ -218,12 +233,31 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 	}
 	var input *ui.TextInputElement
+	dismissed := ui.NewSignal("")
+	hlAt := ui.NewSignal(0)
+	hlFor := ui.NewSignal("")
+	openMatches := func() []Person {
+		if dismissed.Get() == draft.Get() {
+			return nil
+		}
+		return matchesOf()
+	}
+	atOf := func(list []Person) int {
+		if len(list) == 0 {
+			return 0
+		}
+		if hlFor.Get() == draft.Get() && hlAt.Get() < len(list) {
+			return hlAt.Get()
+		}
+		return 0
+	}
 	pick := func(person Person) {
 		text, _, ok := mention(draft.Get(), handles)
 		if !ok {
 			return
 		}
 		next := text + "@" + person.Handle + " "
+		hlFor.Set("")
 		if input != nil {
 			input.ReplaceText(0, int(^uint(0)>>1), next)
 			input.Focus()
@@ -231,26 +265,75 @@ func New(t tokens.Theme, p Props) ui.Element {
 			draft.Set(next)
 		}
 	}
+	resolveMap := func(id, text string) {
+		m := maps.Clone(resolutions.Get())
+		m[id] = text
+		resolutions.Set(m)
+	}
+	lineCol := lineColor(t)
+	branchRadius := float32(10)
+	if t.Style == tokens.Blueprint {
+		branchRadius = 0
+	}
 
-	root := ui.Box().Style(s.Of(t.CardStyle(), s.Width(440), tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG))).Role(ui.RoleGroup).Label("Comments")
+	root := ui.Box().Style(s.Of(
+		t.CardStyle(), s.Width(s.Fill), s.Padding(t.Space4), s.Gap(t.Space4),
+		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+	)).Role(ui.RoleGroup).Label("Comments")
 	root.Children(func() {
 		// head: the pin, the title, the resolved chip and the resolve button
-		ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(12), s.Padding(16, 16, 14, 16))).Children(func() {
-			ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.TextColor(func() s.Color {
-				if resolved.Get() {
-					return t.OK
-				}
-				return t.Accent
-			}))).Label("Pin " + p.Pin).Children(func() {
-				ui.Icon(pinGlyph(studio)).Style(s.Width(20), s.Height(20))
+		head := s.Of(
+			s.Align(s.Center), s.Gap(t.Space3), s.MinHeight(20), s.PaddingBottom(t.Space4),
+			s.BorderWidth(0, 0, 1, 0), s.BorderColor(tokens.Mix(t.Line, t.Surface, 0.5)),
+			s.FixedLineHeight(20),
+		)
+		if studio {
+			head = s.Of(
+				s.Align(s.Center), s.Gap(t.Space3), s.MinHeight(20),
+				s.Margin(-t.Space4, -t.Space4, 0, -t.Space4),
+				s.Padding(t.Space4, t.Space4, t.Space4, t.Space4),
+				s.Background(lane1tokens.Strip(t)), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0), s.FixedLineHeight(20),
+			)
+		}
+		ui.Row().Style(head).Children(func() {
+			pinRadius := float32(10)
+			if t.Style == tokens.Blueprint {
+				pinRadius = 0
+			}
+			ui.Box().Style(s.Of(
+				s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
+				s.Radius(pinRadius, pinRadius, pinRadius, t.RadiusXs),
+				s.Background(func() s.Color {
+					if resolved.Get() {
+						return t.OK
+					}
+					return t.Accent
+				}),
+				s.TextColor(func() s.Color {
+					if resolved.Get() {
+						return t.Surface
+					}
+					return t.OnAccent
+				}),
+				ui.Animate(motion.Transition(t, "base", ui.Transition{Colors: true})),
+			)).Label("Pin " + p.Pin).Children(func() {
+				ui.Text(p.Pin).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11), s.TextColor(func() s.Color {
+					if resolved.Get() {
+						return t.Surface
+					}
+					return t.OnAccent
+				})))
 			})
 			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(13.5), s.TextColor(t.FG), s.Grow(1)))
 			ui.Show(func() bool { return resolved.Get() }, func() {
 				ui.Box().Style(s.Of(
 					s.Height(20), s.Padding(0, 7), s.Radius(t.RadiusTag), s.Align(s.Center),
-					s.Background(t.OKBg), s.TextColor(t.OKMark),
+					s.Background(t.OKBg), s.TextColor(t.OK),
+					ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true, Pose: true})),
+					s.Enter(s.Opacity(0), s.Y(2)),
 				)).Children(func() {
-					ui.Text("Resolved").Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11), s.TextColor(t.OKMark)))
+					ui.Text("Resolved").Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11.5), s.TextColor(t.OK)))
 				})
 			})
 			ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Resolve thread").Expanded(func() bool { return resolved.Get() }).OnClick(func() {
@@ -261,45 +344,73 @@ func New(t tokens.Theme, p Props) ui.Element {
 				}
 			}).Style(s.Of(
 				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-				s.Width(28), s.Height(28), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
+				s.Width(30), s.Height(30), s.MarginRight(-2), s.Radius(t.RadiusPill),
+				s.Align(s.Center), s.Justify(s.Center),
+				s.Background(s.Transparent), s.TextColor(t.FG2), s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
 			)).Children(func() {
 				ui.Show(func() bool { return resolved.Get() }, func() {
-					ui.Icon(glyphs.Get("refresh", studio)).Style(s.Width(14), s.Height(14))
+					ui.Icon(glyphs.Get("refresh", studio)).Style(s.Width(12), s.Height(12))
 				}, func() {
-					ui.Icon(glyphs.Get("check", studio)).Style(s.Width(14), s.Height(14))
+					ui.Icon(glyphs.Get("check", studio)).Style(s.Width(12), s.Height(12))
 				})
 			})
 		})
 
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(1), s.Background(tokens.Mix(t.Line, t.Surface, 0.5))))
-
-		// the thread: the first comment, then the replies on a thin line
-		ui.Box().Style(s.Of(s.Padding(12, 16, 10, 16))).Role(ui.RoleRegion).Label("Thread").Children(func() {
-			ui.For(commentsOf, func(c Comment) string { return c.ID }, func(c Comment) {
+		// the thread: the first comment, then the replies on an unbroken line
+		ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space4))).Role(ui.RoleRegion).Label("Thread").Children(func() {
+			ui.Show(func() bool { return len(commentsOf()) > 0 }, func() {
 				ui.Dynamic(func() {
-					first := len(commentsOf()) > 0 && commentsOf()[0].ID == c.ID
-					resolve := func(id, text string) {
-						m := maps.Clone(resolutions.Get())
-						m[id] = text
-						resolutions.Set(m)
-					}
-					if first {
+					list := commentsOf()
+					headComment := list[0]
+					wrapper := ui.Box().Style(s.Of(s.Position(s.Relative)))
+					wrapper.Children(func() {
+						if len(list) > 1 {
+							ui.Box().Style(s.Of(
+								s.Position(s.Absolute), s.Left(11.25), s.Top(28), s.Bottom(-t.Space4),
+								s.Width(1.5), s.Background(lineCol),
+							))
+						}
 						ui.Dynamic(func() {
-							commentRow(t, c, handles, agreed.Get(), agree, resolutions.Get(), resolve)
+							commentRow(t, headComment, handles, agreed.Get(), agree, resolutions.Get(), resolveMap)
 						})
-						return
-					}
-					ui.Row().Style(s.Of(
-						ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-						s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
-						s.Align(s.Start), s.Gap(0),
-					)).Children(func() {
-						// the unbroken thin line down from the first avatar
-						ui.Box().Style(s.Of(s.Width(1), s.Height(s.Fill), s.Background(t.Line), s.MarginLeft(11.5), s.MarginTop(-2), s.MarginBottom(6)))
-						ui.Box().Style(s.Of(s.Grow(1), s.PaddingLeft(16))).Children(func() {
+					})
+				})
+				ui.Show(func() bool { return len(commentsOf()) > 1 }, func() {
+					ui.Column().Style(s.Of(
+						s.Position(s.Relative), s.MarginLeft(t.Space3), s.PaddingLeft(t.Space6),
+						s.Gap(t.Space4), s.Width(s.Fill),
+					)).Role(ui.RoleGroup).Label("Replies").Children(func() {
+						ui.For(func() []Comment {
+							if list := commentsOf(); len(list) > 1 {
+								return list[1:]
+							}
+							return nil
+						}, func(c Comment) string { return c.ID }, func(c Comment) {
 							ui.Dynamic(func() {
-								commentRow(t, c, handles, agreed.Get(), agree, resolutions.Get(), resolve)
+								list := commentsOf()
+								last := len(list) > 0 && list[len(list)-1].ID == c.ID
+								ui.Box().Style(s.Of(
+									s.Position(s.Relative),
+									ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+									s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+								)).Children(func() {
+									// the branch that turns from the line into the reply's avatar
+									ui.Box().Style(s.Of(
+										s.Position(s.Absolute), s.Left(-24.75), s.Top(-t.Space4),
+										s.Width(25.75), s.Height(28.75),
+										s.BorderWidth(0, 0, 1.5, 1.5), s.BorderColor(lineCol),
+										s.Radius(0, 0, 0, branchRadius),
+									))
+									if !last {
+										ui.Box().Style(s.Of(
+											s.Position(s.Absolute), s.Left(-24.75), s.Top(0), s.Bottom(-t.Space4),
+											s.Width(1.5), s.Background(lineCol),
+										))
+									}
+									ui.Dynamic(func() {
+										commentRow(t, c, handles, agreed.Get(), agree, resolutions.Get(), resolveMap)
+									})
+								})
 							})
 						})
 					})
@@ -307,59 +418,165 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 		})
 
-		// the reply field and its mention menu
-		ui.Box().Style(s.Of(s.Padding(0, 16, 13, 16))).Children(func() {
-			ui.Show(func() bool { return !resolved.Get() }, func() {
-				box := ui.Row().Style(s.Of(s.Position(s.Relative), s.Height(40), s.Padding(0, 9), s.Gap(6), s.Align(s.Center), s.Radius(t.RadiusField),
-					s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(t.FieldLine), s.FocusWithin(s.BorderColor(t.FieldLineStrong))))
-				box.Children(func() {
-					if p.Chip != "" {
-						ui.Box().Style(s.Of(s.Height(22), s.Padding(0, 7), s.Radius(t.RadiusTag), s.Align(s.Center),
-							s.Background(t.AccentBG), s.TextColor(t.AccentFG))).Children(func() {
-							ui.Text(p.Chip).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12), s.TextColor(t.AccentFG)))
-						})
+		// the reply field and its mention menu: folds away when resolved
+		fieldBox := ui.Box().Style(s.Of(
+			s.Position(s.Relative),
+			ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Size: true, Opacity: true}),
+			s.Collapse(func() bool { return resolved.Get() }),
+			s.Opacity(func() float32 {
+				if resolved.Get() {
+					return 0
+				}
+				return 1
+			}),
+			s.BorderWidth(1, 0, 0, 0),
+			s.BorderColor(func() s.Color {
+				if resolved.Get() {
+					return s.Transparent
+				}
+				if studio {
+					return t.Line
+				}
+				return tokens.Mix(t.Line, t.Surface, 0.5)
+			}),
+			s.PaddingTop(func() float32 {
+				if resolved.Get() {
+					return 0
+				}
+				return t.Space4
+			}),
+			s.MarginTop(func() float32 {
+				if resolved.Get() {
+					return -t.Space4
+				}
+				return 0
+			}),
+		))
+		if studio {
+			fieldBox.Style(s.Of(
+				s.MarginLeft(func() float32 {
+					if resolved.Get() {
+						return -t.Space4
 					}
-					input = ui.TextInput(draft)
-					input.FocusRing(false)
-					input.Placeholder(p.Placeholder).Label("Reply")
-					input.OnSubmit(send)
-					input.Style(s.Of(
-						tokens.Font(t, t.WeightRegular), s.Grow(1), s.Height(s.Fill), s.MinHeight(28),
-						s.Padding(0, 0, 0, 12), s.Background(s.Transparent), s.BorderWidth(0),
-						s.FontSize(13), s.TextColor(t.FG),
-					))
-					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Send").Disabled(func() bool {
-						return strings.TrimSpace(draft.Get()) == "" && p.Chip == ""
-					}).OnClick(send).Style(s.Of(
-						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-						s.Width(30), s.Height(30), s.MarginRight(5), s.Radius(t.RadiusPill),
-						s.Align(s.Center), s.Justify(s.Center),
-						s.Background(t.Accent), s.TextColor(t.OnAccent),
-						s.Hover(s.Background(t.Accent2)),
-						s.Disabled(s.Of(s.Background(t.DisFill), s.TextColor(t.Disabled))),
-					)).Children(func() {
-						ui.Icon(glyphs.Get("up", studio)).Style(s.Width(14), s.Height(14))
+					return -t.Space4
+				}),
+				s.MarginRight(-t.Space4), s.PaddingLeft(t.Space4), s.PaddingRight(t.Space4),
+				s.PaddingBottom(func() float32 {
+					if resolved.Get() {
+						return 0
+					}
+					return t.Space4
+				}),
+				s.MarginBottom(func() float32 {
+					if resolved.Get() {
+						return 0
+					}
+					return -t.Space4
+				}),
+				s.Background(lane1tokens.Strip(t)),
+				s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
+			))
+		}
+		fieldBox.Children(func() {
+			box := ui.Row().Style(s.Of(
+				s.Position(s.Relative), s.Height(t.FieldH), s.Padding(0, 5, 0, t.Space3), s.Gap(6), s.Align(s.Center),
+				s.Radius(t.RadiusField), s.Background(t.Surface),
+				s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLine, 0.5)}),
+				s.FocusWithin(s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(t.FieldLineStrong, 0.5)})),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Shadow: true})),
+			))
+			box.Children(func() {
+				if p.Chip != "" {
+					ui.Box().Style(s.Of(s.Height(22), s.Padding(0, 7), s.Radius(t.RadiusTag), s.Align(s.Center),
+						s.Background(t.AccentBG), s.TextColor(t.AccentFG))).Children(func() {
+						ui.Text(p.Chip).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12), s.TextColor(t.AccentFG)))
 					})
-					ui.Show(func() bool { return len(matchesOf()) > 0 }, func() {
-						ui.Column().Style(s.Of(
-							ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-							s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
-							s.Position(s.Absolute), s.Left(0), s.Width(210), s.Bottom(46), s.Padding(4),
-							s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(), s.Gap(2), s.ZIndex(20),
-						)).Role(ui.RoleList).Label("Mention").Children(func() {
-							ui.For(matchesOf, func(person Person) string { return person.Handle }, func(person Person) {
-								ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(person.Name).OnClick(func() { pick(person) }).Style(s.Of(
-									ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-									s.Height(34), s.Padding(0, 8), s.Radius(t.RadiusSm), s.Gap(8), s.Align(s.Center),
-									s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
+				}
+				input = ui.TextInput(draft)
+				input.FocusRing(false)
+				input.Placeholder(p.Placeholder).Label("Reply")
+				input.OnSubmit(send)
+				input.OnTextKey(func(k ui.TextKey) bool {
+					list := openMatches()
+					switch k.Key {
+					case ui.KeyDown, ui.KeyUp:
+						if len(list) == 0 {
+							return false
+						}
+						dir := 1
+						if k.Key == ui.KeyUp {
+							dir = -1
+						}
+						hlAt.Set((atOf(list) + dir + len(list)) % len(list))
+						hlFor.Set(draft.Get())
+						return true
+					case ui.KeyEnter:
+						if len(list) > 0 {
+							pick(list[atOf(list)])
+							return true
+						}
+					case ui.KeyEscape:
+						if len(list) > 0 {
+							dismissed.Set(draft.Get())
+							return true
+						}
+					}
+					return false
+				})
+				input.Style(s.Of(
+					tokens.Font(t, t.WeightRegular), s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.MinHeight(28),
+					s.Padding(0), s.Background(s.Transparent), s.BorderWidth(0),
+					s.FontSize(13.5), s.TextColor(t.FG),
+				))
+				goRadius := t.RadiusPill
+				if t.Style == tokens.Blueprint {
+					goRadius = 0
+				} else if t.Style == tokens.Studio {
+					goRadius = t.RadiusField - 5
+				}
+				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Send").Disabled(func() bool {
+					return strings.TrimSpace(draft.Get()) == "" && p.Chip == ""
+				}).OnClick(send).Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true})),
+					s.Width(30), s.Height(30), s.Radius(goRadius), s.NoShrink(true),
+					s.Align(s.Center), s.Justify(s.Center),
+					s.Background(t.Accent), s.TextColor(t.OnAccent),
+					s.Hover(s.Background(t.Accent2)),
+					s.Disabled(s.Of(s.Background(t.DisFill), s.TextColor(t.Disabled))),
+				)).Children(func() {
+					ui.Icon(glyphs.Get("up", studio)).Style(s.Width(12), s.Height(12))
+				})
+				ui.Show(func() bool { return len(openMatches()) > 0 }, func() {
+					ui.Column().Style(s.Of(
+						ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
+						s.Enter(s.Opacity(0), s.Y(6), s.Scale(0.98)), s.Exit(s.Opacity(0), s.Y(4)),
+						s.Position(s.Absolute), s.Left(0), s.Width(210), s.Bottom(46), s.Padding(6),
+						s.Background(t.Raised), s.Radius(popRadius(t)), s.Shadow(t.ShadowPops), s.Gap(0), s.ZIndex(20),
+					)).Role(ui.RoleListBox).Label("Mention").Children(func() {
+						ui.For(openMatches, func(person Person) string { return person.Handle }, func(person Person) {
+							ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(person.Name).Role(ui.RoleOption).OnClick(func() { pick(person) }).Style(s.Of(
+								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+								s.Width(s.Fill), s.Padding(7, t.Space2), s.Radius(menuItemRadius(t)), s.Gap(10), s.Align(s.Center),
+								s.Background(func() s.Color {
+									if hlFor.Get() == draft.Get() && atOf(openMatches()) == indexOfPerson(openMatches(), person.Handle) {
+										return tokens.Mix(t.FG, t.Raised, 0.05)
+									}
+									return s.Transparent
+								}),
+								s.Hover(s.Background(tokens.Mix(t.FG, t.Raised, 0.05))),
+							)).Children(func() {
+								bg, ink := lane1tokens.AvatarInk(person.Color)
+								avRadius := t.RadiusPill
+								if t.Style == tokens.Blueprint {
+									avRadius = 0
+								}
+								ui.Box().Style(s.Of(
+									s.Width(20), s.Height(20), s.Radius(avRadius), s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
+									s.Background(bg), s.TextColor(ink),
 								)).Children(func() {
-									ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Background(func() s.Color {
-										bg, _ := lane1tokens.AvatarInk(person.Color)
-										return bg
-									}()))).Children(func() {
-										_, ink := lane1tokens.AvatarInk(person.Color)
-										ui.Text(person.Initials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(9), s.TextColor(ink)))
-									})
+									ui.Text(person.Initials).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(9), s.TextColor(ink)))
+								})
+								ui.Column().Style(s.Of(s.Grow(1), s.MinWidth(0))).Children(func() {
 									ui.Text(person.Name).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13), s.TextColor(t.FG)))
 									ui.Text("@" + person.Handle).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
 								})
@@ -371,6 +588,35 @@ func New(t tokens.Theme, p Props) ui.Element {
 		})
 	})
 	return root
+}
+
+func popRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 14 * 1.3
+	}
+	return 14 * t.RK
+}
+
+func menuItemRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 9 * 1.4
+	}
+	return 9 * t.RK
+}
+
+func indexOfPerson(people []Person, handle string) int {
+	for i, p := range people {
+		if p.Handle == handle {
+			return i
+		}
+	}
+	return -1
 }
 
 func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, agree func(string), resolutions map[string]string, resolve func(id, text string)) {
@@ -385,19 +631,30 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 	if mine {
 		count++
 	}
-	ui.Row().Style(s.Of(s.Align(s.Start), s.Gap(12), s.Padding(0, 0, 14, 0))).Group().Children(func() {
+	ui.Row().Style(s.Of(s.Align(s.Start), s.Gap(t.Space3))).Group().Children(func() {
 		avatar(t, c.Author)
-		ui.Column().Style(s.Of(s.Grow(1), s.Gap(3))).Children(func() {
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6))).Children(func() {
-				ui.Text(c.Author.Name).Style(tokens.Font(t, t.WeightSemibold)).Style(s.Of(s.FontSize(13), s.TextColor(t.FG)))
-				ui.Text(c.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
+		ui.Column().Style(s.Of(s.Grow(1), s.MinWidth(0))).Children(func() {
+			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space2), s.Height(24))).Children(func() {
+				ui.Text(c.Author.Name).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(13), s.FixedLineHeight(24), s.TextColor(t.FG)))
+				ui.Text(c.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.FixedLineHeight(24), s.TextColor(t.Muted)))
 				ui.Box().Style(s.Grow(1))
+				agreeRadius := t.RadiusPill
+				if t.Style == tokens.Blueprint {
+					agreeRadius = 0
+				}
 				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Agree").Expanded(mine).OnClick(func() { agree(c.ID) }).Style(s.Of(
-					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-					s.Width(24), s.Height(24), s.Radius(t.RadiusSm), s.Align(s.Center), s.Justify(s.Center), s.Opacity(0), s.GroupHover(s.Opacity(1)), s.GroupFocusWithin(s.Opacity(1)),
-					s.Background(s.Transparent), s.TextColor(t.Muted), s.Hover(s.Background(t.Row)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Opacity: true})),
+					s.Width(26), s.Height(26), s.MarginRight(-2), s.Radius(agreeRadius),
+					s.Align(s.Center), s.Justify(s.Center), s.Opacity(0),
+					s.GroupHover(s.Opacity(1)), s.GroupFocusWithin(s.Opacity(1)),
+					s.Background(s.Transparent), s.TextColor(func() s.Color {
+						if mine {
+							return t.AccentFG
+						}
+						return t.Muted
+					}), s.Hover(s.Background(t.Row)),
 				)).Children(func() {
-					ui.Icon(thumb()).Style(s.Width(13), s.Height(13))
+					ui.Icon(thumb()).Style(s.Width(12), s.Height(12))
 				})
 			})
 			switch {
@@ -406,26 +663,39 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 					ui.Icon(glyphs.Get("think", studio)).Style(s.Width(16), s.Height(16))
 				})
 			case c.Agent:
-				ui.Text(c.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.FG2)))
+				ui.Text(c.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.FG),
+					ui.Animate(motion.Transition(t, "slow", ui.Transition{Opacity: true, Pose: true})),
+					s.Enter(s.Opacity(0), s.Blur(3)),
+				))
 			default:
 				runs(t, c.Text, handles)
 			}
 			if count > 0 {
 				bg, fg, ring := t.Surface, t.FG2, tokens.Mix(t.Line, t.Surface, 0.5)
+				hoverBg := tokens.Mix(t.FG, t.Surface, 0.05)
 				if mine {
 					bg, fg, ring = t.AccentBG, t.AccentFG, tokens.Mix(t.AccentMark, t.Surface, 0.75)
+					hoverBg = tokens.Mix(t.FG, bg, 0.04)
 				}
 				label := fmt.Sprintf("Agree, %d %s", count, plural(count))
 				if mine {
 					label += ", including you"
 				}
-				ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(label).Expanded(mine).OnClick(func() { agree(c.ID) }).Style(s.Of(
-					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-					s.AlignSelf(s.Start), s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusPill), s.Gap(4), s.Align(s.Center),
-					s.Background(bg), s.BorderWidth(1), s.BorderColor(ring), s.TextColor(fg), s.Hover(s.Background(t.Hover)),
-				)).Children(func() {
-					ui.Icon(thumb()).Style(s.Width(11), s.Height(11))
-					ui.Text(fmt.Sprintf("%d", count)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12), s.TextColor(fg)))
+				chipRadius := t.RadiusPill
+				if t.Style == tokens.Blueprint {
+					chipRadius = 0
+				}
+				ui.Row().Style(s.Of(s.Width(s.Fill), s.MarginTop(t.Space2))).Children(func() {
+					ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label(label).Expanded(mine).OnClick(func() { agree(c.ID) }).Style(s.Of(
+						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+						s.Height(22), s.Padding(0, t.Space2), s.Radius(chipRadius), s.Gap(t.Space1), s.Align(s.Center),
+						s.Background(bg), s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: ring}),
+						s.TextColor(fg), s.Hover(s.Background(hoverBg)),
+					)).Children(func() {
+						ui.Icon(thumb()).Style(s.Width(12), s.Height(12))
+						ui.Text(fmt.Sprintf("%d", count)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(fg)))
+					})
 				})
 			}
 			resolution := c.Resolution
@@ -433,15 +703,19 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 				resolution = v
 			}
 			if resolution != "" {
-				ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(4), s.Height(24))).Children(func() {
+				ui.Row().Style(s.Of(
+					s.Align(s.Center), s.Gap(6), s.Height(28), s.MarginTop(t.Space2),
+					ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true, Pose: true})),
+					s.Enter(s.Opacity(0), s.Y(4)),
+				)).Children(func() {
 					ui.Icon(glyphs.Get("check", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
-					ui.Text(resolution).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.FG2)))
+					ui.Text(resolution).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12.5), s.FixedLineHeight(28), s.TextColor(t.FG2)))
 				})
 			} else if len(c.Actions) > 0 {
-				ui.Row().Style(s.Of(s.Gap(6), s.Padding(2, 0, 0, 0))).Children(func() {
+				ui.Row().Style(s.Of(s.Wrap(true), s.Gap(t.Space2), s.MarginTop(t.Space2))).Children(func() {
 					for _, a := range c.Actions {
 						a := a
-						bg, fg, hover := t.Surface, t.FG, t.Hover
+						bg, fg, hover := t.Surface, t.FG, tokens.Mix(t.FG, t.Surface, 0.05)
 						if a.Primary {
 							bg, fg, hover = t.Accent, t.OnAccent, t.Accent2
 						}
@@ -456,11 +730,11 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 							resolve(c.ID, text)
 						}).Style(s.Of(
 							ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-							s.Height(26), s.Padding(0, 10), s.Radius(actionRadius(t)), s.FontSize(12),
+							s.Height(28), s.Padding(0, 11), s.Radius(actionRadius(t)), s.FontSize(12.5),
 							s.Background(bg), s.TextColor(fg), s.Hover(s.Background(hover)),
-							s.When(!a.Primary, s.BorderWidth(1), s.BorderColor(t.Line)),
+							s.When(!a.Primary, s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: tokens.Mix(t.Line, t.Surface, 0.5)})),
 						)).Children(func() {
-							ui.Text(a.Label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12), s.TextColor(fg)))
+							ui.Text(a.Label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(fg)))
 						})
 					}
 				})
@@ -470,30 +744,28 @@ func commentRow(t tokens.Theme, c Comment, handles []string, agreed []string, ag
 }
 
 func runs(t tokens.Theme, text string, handles []string) {
-	ui.Row().Style(s.Of(s.Wrap(true), s.GapX(4), s.GapY(0), s.FontSize(13.5), s.FixedLineHeight(20))).Children(func() {
-		parts := strings.Fields(text)
-		for _, word := range parts {
+	ui.RichText(func() {
+		for _, part := range strings.SplitAfter(text, " ") {
+			if part == "" {
+				continue
+			}
+			word := strings.TrimRight(part, " ")
 			hit := false
 			if strings.HasPrefix(word, "@") {
 				handle := strings.ToLower(strings.TrimPrefix(word, "@"))
-				if len(handles) == 0 {
-					hit = true
-				} else {
-					for _, h := range handles {
-						if h == handle {
-							hit = true
-						}
+				for _, h := range handles {
+					if strings.EqualFold(h, handle) {
+						hit = true
 					}
 				}
 			}
-			style := s.Of(s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.FG2))
 			if hit {
-				style = s.Of(s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.AccentFG), s.FontWeight(t.WeightMedium),
-					s.Background(t.AccentBG), s.Padding(0, 2), s.Radius(t.RadiusXs))
+				ui.Text(part).Style(s.Of(s.TextColor(t.AccentFG), s.Background(t.AccentBG), s.Padding(0, 2), s.Radius(t.RadiusXs)))
+			} else {
+				ui.Text(part)
 			}
-			ui.Text(word).Style(tokens.Font(t, t.WeightRegular)).Style(style)
 		}
-	})
+	}).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.FG)))
 }
 
 func thumb() *ui.SVG {
@@ -511,7 +783,7 @@ func actionRadius(t tokens.Theme) float32 {
 	if t.Style == tokens.Blueprint {
 		return 0
 	}
-	return t.RadiusTag
+	return t.RadiusPill
 }
 
 func slicesToMap(v []string) map[string]bool {

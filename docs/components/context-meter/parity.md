@@ -21,15 +21,16 @@ and `components/context-meter.{md,html}` in `bydesignme/designme-dev`.
 
 ## Honest gaps
 
-- The ring is painted with a conic gradient. The upstream highlight sweep,
-  1.06 lift and nudge, the warning colour wipe, and the counting numbers are
-  not animated; values change at once.
-- Opening and shutting the panel does not ease its height or scale from the
-  pill; the panel appears or disappears. The automatic top/bottom placement
-  fallback is not measured.
-- The legend hover glides and dims the other bars only through the native row
-  hover; the moving highlight and share highlight are not reproduced.
-- The message does not open with a height transition, and Compact does not
-  ease to its new word width.
+- The ring arc eases over 420ms, the total and per-row counts tween over
+  900ms, and the warning mark wipes over the accent in 200ms (and back). The
+  upstream highlight sweep, 1.06 ring lift and pill nudge are still not
+  drawn.
+- Opening/shutting the panel now transitions opacity and a 0.98 scale from the
+  pill's corner; the grid 0fr/auto height fold is not reproduced, and the
+  automatic top/bottom placement fallback is still not measured.
+- Legend hover/focus dims the other bar segments (0.25 opacity) and highlights
+  the hovered row; the gliding single highlight is not reproduced.
+- The message fades/rises in, and Compact/Undo crossfades its label with a
+  360ms opacity/width transition; the spring width measurement is not native.
 - Studio's pill gradient/depth is approximated with a hairline shadow rather
   than the upstream secondary-button gradient.

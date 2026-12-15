@@ -182,36 +182,42 @@ func New(t tokens.Theme, p Props) ui.Element {
 	view := ui.NewSignal("main")
 
 	studio := t.Style == tokens.Studio
-	root := ui.Column().Style(s.Of(
-		t.CardStyle(), s.Width(440), s.Padding(t.Space4),
+	rootStyle := s.Of(
+		cardStyle(t), s.Width(440), s.Padding(t.Space4),
 		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
-	))
+	)
+	if studio {
+		rootStyle = s.Of(
+			cardStyle(t), s.Width(440), s.Padding(0),
+			tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+		)
+	}
+	root := ui.Column().Style(rootStyle)
 	root.Children(func() {
 		head := s.Of(s.Align(s.Center), s.Gap(t.Space3), s.Padding(0, 0, t.Space2, 0))
 		if studio {
 			head = s.Of(
-				s.Align(s.Center), s.Gap(t.Space3),
-				s.Margin(-t.Space4, -t.Space4, 0, -t.Space4),
-				s.Padding(14, t.Space4), s.Background(t.Wash),
+				s.Align(s.Center), s.Gap(t.Space3), s.MinHeight(61),
+				s.Padding(t.Space4, t.Space4), s.Background(lane1tokens.Strip(t)),
 				s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
 				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
 			)
 		}
 		ui.Row().Style(head).Children(func() {
 			tile := s.Of(
-				s.Width(32), s.Height(32), s.Align(s.Center), s.Justify(s.Center),
-				s.Radius(t.RadiusSm), s.Background(t.Chip), s.TextColor(t.FG2),
+				s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
+				s.Radius(8*rkM(t)), s.Background(t.Chip), s.TextColor(t.FG2),
 			)
 			if studio {
-				tile = s.Of(tile, s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
+				tile = s.Of(tile, s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}), s.Radius(10))
 			}
 			ui.Box().Style(tile).Children(func() {
-				ui.Icon(glyph("book", studio)).Style(s.Width(16), s.Height(16))
+				ui.Icon(glyph("book", studio)).Style(s.Width(12), s.Height(12))
 			})
 			ui.Column().Style(s.Of(s.Grow(1), s.Gap(0), s.MinWidth(0))).Children(func() {
 				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FixedLineHeight(20), s.TextColor(t.FG)))
 				ui.Dynamic(func() {
-					ui.Text(p.statusOf(sources.Get())).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					ui.Text(p.statusOf(sources.Get())).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
 						s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted), s.MaxLines(1),
 					)).Role(ui.RoleText)
 				})
@@ -221,7 +227,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 		ui.Dynamic(func() {
 			list := sources.Get()
 			if len(list) > 0 {
-				box := ui.Box().Style(s.Of(s.Width(s.Fill))).Role(ui.RoleList).Label("Sources")
+				listStyle := s.Of(s.Width(424), s.Margin(0, -t.Space2, 0, -t.Space2))
+				if studio {
+					listStyle = s.Of(s.Width(s.Fill), s.Padding(t.Space2))
+				}
+				box := ui.Box().Style(listStyle).Role(ui.RoleList).Label("Sources")
 				box.Children(func() {
 					for _, src := range list {
 						sourceRow(t, p, src, studio)
@@ -239,7 +249,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 func sourceRow(t tokens.Theme, p Props, src Source, studio bool) {
 	busy := src.State == Queued || src.State == Indexing
 	ui.Column().Style(s.Of(
-		s.Width(s.Fill), s.Padding(t.Space2), s.Radius(12*t.RK), s.FontSize(13),
+		s.Width(s.Fill), s.Padding(t.Space2), s.Radius(t.RadiusIn), s.FontSize(13),
 		ui.Animate(motion.Transition(t, "out", ui.Transition{Colors: true})),
 	)).Role(ui.RoleListItem).Children(func() {
 		ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space3), s.MinWidth(0))).Children(func() {
@@ -258,7 +268,7 @@ func sourceRow(t tokens.Theme, p Props, src Source, studio bool) {
 									p.OnFix(src.Key)
 								}
 							}).Style(s.Of(
-								s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
+								s.Height(28), s.Padding(0, 11), s.Radius(pill(t)), s.FontSize(12.5),
 								s.Background(bg), s.TextColor(fg), s.Hover(s.Background(t.Accent2)),
 							)).Children(func() {
 								ui.Text(src.Fix).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(fg)))
@@ -270,7 +280,7 @@ func sourceRow(t tokens.Theme, p Props, src Source, studio bool) {
 									p.OnRemove(src.Key)
 								}
 							}).Style(s.Of(
-								s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
+								s.Height(28), s.Padding(0, 11), s.Radius(pill(t)), s.FontSize(12.5),
 								s.Background(t.Surface), s.TextColor(t.FG),
 								s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.OnTint(t),
 								s.Hover(s.Background(t.Hover)),
@@ -289,10 +299,10 @@ func sourceRow(t tokens.Theme, p Props, src Source, studio bool) {
 }
 
 func sourceMark(t tokens.Theme, src Source, studio bool) {
-	st := s.Of(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.RadiusSm))
+	st := s.Of(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(8*rkM(t)))
 	if studio {
 		st = s.Of(st, s.Background(t.Surface), s.TextColor(t.FG2),
-			s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
+			s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}), s.Radius(10))
 	} else {
 		bg, ink := lane1tokens.AvatarInk(kindColor[src.Kind])
 		st = s.Of(st, s.Background(bg), s.TextColor(ink))
@@ -302,7 +312,7 @@ func sourceMark(t tokens.Theme, src Source, studio bool) {
 		if name == "" {
 			name = "file"
 		}
-		ui.Icon(glyph(name, studio)).Style(s.Width(15), s.Height(15))
+		ui.Icon(glyph(name, studio)).Style(s.Width(12), s.Height(12))
 	})
 }
 
@@ -329,7 +339,10 @@ func detail(t tokens.Theme, src Source, studio bool) {
 			)).Role(ui.RoleProgress).Label("Indexing "+src.Name).
 				Range(0, float64(count), float64(done)).
 				Value(fmtIndex(done, count, unitOf(src))).Children(func() {
-				ui.Box().Style(s.Of(s.Height(s.Fill), s.Width(s.Percent(pct)), s.Radius(2), s.Background(t.AccentMark)))
+				ui.Box().Style(s.Of(
+					s.Height(s.Fill), s.Width(s.Percent(pct)), s.Radius(2), s.Background(t.AccentMark),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Width: true})),
+				))
 			})
 			ui.Text(fmtIndex(done, count, unitOf(src))).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(12), s.TextColor(t.Muted), s.MaxLines(1), s.FontFeatures("tnum"),
@@ -341,16 +354,16 @@ func detail(t tokens.Theme, src Source, studio bool) {
 			line = "Queued"
 		}
 		ui.Row().Style(base).Children(func() {
-			ui.Icon(glyphs.Get("clock", studio)).Style(s.Width(13), s.Height(13), s.TextColor(t.Muted))
-			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted), s.MaxLines(1)))
+			ui.Icon(glyphs.Get("clock", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
+			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted), s.MaxLines(1)))
 		})
 	case Failed:
 		line := src.Error
 		if line == "" {
 			line = "Failed"
 		}
-		ui.Row().Style(s.Of(base, s.Align(s.Start), s.Gap(5), s.MinHeight(18))).Children(func() {
-			ui.Icon(glyphs.Get("alert", studio)).Style(s.Width(13), s.Height(13), s.TextColor(t.BadMark), s.Margin(2, 0, 0, 0))
+		ui.Row().Style(s.Of(base, s.Align(s.Start), s.Gap(5), s.MinHeight(18), s.FixedLineHeight(18))).Children(func() {
+			ui.Icon(glyphs.Get("alert", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.BadMark), s.Margin(3, 0, 0, 0))
 			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Bad), s.MaxLines(3)))
 		})
 	default:
@@ -363,8 +376,8 @@ func detail(t tokens.Theme, src Source, studio bool) {
 			if studio {
 				color = tokens.Mix(t.OKMark, t.OK, 0.2)
 			}
-			ui.Icon(glyph("ok", studio)).Style(s.Width(13), s.Height(13), s.TextColor(color))
-			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted), s.MaxLines(1)))
+			ui.Icon(glyph("ok", studio)).Style(s.Width(12), s.Height(12), s.TextColor(color))
+			ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted), s.MaxLines(1)))
 		})
 	}
 }
@@ -378,10 +391,10 @@ func sourceMenu(t tokens.Theme, p Props, src Source, busy bool, studio bool) {
 	m := ui.MenuBase(open)
 	m.Trigger.Label("Actions for " + src.Name).Style(s.Of(
 		s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
-		s.Radius(t.RadiusPill), s.TextColor(t.FG2), s.Background(s.Transparent),
+		s.Radius(pill(t)), s.TextColor(t.FG2), s.Background(s.Transparent),
 		s.Hover(s.Background(t.Row)),
 	)).Children(func() {
-		ui.Icon(glyph("more", studio)).Style(s.Width(15), s.Height(15))
+		ui.Icon(glyph("more", studio)).Style(s.Width(14), s.Height(14))
 	})
 	m.Popup(func(panel ui.Element) {
 		panel.Style(menuStyle(t))
@@ -420,7 +433,7 @@ func sourceAddMenu(t tokens.Theme, p Props, view, address *ui.Signal[string], st
 	m := ui.MenuBase(open)
 	if empty {
 		m.Trigger.Label("Add source").Style(s.Of(
-			s.Height(32), s.Padding(0, 14), s.Radius(t.RadiusPill), s.Gap(6), s.Align(s.Center),
+			s.Height(32), s.Padding(0, 14), s.Radius(pill(t)), s.Gap(6), s.Align(s.Center),
 			s.FontSize(13), s.TextColor(t.FG), s.Background(t.Surface),
 			s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.OnTint(t),
 			s.Hover(s.Background(t.Hover)),
@@ -435,11 +448,14 @@ func sourceAddMenu(t tokens.Theme, p Props, view, address *ui.Signal[string], st
 			s.Hover(s.Background(t.Row)),
 		)
 		if studio {
-			top, _ := lane1tokens.Btn2(t)
+			from, to := lane1tokens.Btn2(t)
 			st = s.Of(
-				s.Height(28), s.Gap(6), s.Padding(0, 12), s.Radius(t.RadiusPill), s.Align(s.Center),
-				s.FontSize(13), s.FontWeight(t.WeightMedium), s.TextColor(t.FG), s.Background(top),
-				s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.Btn2Depth(t),
+				s.Height(28), s.Gap(6), s.Padding(0, 12, 0, 10), s.Radius(pill(t)), s.Align(s.Center),
+				s.FontSize(13), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
+				ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
+					{Color: from, At: 0}, {Color: to, At: 1},
+				}, Angle: 180}),
+				lane1tokens.Btn2Depth(t),
 				s.Hover(lane1tokens.Btn2Hover(t)),
 			)
 		}
@@ -448,10 +464,16 @@ func sourceAddMenu(t tokens.Theme, p Props, view, address *ui.Signal[string], st
 				ui.Icon(glyph("plus", true)).Style(s.Width(12), s.Height(12))
 			} else {
 				ui.Box().Style(s.Of(s.Width(28), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-					ui.Icon(glyph("plus", false)).Style(s.Width(13), s.Height(13))
+					ui.Icon(glyph("plus", false)).Style(s.Width(12), s.Height(12))
 				})
 			}
-			ui.Text("Add source").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13), s.TextColor(t.FG2)))
+			textStyle := s.Of(s.FontSize(13), s.TextColor(t.FG2))
+			weight := t.WeightRegular
+			if studio {
+				textStyle = s.Of(s.FontSize(13), s.TextColor(t.FG))
+				weight = t.WeightMedium
+			}
+			ui.Text("Add source").Style(tokens.Font(t, weight)).Style(textStyle)
 		})
 	}
 	m.Popup(func(panel ui.Element) {
@@ -484,7 +506,7 @@ func sourceAddMenu(t tokens.Theme, p Props, view, address *ui.Signal[string], st
 						ui.ButtonBase().Label("Add").OnClick(func() {
 							submitWebsite(p, m, address)
 						}).Style(s.Of(
-							s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
+							s.Height(28), s.Padding(0, 11), s.Radius(pill(t)), s.FontSize(12.5),
 							s.Background(bg), s.TextColor(fg),
 						)).Children(func() {
 							ui.Text("Add").Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(fg)))
@@ -574,7 +596,7 @@ func addFooter(t tokens.Theme, p Props, view, address *ui.Signal[string], studio
 	foot := s.Of(s.Padding(10, 0, 0, 0), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)), s.Margin(0, 0, -6, 0))
 	if studio {
 		foot = s.Of(
-			s.Padding(12, t.Space4), s.Background(t.Wash),
+			s.Padding(t.Space4, t.Space4), s.MinHeight(61), s.Background(lane1tokens.Strip(t)),
 			s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
 			s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
 		)
@@ -592,10 +614,14 @@ func menuRow(t tokens.Theme, studio bool, iconName, label string) {
 }
 
 func emptyState(t tokens.Theme, p Props, view, address *ui.Signal[string], studio bool) {
-	ui.Column().Style(s.Of(s.Align(s.Center), s.Gap(4), s.Padding(16, 16, 20, 16))).Children(func() {
+	pad := s.Of(s.Align(s.Center), s.Gap(4), s.Padding(16, 16, 20, 16))
+	if studio {
+		pad = s.Of(pad, s.Padding(28, 16, 30, 16))
+	}
+	ui.Column().Style(pad).Children(func() {
 		ui.Box().Style(s.Of(
 			s.Width(136), s.Height(70), s.Radius(10*t.RK), s.Background(t.Surface),
-			t.ShadowAttr(), s.Position(s.Relative),
+			cardShadow(t), s.Position(s.Relative),
 		)).Children(func() {
 			ghost := s.Of(s.Width(12), s.Height(12), s.Radius(4), s.Background(t.Chip))
 			ui.Box().Style(s.Of(ghost, s.Position(s.Absolute), s.Left(14), s.Top(13)))
@@ -637,6 +663,48 @@ func itemStyle(t tokens.Theme) s.Attr {
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+func rkM(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 1.4
+	}
+	return t.RK
+}
+
+func cardShadow(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Shadow(s.BoxShadow{Color: alpha(t.Line, 0.5)})
+	}
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.Shadow(
+				s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.1)},
+				s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+				s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+			)
+		}
+		return s.Shadow(
+			s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+		)
+	}
+	return t.ShadowAttr()
+}
+
+func cardStyle(t tokens.Theme) s.Attr {
+	return s.Of(s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t))
+}
 
 func hair(t tokens.Theme) s.Color {
 	if t.Mode == tokens.Dark {

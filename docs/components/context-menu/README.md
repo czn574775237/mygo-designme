@@ -42,5 +42,7 @@ agent's Summary / Explanation / Shorter answers. Six themes render.
 
 ## Motion
 
-The menu fades and scales in. The agent's answer appears at once; see
-[`parity.md`](parity.md).
+Menus and the submenu fade and scale in; the delete confirmation row takes the
+danger tint; Delete/Undo enter with a rise; the agent's answer shows a busy
+line for 900ms and then streams word by word every 55ms. Pinning changes the
+row label to "Unpin" and shows the Pinned label. See [`parity.md`](parity.md).

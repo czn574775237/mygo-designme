@@ -207,48 +207,38 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 
 	studio := t.Style == tokens.Studio
-	shell := ui.Box().Style(s.Of(
-		s.Width(400), s.MinWidth(400), s.NoShrink(true), s.Height(152),
+	shell := ui.Column().Style(s.Of(
+		s.Width(s.Fill), s.MaxWidth(400), s.AlignSelf(s.Center), s.Padding(16), s.Gap(16),
 		s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(), s.Overflow(s.Clip),
+		s.Font(t.Sans), s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG),
 	))
+	if studio {
+		shell.Style(s.Padding(0), s.Gap(0))
+	}
 	shell.Role(ui.RoleGroup).Label("Meeting card")
 
 	shell.Children(func() {
-		card := ui.Column().Style(s.Of(
-			s.Width(s.Fill), s.Height(s.Fill), s.Padding(14), s.Gap(12),
-			s.Font(t.Sans), s.FontSize(13), s.TextColor(t.FG),
-		))
+		head := ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(2)))
 		if studio {
-			card.Style(s.Padding(0), s.Gap(0))
+			head.Style(s.Padding(16, 16, 0, 16))
 		}
-
-		card.Children(func() {
-			head := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(12), s.Align(s.Start), s.Justify(s.SpaceBetween)))
-			if studio {
-				head.Style(s.Padding(14, 16, 0, 16))
-			}
-			head.Children(func() {
-				titles := ui.Column().Style(s.Of(s.Grow(1), s.Gap(2)))
-				titles.Children(func() {
-					ui.Text(p.Title).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(14), s.NoWrap(true)))
-					sub := p.Subtitle
-					if sub == "" {
-						sub = "Today, " + p.Start + " to " + p.End
-					}
-					ui.Text(sub).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12.5), s.TextColor(t.Muted)))
-				})
+		head.Children(func() {
+			top := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(12), s.Align(s.Center)))
+			top.Children(func() {
+				ui.Text(p.Title).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(14), s.Grow(1), s.NoWrap(true)))
+				if studio {
+					// Studio's title has a slightly tighter tracking; no token for it.
+				}
 				chip := ui.Row().Style(s.Of(
 					s.Height(20), s.Padding(0, 7), s.Gap(5), s.Align(s.Center),
 					s.Radius(t.RadiusTag), s.FontSize(11.5), s.NoShrink(true),
+					tokens.Font(t, t.WeightMedium),
+					s.Background(t.Chip), s.TextColor(t.FG2),
 					s.Dynamic(func() s.Attr {
-						switch phaseNow() {
-						case live:
+						if phaseNow() == live {
 							return s.Of(s.Background(t.OKBg), s.TextColor(t.OK))
-						case ended:
-							return s.Of(s.Background(t.Soft), s.TextColor(t.FG2))
-						default:
-							return s.Of(s.Background(t.Soft), s.TextColor(t.FG2))
 						}
+						return s.Attr{}
 					}),
 				))
 				chip.Children(func() {
@@ -259,220 +249,287 @@ func New(t tokens.Theme, p Props) ui.Element {
 					ui.Show(func() bool { return phaseNow() != ended }, func() {
 						ui.Icon(icon).Style(s.Of(s.Width(12), s.Height(12)))
 					})
-					ui.Text(func() string { return statusOf(nowOf(), start, end, statusSig.Get()) }).Style(tokens.Font(t, t.WeightMedium))
+					ui.DynamicOn(func() string { return statusOf(nowOf(), start, end, statusSig.Get()) }, func(txt string) {
+						status := ui.Text(txt).Style(tokens.Font(t, t.WeightMedium))
+						if !p.NoMotion {
+							status.Style(ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+								s.Enter(s.Opacity(0), s.Y(4)))
+						}
+					})
 				})
 			})
-
-			// The track, from half an hour before to half an hour after unless
-			// from and to say otherwise.
-			track := ui.Box().Style(s.Of(
-				s.Width(s.Fill), s.Height(32), s.Position(s.Relative), s.Overflow(s.Clip),
-				s.Background(t.Row), s.Radius(8*t.RK),
-				s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5), Inset: true}),
-			))
-			if studio {
-				track.Style(s.Margin(0, 16), s.Width(s.Auto), s.AlignSelf(s.Stretch), s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(t.Line), s.Radius(t.RadiusIn))
+			sub := p.Subtitle
+			if sub == "" {
+				sub = "Today, " + p.Start + " to " + p.End
 			}
-			track.Role(ui.RoleImage).Label(func() string {
-				if phaseNow() == ended {
-					return fmt.Sprintf("The meeting ran %s to %s and has ended", p.Start, p.End)
+			ui.Text(sub).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12.5), s.TextColor(t.Muted)))
+		})
+		// The track, from half an hour before to half an hour after unless
+		// from and to say otherwise.
+		track := ui.Box().Style(s.Of(
+			s.Width(s.Fill), s.Height(40), s.Position(s.Relative), s.Overflow(s.Clip),
+			s.Background(t.Row), s.Radius(8*t.RK),
+			s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5), Inset: true}),
+		))
+		if t.Style == tokens.Blueprint {
+			track.Style(s.Background(t.Surface))
+		}
+		if studio {
+			track.Style(s.Width(s.Auto), s.Margin(16), s.Background(t.Surface), s.Radius(t.RadiusIn),
+				s.Shadow(s.BoxShadow{Spread: 1, Color: t.Line, Inset: true}))
+		}
+		track.Role(ui.RoleImage).Label(func() string {
+			if phaseNow() == ended {
+				return fmt.Sprintf("The meeting ran %s to %s and has ended", p.Start, p.End)
+			}
+			return fmt.Sprintf("Now %s. The meeting runs %s to %s", tm(nowOf()), p.Start, p.End)
+		})
+		track.Children(func() {
+			// The time already gone, left of the now line.
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(0), s.Top(0), s.Bottom(0),
+				s.Width(func() s.Length { return s.Percent(clamp(pct(markerOf(), from, to), 0, 100)) }),
+				ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.28), Width: 1, Gap: 3, Angle: 45}),
+				s.ZIndex(1),
+			)).AccessHidden(true)
+			left, width := pct(start, from, to), pct(end, from, to)-pct(start, from, to)
+			blk := ui.Row().Style(s.Of(
+				s.Position(s.Absolute), s.Top(5), s.Bottom(5), s.Left(s.Percent(left)), s.Width(s.Percent(width)),
+				s.Background(t.AccentBG), s.Radius(5*t.RK),
+				s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.AccentMark, 0.35), Inset: true}),
+				s.Justify(s.SpaceBetween), s.Align(s.Center), s.Padding(0, 6),
+				s.FontSize(11.5), s.FontWeight(s.Weight(t.WeightMedium)),
+			))
+			blk.AccessHidden(true)
+			blk.Children(func() {
+				cut := func() s.Length {
+					c := clamp(float32(nowOf()-start)/float32(maxInt(1, end-start))*100, 0, 100)
+					if phaseNow() == ended {
+						c = 100
+					}
+					return s.Percent(c)
 				}
-				return fmt.Sprintf("Now %s. The meeting runs %s to %s", tm(nowOf()), p.Start, p.End)
-			})
-			track.Children(func() {
-				// The time already gone, left of the now line.
-				ui.Box().Style(s.Of(
+				hatch := ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Left(0), s.Top(0), s.Bottom(0),
-					s.Width(func() s.Length { return s.Percent(clamp(pct(markerOf(), from, to), 0, 100)) }),
-					ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.28), Width: 1, Gap: 3, Angle: 45}),
-					s.ZIndex(1),
-				)).AccessHidden(true)
-				left, width := pct(start, from, to), pct(end, from, to)-pct(start, from, to)
-				blk := ui.Row().Style(s.Of(
-					s.Position(s.Absolute), s.Top(5), s.Bottom(5), s.Left(s.Percent(left)), s.Width(s.Percent(width)),
-					s.Background(t.AccentBG), s.Radius(5*t.RK),
-					s.BorderWidth(1), s.BorderColor(alpha(t.AccentMark, 0.35)),
-					s.Justify(s.SpaceBetween), s.Align(s.Center), s.Padding(0, 6),
-				))
-				blk.AccessHidden(true)
-				blk.Children(func() {
-					cut := func() s.Length {
-						c := clamp(float32(nowOf()-start)/float32(maxInt(1, end-start))*100, 0, 100)
-						if phaseNow() == ended {
-							c = 100
-						}
-						return s.Percent(c)
-					}
-					hatch := ui.Box().Style(s.Of(
-						s.Position(s.Absolute), s.Left(0), s.Top(0), s.Bottom(0),
-						s.Width(cut),
-						ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.55), Width: 1, Gap: 2, Angle: 45}),
-					))
-					if !p.NoMotion {
-						hatch.Style(ui.Animate(motion.Transition(t, "base", ui.Transition{Size: true})))
-					}
-					hatch.AccessHidden(true)
-					chipTime := func(v string) ui.Element {
-						b := ui.Text(v)
-						b.Style(s.Of(
-							s.Font(t.Mono), s.FontSize(11), s.FontWeight(s.Weight(t.WeightMedium)),
-							s.TextColor(t.FG2), s.ZIndex(3),
-						))
-						return b
-					}
-					chipTime(p.Start)
-					ui.Box().Style(s.Grow(1))
-					chipTime(p.End)
-				})
-				line := ui.Box().Style(s.Of(
-					s.Position(s.Absolute), s.Top(0), s.Bottom(0),
-					s.Left(func() s.Length { return s.Percent(pct(markerOf(), from, to)) }),
-					s.Width(2), s.Background(t.AccentMark), s.ZIndex(2),
-					s.Opacity(func() float32 {
-						if phaseNow() == ended {
-							return 0
-						}
-						return 1
-					}),
+					s.Width(cut),
+					ui.GradientFill(ui.Stripes{Color: alpha(t.AccentMark, 0.6), Width: 1, Gap: 5, Angle: 45}),
 				))
 				if !p.NoMotion {
-					line.Style(ui.Animate(motion.Transition(t, "base", ui.Transition{Position: true})))
+					hatch.Style(ui.Animate(motion.Transition(t, "base", ui.Transition{Size: true})))
 				}
-				line.Children(func() {
-					ui.Box().Style(s.Of(
-						s.Position(s.Absolute), s.Top(3), s.Left(-2), s.Width(6), s.Height(6),
-						s.Radius(t.RadiusPill), s.Background(t.AccentMark),
+				hatch.AccessHidden(true)
+				chipTime := func(v string) ui.Element {
+					b := ui.Box().Style(s.Of(
+						s.Padding(0, 6), s.FixedLineHeight(18), s.Radius(4*t.RK),
+						s.Background(t.Surface), s.ZIndex(3),
+						s.FontSize(11.5), s.FontWeight(s.Weight(t.WeightMedium)),
+						s.TextColor(func() s.Color {
+							if t.Mode == tokens.Dark {
+								return t.FG
+							}
+							return t.FG2
+						}),
 					))
+					if studio {
+						b.Style(s.Radius(t.RadiusPill), s.Shadow(s.BoxShadow{Spread: 1, Color: t.Hair}))
+					}
+					b.Children(func() {
+						ui.Text(v).Style(s.Of(s.FontSize(11.5), tokens.Font(t, t.WeightMedium)))
+					})
+					return b
+				}
+				chipTime(p.Start)
+				ui.Box().Style(s.Grow(1))
+				chipTime(p.End)
+			})
+			line := ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Top(0), s.Bottom(0),
+				s.Left(func() s.Length { return s.Percent(pct(markerOf(), from, to)) }),
+				s.Pose(s.Transform{X: -1}),
+				s.Width(2), s.Background(t.AccentMark), s.ZIndex(2),
+				s.Opacity(func() float32 {
+					if phaseNow() == ended {
+						return 0
+					}
+					return 1
+				}),
+			))
+			if !p.NoMotion {
+				line.Style(ui.Animate(motion.Transition(t, "base", ui.Transition{Position: true})))
+			}
+			line.Children(func() {
+				ui.Box().Style(s.Of(
+					s.Position(s.Absolute), s.Top(3), s.Left(-2), s.Width(6), s.Height(6),
+					s.Radius(t.RadiusPill), s.Background(t.AccentMark),
+				))
+			})
+		})
+
+		foot := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.Align(s.Center), s.Padding(16, 0, 0, 0),
+			s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5))))
+		if studio {
+			st := t.Wash
+			if t.Mode == tokens.Dark {
+				st = s.Hex("#181818")
+			} else {
+				st = s.Hex("#fafafa")
+			}
+			foot.Style(s.Padding(16, 16), s.Background(st), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line))
+		}
+		foot.Children(func() {
+			who := ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center), s.Padding(2, 0)))
+			who.Children(func() {
+				shown := len(p.People)
+				if shown > p.Max {
+					shown = p.Max
+				}
+				for i := range shown {
+					avatar(t, p.People[i])
+				}
+				if len(p.People) > shown {
+					rest := p.People[shown:]
+					more := ui.Box().Style(s.Of(
+						s.Width(26), s.Height(26), s.Radius(t.RadiusPill), s.Background(t.Chip),
+						s.TextColor(t.FG2), s.Align(s.Center), s.Justify(s.Center), s.FontSize(10),
+					)).Role(ui.RoleImage).Label(personNames(rest))
+					more.Children(func() {
+						ui.Text("+" + strconv.Itoa(len(rest))).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(9)))
+					})
+				}
+			})
+			ui.Box().Style(s.Grow(1))
+			copySize := float32(32)
+			if studio {
+				copySize = 28
+			}
+			copyBtn := ui.ButtonBase().Label("Copy " + p.Provider + " link")
+			copyBtn.Style(s.Of(
+				s.Width(copySize), s.Height(copySize), s.Radius(t.RadiusPill), s.TextColor(t.FG2),
+				s.Align(s.Center), s.Justify(s.Center),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+				s.Hover(s.Background(t.Row)),
+			))
+			copyBtn.OnClick(func() {
+				ui.Current().Clipboard().SetText(href)
+				copied.Set(true)
+				if p.OnCopy != nil {
+					p.OnCopy(href)
+				}
+			})
+			copyBtn.Children(func() {
+				ui.Show(func() bool { return copied.Get() }, func() {
+					ui.Icon(glyphs.Get("check", studio)).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.OKMark)))
+				})
+				ui.Show(func() bool { return !copied.Get() }, func() {
+					ui.Icon(linkIcon).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.FG2)))
 				})
 			})
 
-			foot := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(8), s.Align(s.Center), s.Padding(6, 0, 0, 0),
-				s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5))))
+			pillBg, pillInk := t.Accent, t.OnAccent
 			if studio {
-				foot.Style(s.Padding(12, 16), s.Background(t.Wash), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line))
+				pillBg, pillInk = t.Ink, t.OnInk
 			}
-			foot.Children(func() {
-				who := ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center)))
-				who.Children(func() {
-					shown := len(p.People)
-					if shown > p.Max {
-						shown = p.Max
-					}
-					for i := range shown {
-						avatar(t, p.People[i])
-					}
-					if len(p.People) > shown {
-						rest := p.People[shown:]
-						more := ui.Box().Style(s.Of(
-							s.Width(26), s.Height(26), s.Radius(t.RadiusPill), s.Background(t.Chip),
-							s.TextColor(t.FG2), s.Align(s.Center), s.Justify(s.Center), s.FontSize(9),
-						)).Role(ui.RoleImage).Label(personNames(rest))
-						more.Children(func() {
-							ui.Text("+" + strconv.Itoa(len(rest))).Style(s.Of(tokens.Font(t, t.WeightMedium), s.FontSize(9)))
-						})
-					}
-				})
-				ui.Box().Style(s.Grow(1))
-				copyBtn := ui.ButtonBase().Label("Copy " + p.Provider + " link")
-				copyBtn.Style(s.Of(
-					s.Width(28), s.Height(28), s.Radius(t.RadiusPill), s.TextColor(t.Muted),
-					s.Hover(s.Background(t.Row)),
-				))
-				copyBtn.OnClick(func() {
-					ui.Current().Clipboard().SetText(href)
-					copied.Set(true)
-					if p.OnCopy != nil {
-						p.OnCopy(href)
-					}
-				})
-				copyBtn.Children(func() {
-					ui.Show(func() bool { return copied.Get() }, func() {
-						ui.Icon(glyphs.Get("check", studio)).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.OKMark)))
-					})
-					ui.Show(func() bool { return !copied.Get() }, func() {
-						ui.Icon(linkIcon).Style(s.Of(s.Width(16), s.Height(16), s.TextColor(t.FG2)))
-					})
-				})
-
-				pillBg, pillInk := t.Accent, t.OnAccent
+			pillH := float32(32)
+			if studio {
+				pillH = 28
+			}
+			pill := ui.Row().Style(s.Of(
+				s.Height(pillH), s.Background(pillBg), s.Radius(t.RadiusPill), s.NoShrink(true),
+				s.Overflow(s.Clip), s.Align(s.Center),
+			))
+			pill.Children(func() {
+				joinBtn := ui.ButtonBase().Label(p.JoinLabel)
+				joinPadL, joinPadR, joinGap := float32(6), float32(12), float32(8)
 				if studio {
-					pillBg, pillInk = t.Ink, t.OnInk
+					joinPadL, joinPadR, joinGap = 11, 12, 6
 				}
-				pill := ui.Row().Style(s.Of(
-					s.Width(93), s.Height(28), s.Background(pillBg), s.Radius(t.RadiusPill), s.NoShrink(true),
+				joinBtn.Style(s.Of(
+					s.Height(pillH), s.Padding(0, joinPadR, 0, joinPadL), s.Gap(joinGap), s.Background(s.Transparent),
+					s.TextColor(pillInk), s.FontSize(13), s.Disabled(s.Opacity(0.55)),
+					tokens.Font(t, t.WeightMedium),
 				))
-				pill.Children(func() {
-					joinBtn := ui.ButtonBase().Label(p.JoinLabel)
-					joinBtn.Style(s.Of(
-						s.Grow(1), s.Height(28), s.Padding(0, 10, 0, 5), s.Gap(6), s.Background(s.Transparent),
-						s.TextColor(pillInk), s.FontSize(13), s.Disabled(s.Opacity(0.55)),
-					))
-					joinBtn.Disabled(func() bool { return phaseNow() == ended })
-					joinBtn.OnClick(join)
-					joinBtn.Children(func() {
-						ui.Icon(videoIcon).Style(s.Of(s.Width(14), s.Height(14), s.TextColor(pillInk)))
-						ui.Text(p.JoinLabel).Style(tokens.Font(t, t.WeightMedium))
-					})
-
-					if len(p.Actions) > 0 {
-						ui.Box().Style(s.Of(s.Width(1), s.Height(14), s.Background(alpha(pillInk, 0.3))))
-
-						more := ui.ButtonBase().Label("More for this meeting")
-						more.Style(s.Of(
-							s.Width(28), s.Height(28), s.Background(s.Transparent), s.TextColor(pillInk),
-							s.Disabled(s.Opacity(0.55)),
-						))
-						more.Disabled(func() bool { return phaseNow() == ended })
-						more.OnClick(func() { menuOpen.Set(!menuOpen.Peek()) })
-						more.Children(func() {
-							ui.Show(func() bool { return actionDone.Get() != "" }, func() {
-								ui.Icon(glyphs.Get("check", studio)).Style(s.Of(s.Width(12), s.Height(12)))
-							})
-							ui.Show(func() bool { return actionDone.Get() == "" && !menuOpen.Get() }, func() {
-								ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(s.Width(11), s.Height(11)))
-							})
-							ui.Show(func() bool { return menuOpen.Get() }, func() {
-								ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(s.Width(11), s.Height(11), s.Pose(s.Transform{Rotate: 180})))
-							})
-						})
-						ui.Popover(more, menuOpen, func(panel ui.Element) {
-							panel.Style(s.Of(
-								s.Width(190), s.Padding(6), s.Background(t.Raised),
-								s.Radius(t.RadiusLg), t.ShadowAttr(),
-							))
-							panel.Role(ui.RoleMenu)
-							for _, action := range p.Actions {
-								a := action
-								item := ui.ButtonBase().Label(a.Label)
-								item.Style(s.Of(
-									s.Width(s.Fill), s.Height(30), s.Padding(0, 8), s.Gap(8), s.Radius(t.RadiusSm),
-									s.FontSize(12.5), s.TextColor(t.FG), s.Justify(s.Start),
-									s.Hover(s.Background(t.Row)),
-								))
-								item.OnClick(func() {
-									menuOpen.Set(false)
-									actionDone.Set(a.Key)
-									if a.Key == "copy" {
-										ui.Current().Clipboard().SetText(p.Title + "\nToday, " + p.Start + " to " + p.End + "\n" + href)
-									}
-									if p.OnAction != nil {
-										p.OnAction(a.Key)
-									}
-								})
-								item.Children(func() {
-									if a.Key == "copy" {
-										ui.Icon(linkIcon).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
-									} else if a.Key == "calendar" {
-										ui.Icon(glyphs.Get("frame", studio)).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
-									} else {
-										ui.Icon(glyphs.Get("file", studio)).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
-									}
-									ui.Text(a.Label).Style(tokens.Font(t, t.WeightRegular))
-								})
-							}
+				joinBtn.Disabled(func() bool { return phaseNow() == ended })
+				joinBtn.OnClick(join)
+				joinBtn.Children(func() {
+					if studio {
+						ui.Icon(videoIcon).Style(s.Of(s.Width(14), s.Height(12), s.TextColor(pillInk)))
+					} else {
+						ui.Box().Style(s.Of(
+							s.Width(26), s.Height(26), s.Radius(6*t.RK), s.Background(s.Hex("#ffffff")),
+							s.Align(s.Center), s.Justify(s.Center),
+						)).Children(func() {
+							ui.Icon(videoIcon).Style(s.Of(s.Width(15), s.Height(13), s.TextColor(t.Accent)))
 						})
 					}
+					ui.Text(p.JoinLabel).Style(tokens.Font(t, t.WeightMedium))
 				})
+
+				if len(p.Actions) > 0 {
+					divTop, divBot := float32(9), float32(9)
+					if studio {
+						divTop, divBot = 8, 8
+					}
+					ui.Box().Style(s.Of(s.Width(1), s.Margin(divTop, 0, divBot, 0), s.Background(alpha(pillInk, 0.3))))
+
+					moreW := float32(32)
+					if studio {
+						moreW = 28
+					}
+					more := ui.ButtonBase().Label("More for this meeting")
+					more.Style(s.Of(
+						s.Width(moreW), s.Height(pillH), s.Background(s.Transparent), s.TextColor(pillInk),
+						s.Align(s.Center), s.Justify(s.Center), s.Disabled(s.Opacity(0.55)),
+					))
+					more.Disabled(func() bool { return phaseNow() == ended })
+					more.OnClick(func() { menuOpen.Set(!menuOpen.Peek()) })
+					more.Children(func() {
+						ui.Show(func() bool { return actionDone.Get() != "" }, func() {
+							ui.Icon(glyphs.Get("check", studio)).Style(s.Of(s.Width(12), s.Height(12)))
+						})
+						ui.Show(func() bool { return actionDone.Get() == "" && !menuOpen.Get() }, func() {
+							ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(s.Width(11), s.Height(11)))
+						})
+						ui.Show(func() bool { return menuOpen.Get() }, func() {
+							ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(s.Width(11), s.Height(11), s.Pose(s.Transform{Rotate: 180})))
+						})
+					})
+					ui.Popover(more, menuOpen, func(panel ui.Element) {
+						panel.Style(s.Of(
+							s.Width(190), s.Padding(6), s.Background(t.Raised),
+							s.Radius(t.RadiusLg), t.ShadowAttr(),
+						))
+						panel.Role(ui.RoleMenu)
+						for _, action := range p.Actions {
+							a := action
+							item := ui.ButtonBase().Label(a.Label)
+							item.Style(s.Of(
+								s.Width(s.Fill), s.Height(30), s.Padding(0, 8), s.Gap(8), s.Radius(t.RadiusSm),
+								s.FontSize(12.5), s.TextColor(t.FG), s.Justify(s.Start),
+								s.Hover(s.Background(t.Row)),
+							))
+							item.OnClick(func() {
+								menuOpen.Set(false)
+								actionDone.Set(a.Key)
+								if a.Key == "copy" {
+									ui.Current().Clipboard().SetText(p.Title + "\nToday, " + p.Start + " to " + p.End + "\n" + href)
+								}
+								if p.OnAction != nil {
+									p.OnAction(a.Key)
+								}
+							})
+							item.Children(func() {
+								if a.Key == "copy" {
+									ui.Icon(linkIcon).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
+								} else if a.Key == "calendar" {
+									ui.Icon(glyphs.Get("frame", studio)).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
+								} else {
+									ui.Icon(glyphs.Get("file", studio)).Style(s.Of(s.Width(13), s.Height(13), s.TextColor(t.Muted)))
+								}
+								ui.Text(a.Label).Style(tokens.Font(t, t.WeightRegular))
+							})
+						}
+					})
+				}
 			})
 		})
 	})

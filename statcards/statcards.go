@@ -56,8 +56,7 @@ const (
 	panelW  = float32(440)
 	cardGap = float32(10)
 	cardW   = (panelW - 3*cardGap) / 4
-	cardH   = float32(155)
-	sparkH  = float32(30)
+	sparkH  = float32(34)
 )
 
 // New builds the stats. It runs once; changes arrive through Props.Live.
@@ -91,7 +90,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	))
 	if studio {
 		root.Style(s.Of(
-			s.Width(panelW), s.Gap(0), s.FontSize(13),
+			s.Width(panelW), s.Gap(0), s.FontSize(14), s.LineHeight(1.5),
 			t.CardStyle(), s.Radius(radius), s.Overflow(s.Clip),
 		))
 	}
@@ -99,14 +98,21 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// Head: what the numbers are about, and the period switch.
 		head := ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(t.Space3)))
 		if studio {
+			st := t.Wash
+			if t.Mode == tokens.Dark {
+				st = s.Hex("#181818")
+			} else {
+				st = s.Hex("#fafafa")
+			}
 			head.Style(s.Of(
-				s.Width(s.Fill), s.MinHeight(48), s.Padding(0, 16), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(t.Space3),
-				s.Background(t.Wash), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+				s.Width(s.Fill), s.MinHeight(48), s.Padding(16, 16), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(t.Space3),
+				s.Background(st), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
 			))
 		}
 		head.Children(func() {
 			if p.Title != "" {
-				ui.Text(p.Title).Style(tokens.Font(t, t.WeightSemibold)).Style(s.FontSize(14), s.TextColor(t.FG), s.MaxLines(1))
+				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FixedLineHeight(20), s.TextColor(t.FG), s.MaxLines(1)))
 			}
 			if len(p.Periods) > 1 {
 				labels := make([]string, len(p.Periods))
@@ -138,7 +144,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		// Four cards across, or cells of one panel in Studio.
 		row := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(cardGap), s.Align(s.Stretch)))
 		if studio {
-			row.Style(s.Of(s.Width(s.Fill), s.Gap(1), s.Align(s.Stretch), s.Background(t.Line)))
+			row.Style(s.Of(s.Width(s.Fill), s.Gap(1), s.Align(s.Stretch), s.Background(tokens.Mix(t.Line, t.Surface, 0.5))))
 		}
 		row.Children(func() {
 			ui.Dynamic(func() {
@@ -150,18 +156,18 @@ func New(t tokens.Theme, p Props) ui.Element {
 				for i, stat := range p.Stats {
 					i, stat := i, stat
 					card := ui.Column().Style(s.Of(
-						s.Width(cardW), s.Height(cardH), s.Padding(12), s.Gap(6),
-						s.Align(s.Stretch), s.Justify(s.SpaceBetween),
+						s.Width(cardW), s.Height(138), s.Padding(16), s.Gap(6),
+						s.Align(s.Stretch),
 					))
 					if studio {
 						card.Style(s.Of(
-							s.Width(0), s.Grow(1), s.Height(cardH), s.Padding(12), s.Gap(6),
-							s.Align(s.Stretch), s.Justify(s.SpaceBetween), s.Background(t.Surface),
+							s.Width(0), s.Grow(1), s.Height(138), s.Padding(16), s.Gap(6),
+							s.Align(s.Stretch), s.Background(t.Surface),
 						))
 					} else {
 						card.Style(s.Of(
-							s.Width(cardW), s.Height(cardH), s.Padding(12), s.Gap(6),
-							s.Align(s.Stretch), s.Justify(s.SpaceBetween),
+							s.Width(cardW), s.Height(138), s.Padding(16), s.Gap(6),
+							s.Align(s.Stretch),
 							t.CardStyle(), s.Radius(radius),
 						))
 					}
@@ -171,23 +177,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 							v = stat.Values[index]
 						}
 						ui.Row().Style(s.Of(s.Align(s.Start), s.Gap(6), s.MinWidth(0))).Children(func() {
-							ui.Box().Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.Muted), s.NoShrink(true))).Children(func() {
+							ui.Box().Style(s.Of(s.Width(14), s.Height(14), s.TextColor(t.FG2), s.NoShrink(true))).Children(func() {
 								ui.Icon(iconFor(stat.Icon, studio)).Style(s.Width(14), s.Height(14))
 							})
 							ui.Text(stat.Label).Style(s.Of(
-								s.Width(46), s.FontSize(12.5), s.LineHeight(1.25), s.TextColor(t.FG2), s.MaxLines(2),
+								s.Width(46), s.FontSize(12.5), s.FixedLineHeight(18), s.TextColor(t.Muted), s.MaxLines(2),
 							))
 						})
-						ui.Row().Style(s.Of(s.Align(s.End), s.Gap(4), s.NoWrap(true))).Children(func() {
-							ui.Text(stat.Prefix + formatNumber(v.Value) + stat.Suffix).Style(tokens.Font(t, t.WeightSemibold)).Style(s.Of(
-								s.FontSize(19), s.LineHeight(1), s.TextColor(t.FG), s.NoWrap(true),
+						ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space2), s.NoWrap(true))).Children(func() {
+							ui.Text(stat.Prefix + formatNumber(v.Value) + stat.Suffix).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+								s.FontSize(14), s.FixedLineHeight(20), s.TextColor(t.FG), s.NoWrap(true),
 							))
 							good := v.Change >= 0
 							if stat.LowerIsBetter {
 								good = v.Change <= 0
 							}
 							chip := ui.Box().Style(s.Of(
-								s.Padding(1, 5), s.Radius(t.RadiusTag), s.FontSize(10), s.NoWrap(true),
+								s.Height(20), s.Padding(0, 6), s.Radius(t.RadiusTag), s.FontSize(12), s.NoWrap(true),
+								s.Align(s.Center), s.Justify(s.Center),
 								ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 							))
 							if good {
@@ -201,10 +208,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 								label += ", " + compare
 							}
 							chip.Label(label).Role(ui.RoleText).Children(func() {
-								ui.Text(change).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(10))
+								ui.Text(change).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12))
 							})
 						})
-						ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(sparkH))).Children(func() {
+						ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(sparkH), s.MarginTop(4))).Children(func() {
 							ui.Image(sparkSVG(t, stat, index, i, p.SparkRange, studio)).Fit(ui.FillBox).Style(s.Width(s.Fill), s.Height(sparkH))
 						})
 					})

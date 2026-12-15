@@ -5,6 +5,7 @@ package modelpicker
 
 import (
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
@@ -123,9 +124,8 @@ func SameModels(a, b []Model) bool {
 }
 
 var (
-	brain     = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5a2.5 2.5 0 0 0-2.5 2.5 3 3 0 0 0-2.2 5 3 3 0 0 0 1.7 5A3 3 0 0 0 12 18V6.5a2 2 0 0 0-2.5-2zM14.5 4.5A2.5 2.5 0 0 1 17 7a3 3 0 0 1 2.2 5 3 3 0 0 1-1.7 5A3 3 0 0 1 12 18"/></svg>`))
-	check     = glyphs.Get("check", false)
-	chevronUp = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10 8 6 12 10"/></svg>`))
+	brain = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5a2.5 2.5 0 0 0-2.5 2.5 3 3 0 0 0-2.2 5 3 3 0 0 0 1.7 5A3 3 0 0 0 12 18V6.5a2 2 0 0 0-2.5-2zM14.5 4.5A2.5 2.5 0 0 1 17 7a3 3 0 0 1 2.2 5 3 3 0 0 1-1.7 5A3 3 0 0 1 12 18"/></svg>`))
+	check = glyphs.Get("check", false)
 )
 
 type state struct {
@@ -254,7 +254,9 @@ func (v *state) view() ui.Element {
 	})
 	root.Children(func() {
 		ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(10))).Children(func() {
-			ui.Text(v.p.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12.5), s.TextColor(t.Muted), s.Grow(1)))
+			ui.Text(v.p.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+				s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted), s.Grow(1),
+			))
 			trigger = v.trigger()
 		})
 
@@ -276,8 +278,11 @@ func (v *state) trigger() ui.Element {
 		tokens.Font(t, t.WeightMedium),
 		s.Height(32), s.Padding(0, 10, 0, 6), s.Gap(7),
 		s.Radius(t.RadiusPill), s.Background(t.Surface), s.TextColor(t.FG),
-		s.FontSize(13), lane1tokens.OnTint(t),
-		s.Hover(lane1tokens.OnTint(t)),
+		s.FontSize(13),
+		ui.Animate(&ui.Transition{
+			Animation: ui.Animation{Duration: 160 * time.Millisecond, Ease: motion.Ease(t)},
+			Shadow:    true,
+		}),
 	)
 	if studio {
 		top, _ := lane1tokens.Btn2(t)
@@ -285,9 +290,17 @@ func (v *state) trigger() ui.Element {
 			tokens.Font(t, t.WeightMedium),
 			s.Height(32), s.Padding(0, 10, 0, 6), s.Gap(8),
 			s.Radius(t.RadiusPill), s.Background(top), s.TextColor(t.FG),
-			s.FontSize(13), lane1tokens.Btn2Depth(t),
-			s.Hover(lane1tokens.Btn2Hover(t)),
+			s.FontSize(13),
+			ui.Animate(&ui.Transition{
+				Animation: motion.Animation(t, "fast"),
+				Shadow:    true,
+			}),
+			btn2Depth(t), s.Hover(btn2Hover(t)),
 		)
+	} else if t.Style == tokens.Blueprint {
+		st = s.Of(st, cardShadow(t), s.Hover(popShadow(t)))
+	} else {
+		st = s.Of(st, softOnTint(t, false), s.Hover(softOnTint(t, true)))
 	}
 	el := ui.ButtonBase().Label("Model for this chat").Style(st).Expanded(func() bool { return v.open.Get() })
 	el.OnClick(func() { v.setOpen(!v.open.Get()) })
@@ -305,15 +318,29 @@ func (v *state) trigger() ui.Element {
 					return firstLetter(m.Name)
 				}
 				return m.Mark
-			}).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(11))
+			}).Style(tokens.Font(t, t.WeightMedium)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontSize(11))
 		})
-		ui.Text(func() string { return picked().Name }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.TextColor(t.FG))
-		ui.Text(func() string { return v.eff.Get() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
-		ui.Show(func() bool { return v.open.Get() }, func() {
-			ui.Icon(chevronUp).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
-		}, func() {
-			ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
-		})
+		ui.Text(func() string { return picked().Name }).Style(tokens.Font(t, t.WeightMedium)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG))
+		ui.Text(func() string { return v.eff.Get() }).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted))
+		ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
+			s.Width(12), s.Height(12), s.TextColor(t.Muted),
+			ui.Animate(&ui.Transition{
+				Animation: func() ui.Animation {
+					a := motion.Animation(t, "in")
+					if !studio {
+						a.Duration = 320 * time.Millisecond
+					}
+					return a
+				}(),
+				Pose: true,
+			}),
+			s.Dynamic(func() s.Attr {
+				if v.open.Get() {
+					return s.Rotate(180)
+				}
+				return s.Attr{}
+			}),
+		))
 	})
 	return el
 }
@@ -332,7 +359,36 @@ func (v *state) panel(studio bool) {
 	if studio {
 		pad = 0
 	}
-	ui.Box().Style(s.Of(t.CardStyle(), s.Width(s.Fill), s.Padding(pad))).Children(func() {
+	blur := float32(6)
+	step := 24
+	if studio {
+		blur = 0
+		step = 30
+	} else if t.Style == tokens.Blueprint {
+		blur = 0
+		step = 14
+	}
+	_ = step
+	anim := motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})
+	anim.ExitDuration = motion.Animation(t, "out").Duration
+	anim.ExitEase = ui.CubicBezier(0.4, 0, 1, 1)
+	if studio {
+		anim.ExitEase = motion.Ease(t)
+	}
+	enterPose := s.Of(s.Opacity(0), s.Scale(0.96))
+	exitPose := s.Of(s.Opacity(0), s.Scale(0.96))
+	if blur > 0 {
+		enterPose = s.Of(enterPose, s.Blur(blur))
+		exitPose = s.Of(exitPose, s.Blur(blur))
+	}
+	if studio {
+		enterPose = s.Of(enterPose, s.Y(0))
+		exitPose = s.Of(exitPose, s.Y(-4))
+	}
+	ui.Box().Style(s.Of(
+		s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t), s.Width(s.Fill), s.Padding(pad),
+		ui.Animate(anim), s.Enter(enterPose), s.Exit(exitPose),
+	)).Children(func() {
 		v.head(studio)
 		v.list(studio)
 		ui.Dynamic(func() {
@@ -356,9 +412,13 @@ func (v *state) head(studio bool) {
 	ui.Row().Style(s.Of(s.Gap(10), pad, s.Align(s.Center))).Children(func() {
 		ui.Box().Style(s.Width(20))
 		ui.Box().Style(s.Grow(1))
+		line := s.LineHeight(1.5)
+		if studio {
+			line = s.FixedLineHeight(13)
+		}
 		for _, label := range []string{"Speed", "Quality", "Cost"} {
 			ui.Text(label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.Width(width), s.FontSize(11), s.TextColor(t.Muted), s.TextAlign(s.Center), s.NoWrap(true),
+				s.Width(width), s.FontSize(11), line, s.TextColor(t.Muted), s.TextAlign(s.Center), s.NoWrap(true),
 			))
 		}
 	})
@@ -398,13 +458,16 @@ func (v *state) list(studio bool) {
 		return true
 	})
 	el.Children(func() {
+		i := 0
 		ui.For(v.ms, func(m Model) string { return m.ID }, func(m Model) {
-			v.row(m)
+			index := i
+			i++
+			v.row(m, index)
 		})
 	})
 }
 
-func (v *state) row(m Model) {
+func (v *state) row(m Model, index int) {
 	t := v.t
 	studio := t.Style == tokens.Studio
 	busy := m.Status == StatusBusy
@@ -436,58 +499,98 @@ func (v *state) row(m Model) {
 		s.Hover(s.Background(t.Row)),
 		s.When(selected, s.Background(selBg)),
 	)
-	el := ui.ButtonBase().Role(ui.RoleRadio).Style(st).Checked(selected).FocusBind(v.focus, m.ID)
-	el.OnClick(func() {
-		v.setValue(m.ID)
-		v.focus.Set(m.ID)
-	})
-	el.Children(func() {
-		ui.Box().Style(s.Of(
-			s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center),
-			s.Radius(v.markRadius()), s.FontSize(11),
-			s.Background(tileBg), s.TextColor(tileInk),
-		)).Children(func() {
-			mark := m.Mark
-			if mark == "" {
-				mark = firstLetter(m.Name)
-			}
-			ui.Text(mark).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(11), s.TextColor(tileInk))
+	step := 24
+	blurIC := float32(2)
+	if studio {
+		step = 30
+		blurIC = 0
+	} else if t.Style == tokens.Blueprint {
+		step = 14
+		blurIC = 0
+	}
+	enter := s.Of(s.Opacity(0), s.Y(-4))
+	if blurIC > 0 {
+		enter = s.Of(enter, s.Blur(blurIC))
+	}
+	outer := ui.Box().Style(s.Of(
+		s.Width(s.Fill),
+		ui.Animate(&ui.Transition{
+			Animation: ui.Animation{
+				Duration: motion.Animation(t, "in").Duration,
+				Ease:     motion.Ease(t),
+				Delay:    time.Duration(40+index*step) * time.Millisecond,
+			},
+			Opacity: true, Pose: true,
+		}),
+		s.Enter(enter),
+	))
+	var el ui.Element
+	outer.Children(func() {
+		el = ui.ButtonBase().Role(ui.RoleRadio).Style(st).Checked(selected).FocusBind(v.focus, m.ID)
+		el.OnClick(func() {
+			v.setValue(m.ID)
+			v.focus.Set(m.ID)
 		})
-
-		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
-			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
-				ui.Text(m.Name).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.TextColor(t.FG))
-				if m.Status == StatusChecking {
-					ui.Spinner().Style(s.Width(10), s.Height(10), s.TextColor(t.Muted)).Label("Checking " + m.Name)
-				} else {
-					ui.Show(selected, func() {
-						color := t.AccentFG
-						if studio {
-							color = t.FG
-						}
-						ui.Icon(check).Style(s.Width(12), s.Height(12), s.TextColor(color))
-					})
+		el.Children(func() {
+			ui.Box().Style(s.Of(
+				s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center),
+				s.Radius(v.markRadius()), s.FontSize(11),
+				s.Background(tileBg), s.TextColor(tileInk),
+			)).Children(func() {
+				mark := m.Mark
+				if mark == "" {
+					mark = firstLetter(m.Name)
 				}
+				ui.Text(mark).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(11), s.TextColor(tileInk))
 			})
-			ui.Text(note).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12), s.NoWrap(true), s.MaxLines(1),
-				s.TextColor(t.Muted),
-				s.When(selected, s.TextColor(t.FG2)),
-				s.When(busy, s.TextColor(t.Warn)),
-			))
-		})
 
-		width := float32(34)
-		if studio {
-			width = 40
-		}
-		v.meter(m.Speed, m.SpeedDetail, selected, m, busy, width)
-		v.meter(m.Quality, m.QualityDet, selected, m, busy, width)
-		v.meter(m.Cost, m.CostDetail, selected, m, busy, width)
+			ui.Column().Style(s.Of(s.Grow(1), s.MinWidth(0), s.Gap(0))).Children(func() {
+				ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
+					ui.Text(m.Name).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG))
+					if m.Status == StatusChecking {
+						ui.Spinner().Style(s.Width(10), s.Height(10), s.TextColor(t.Muted)).Label("Checking " + m.Name)
+					} else {
+						ui.Show(selected, func() {
+							color := t.AccentFG
+							if studio {
+								color = t.FG
+							}
+							pop := ui.CubicBezier(0.34, 1.3, 0.64, 1)
+							if studio {
+								pop = motion.Ease(t)
+							}
+							ui.Icon(check).Style(s.Of(
+								ui.Animate(&ui.Transition{
+									Animation: ui.Animation{Duration: motion.Animation(t, "in").Duration, Ease: pop},
+									Opacity:   true, Pose: true,
+								}),
+								s.Enter(s.Opacity(0), s.Scale(0.6), s.Blur(2)),
+								s.Exit(s.Opacity(0)),
+								s.Width(12), s.Height(12), s.TextColor(color),
+							))
+						})
+					}
+				})
+				ui.Text(note).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+					s.FontSize(12), s.LineHeight(1.5), s.NoWrap(true), s.MaxLines(1),
+					s.TextColor(t.Muted),
+					s.When(selected, s.TextColor(t.FG2)),
+					s.When(busy, s.TextColor(t.Warn)),
+				))
+			})
+
+			width := float32(34)
+			if studio {
+				width = 40
+			}
+			v.meter(m.Speed, m.SpeedDetail, selected, m, busy, width, index, 0)
+			v.meter(m.Quality, m.QualityDet, selected, m, busy, width, index, 1)
+			v.meter(m.Cost, m.CostDetail, selected, m, busy, width, index, 2)
+		})
 	})
 }
 
-func (v *state) meter(value int, detail string, selected func() bool, m Model, busy bool, width float32) {
+func (v *state) meter(value int, detail string, selected func() bool, m Model, busy bool, width float32, rowIdx, meterIdx int) {
 	t := v.t
 	studio := t.Style == tokens.Studio
 	onColor := func() s.Color {
@@ -506,7 +609,11 @@ func (v *state) meter(value int, detail string, selected func() bool, m Model, b
 	meta.Children(func() {
 		for k := 1; k <= 5; k++ {
 			on := k <= value
-			ui.Box().Style(s.Of(
+			bar := s.Of(
+				ui.Animate(&ui.Transition{
+					Animation: ui.Animation{Duration: 320 * time.Millisecond, Ease: motion.Ease(t)},
+					Colors:    true,
+				}),
 				s.Width((width-8)/5), s.Height(8), s.Radius(2),
 				s.Background(func() s.Color {
 					if on {
@@ -517,7 +624,21 @@ func (v *state) meter(value int, detail string, selected func() bool, m Model, b
 					}
 					return t.Rail
 				}),
-			))
+			)
+			if studio && on {
+				bar = s.Of(bar,
+					ui.Animate(&ui.Transition{
+						Animation: ui.Animation{
+							Duration: 360 * time.Millisecond,
+							Ease:     motion.Ease(t),
+							Delay:    time.Duration(140+rowIdx*70+meterIdx*110+(k-1)*35) * time.Millisecond,
+						},
+						Colors: true,
+					}),
+					s.Enter(s.Background(t.Rail)),
+				)
+			}
+			ui.Box().Style(bar)
 		}
 	})
 }
@@ -568,18 +689,38 @@ func (v *state) thinking(studio bool) {
 		pad = s.Of(pad, s.Background(lane1tokens.Strip(t)), s.Radius(0, 0, t.RadiusCard, t.RadiusCard))
 	}
 	ui.Box().Style(hair)
-	ui.Row().Style(s.Of(s.Width(s.Fill), pad, s.Gap(t.Space3), s.Align(s.Center), s.Wrap(true))).Children(func() {
-		ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Grow(1))).Children(func() {
-			ui.Box().Style(s.Of(s.Width(20), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+	rowStyle := s.Of(s.Width(s.Fill), pad, s.Gap(t.Space3), s.Align(s.Center), s.Wrap(true))
+	if studio {
+		rowStyle = s.Of(s.Width(s.Fill), pad, s.Gap(t.Space3), s.Align(s.Center), s.NoWrap(true))
+	}
+	ui.Row().Style(rowStyle).Children(func() {
+		if studio {
+			ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.Grow(1))).Children(func() {
 				ui.Icon(brain).Style(s.Width(16), s.Height(16), s.TextColor(t.Muted))
+				ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Baseline))).Children(func() {
+					ui.Text("Thinking").Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(13), s.FixedLineHeight(20), s.TextColor(t.FG), s.NoWrap(true),
+					))
+					ui.Text(func() string { return v.effortDetail() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12), s.FixedLineHeight(20), s.TextColor(t.Muted), s.NoWrap(true), s.MaxLines(1),
+					))
+				})
 			})
-			ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
-				ui.Text("Thinking").Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.TextColor(t.FG))
-				ui.Text(func() string { return v.effortDetail() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-					s.FontSize(12), s.TextColor(t.Muted), s.NoWrap(true), s.MaxLines(1),
-				))
+		} else {
+			ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center), s.Grow(1))).Children(func() {
+				ui.Box().Style(s.Of(s.Width(20), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+					ui.Icon(brain).Style(s.Width(16), s.Height(16), s.TextColor(t.Muted))
+				})
+				ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
+					ui.Text("Thinking").Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG),
+					))
+					ui.Text(func() string { return v.effortDetail() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12), s.LineHeight(1.5), s.TextColor(t.Muted), s.NoWrap(true), s.MaxLines(1),
+					))
+				})
 			})
-		})
+		}
 		v.effortMenu(studio)
 	})
 }
@@ -600,18 +741,18 @@ func (v *state) effortMenu(studio bool) {
 			tokens.Font(t, t.WeightMedium),
 			s.Height(28), s.Padding(0, 10, 0, 12), s.Gap(6), s.Radius(t.RadiusPill),
 			s.Background(top), s.TextColor(t.FG), s.FontSize(13),
-			lane1tokens.Btn2Depth(t), s.Hover(lane1tokens.Btn2Hover(t)),
+			btn2Depth(t), s.Hover(btn2Hover(t)),
 		))
 	}
 	menu.Trigger.Children(func() {
-		ui.Text(func() string { return v.eff.Get() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG))
+		ui.Text(func() string { return v.eff.Get() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG))
 		ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
 	})
 	menu.Popup(func(panel ui.Element) {
 		panel.Style(s.Of(
 			ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
 			s.Width(220), s.Padding(4), s.Background(t.Surface), s.Radius(t.RadiusCard),
-			t.ShadowAttr(), s.FontSize(13), tokens.Font(t, t.WeightRegular),
+			popShadow(t), s.FontSize(13), tokens.Font(t, t.WeightRegular),
 		))
 		for _, e := range v.efforts {
 			e := e
@@ -637,22 +778,31 @@ func (v *state) effortMenu(studio bool) {
 
 func (v *state) noteLine(strip bool) {
 	t := v.t
-	ui.Show(func() bool { return v.note.Get() != "" }, func() {
-		if strip {
+	if strip {
+		ui.Show(func() bool { return v.note.Get() != "" }, func() {
 			ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(1), s.Background(t.Line)))
-		}
-		st := s.Of(s.Gap(6), s.Align(s.Center), s.MinHeight(20), s.Padding(0, 2))
-		if strip {
-			st = s.Of(st, s.Width(s.Fill), s.Padding(16), s.Background(lane1tokens.Strip(t)))
-		}
-		line := ui.Row().Style(st)
-		line.Role(ui.RoleStatus)
-		line.Children(func() {
-			ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
-			ui.Text(func() string { return v.note.Get() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12.5), s.TextColor(t.Muted), s.NoWrap(true), s.MaxLines(1),
+			line := ui.Row().Style(s.Of(
+				s.Width(s.Fill), s.Gap(6), s.Align(s.Center), s.MinHeight(20), s.Padding(16),
+				s.Background(lane1tokens.Strip(t)),
 			))
+			noteContent(v, line)
 		})
+		return
+	}
+	// Upstream keeps the note line's 20px even when empty, so the stage's
+	// vertical centering matches the settled frame.
+	line := ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center), s.MinHeight(20), s.Padding(0, 2)))
+	line.Role(ui.RoleStatus)
+	ui.Show(func() bool { return v.note.Get() != "" }, func() { noteContent(v, line) })
+}
+
+func noteContent(v *state, line ui.Element) {
+	t := v.t
+	line.Children(func() {
+		ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
+		ui.Text(func() string { return v.note.Get() }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+			s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted), s.NoWrap(true), s.MaxLines(1),
+		))
 	})
 }
 
@@ -667,9 +817,12 @@ func noticeButton(t tokens.Theme, studio bool, warn bool) s.Attr {
 	}
 	if studio {
 		top, _ := lane1tokens.Btn2(t)
-		return s.Of(st, s.Background(top), s.TextColor(t.FG), lane1tokens.Btn2Depth(t), s.Hover(lane1tokens.Btn2Hover(t)))
+		return s.Of(st, s.Background(top), s.TextColor(t.FG), btn2Depth(t), s.Hover(btn2Hover(t)))
 	}
-	return s.Of(st, s.Background(t.Surface), s.TextColor(t.FG), lane1tokens.OnTint(t), s.Hover(s.Background(t.Hover)))
+	if t.Style == tokens.Blueprint {
+		return s.Of(st, s.Background(t.Surface), s.TextColor(t.FG), cardShadow(t), s.Hover(popShadow(t)))
+	}
+	return s.Of(st, s.Background(t.Surface), s.TextColor(t.FG), softOnTint(t, false), s.Hover(softOnTint(t, true)))
 }
 
 func toneBg(t tokens.Theme, tone string) s.Color {

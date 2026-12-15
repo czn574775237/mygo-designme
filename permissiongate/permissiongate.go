@@ -282,11 +282,16 @@ func header(t tokens.Theme, p Props, studio bool) {
 			ui.Icon(lane1icons.HeaderGlyph()).Style(s.Width(14), s.Height(14))
 		})
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
-			// .dm-pgx-ht b: CSS line 14, 500 / 14px.
-			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(14), s.TextColor(t.FG))
+			// .dm-pgx-ht b: CSS line 14, 500 / 14px on the base 1.5 line.
+			titleLH := float32(21)
+			subLH := float32(19.5)
+			if studio {
+				titleLH, subLH = 20, 18
+			}
+			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(14), s.FixedLineHeight(titleLH), s.TextColor(t.FG))
 			if p.Subtitle != "" {
 				// .dm-pgx-ht span: CSS line 15, 13px.
-				ui.Text(p.Subtitle).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.Muted))
+				ui.Text(p.Subtitle).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.FixedLineHeight(subLH), s.TextColor(t.Muted))
 			}
 		})
 	})
@@ -294,10 +299,17 @@ func header(t tokens.Theme, p Props, studio bool) {
 
 func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]string], toggle func(string)) {
 	col := ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0)))
+	if studio && !p.Bare {
+		col.Style(s.MarginBottom(-4))
+	}
 	col.Children(func() {
-		ui.For(p.Scopes, func(sc Scope) string { return sc.Key }, func(sc Scope) {
-			rowStyle := s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3), s.Padding(t.Space2), s.Radius(10*t.RK), s.FontSize(13.5))
-			if studio {
+		for idx, sc := range p.Scopes {
+			rowStyle := s.Of(
+				s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space3),
+				s.MarginX(-t.Space2), s.Padding(t.Space2), s.Radius(10*t.RK), s.FontSize(13.5),
+				s.Hover(s.Background(t.Row)),
+			)
+			if studio && idx < len(p.Scopes)-1 {
 				rowStyle = s.Of(rowStyle, s.BorderWidth(0, 0, 1, 0), s.BorderColor(lane1tokens.Hair(t)))
 			}
 			ui.Row().Style(rowStyle).Children(func() {
@@ -345,11 +357,15 @@ func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]
 
 				}
 				ui.Column().Style(s.Of(s.Grow(1), s.Gap(0))).Children(func() {
-					// .dm-pgx-o inherits 13.5px; the label is regular weight.
-					ui.Text(sc.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.FG))
+					// .dm-pgx-o inherits 13.5px on the base 1.5 line; the label is regular weight.
+					labelLH := float32(20.25)
+					if studio {
+						labelLH = 20
+					}
+					ui.Text(sc.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.FixedLineHeight(labelLH), s.TextColor(t.FG))
 					if sc.Detail != "" {
 						// .dm-pgx-o .dm-d: CSS line 36, 12px / muted.
-						ui.Text(sc.Detail).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
+						ui.Text(sc.Detail).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted))
 					}
 				})
 				if sc.Risk != "" {
@@ -357,7 +373,7 @@ func scopes(t tokens.Theme, p Props, studio, single bool, valueSig *ui.Signal[[]
 					ui.Text(sc.Risk).Style(tokens.Font(t, t.WeightMedium)).Style(tag).Tooltip(sc.RiskDetail)
 				}
 			})
-		})
+		}
 	})
 }
 

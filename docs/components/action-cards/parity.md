@@ -23,17 +23,34 @@ team and account names, and the old/new close dates.
 
 ## Honest gaps
 
-- The looping picture is not animated: the first item is the focused window
-  and one grey slip follows it. There is no gliding pointer, no item change,
-  no scrolling track, and no per-card pace; reduced motion is trivially met.
-- Only the first item of each picture is drawn; the scroll wraps and the
-  neighbouring slip above the window are omitted.
-- Every card is stacked at 440px, matching upstream's under-900px container
-  layout rather than its three-across desktop row. The 165px card height and
-  12px gap centre the stack at the same place as the 1440×900 baseline.
-- The calendar and mail tiles use the measured `--dm-av-r`/`--dm-av-b` values
-  from `designme.css:43`; the other tile colours are theme tokens.
-- `Handled` / `Undo` is a port addition requested for this gallery; upstream
-  only exposes `onAction` and the pictures keep their own loop.
-- Card shadows are token shadows with one inset hairline; the four-layer Soft
-  window shadow is approximated by two token steps.
+- The looping pointer cursor is not drawn; the picture states, marks, pace and wrap are animated.
+- Every card is stacked at 440px, matching the under-480px container query; `Handled` / `Undo` remains the gallery's port addition.
+- The calendar and mail tiles use the measured `--dm-av-r`/`--dm-av-b` values; the other tile colours are theme tokens.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/action-cards/{ActionCards.tsx,action-cards.css,Demo.tsx}`.
+The stage is 440px wide, so the Solid container query below 480px applies: the
+cards stack in one column, each 168px tall with a 46% picture column and the
+track inset 8px from the picture's left. The card edge is the single inset
+hairline (no outer panel shadow). Items are full-height windows/slips, with the
+slip above and below centred around the focused window.
+
+Blueprint now squares every corner (card, picture window, slips, tiles, marks,
+buttons, tags), uses the uppercase 10.5px/19px tag (padding 0 6, letter-spacing
+.03em) and the 40% lime draft tint (14% in dark); Soft/Studio use the 11px tag
+and 10% accent tint. The button is 28px with 11px side padding; the picture
+markers, calendar/mail tiles, long right arrow and sparkle are local glyphs
+sized to the upstream 24px icon set.
+
+Motion: each picture runs upstream's pace table (dwell, glide, start offset),
+marks its control (commit tick, date tag, Drafted→Sent crossfade), scrolls to
+the next item with the Soft base transition, wraps unseen to the duplicate first
+item, holds while the pointer rests on the cards, and stays still under
+`Preferences().ReduceMotion`.
+
+Remaining gap: the looping pointer cursor glyph (the blue arrow that glides to
+the control and presses it) is not drawn. Snapshots from `/tmp/ref-all` capture
+different loop moments (the reference has a pointer and both commit ticks
+filled); the native demo starts at the resting first item, like Solid's settled
+Demo.

@@ -74,24 +74,15 @@ func demoProps() Props {
 	}
 }
 
-// StageProps is the accepted static stage: the foot stays folded and the log
-// is pinned to the build rows, matching the upstream baseline and shots.
-func StageProps(t tokens.Theme) Props {
-	p := demoProps()
-	p.Summary = "-"
-	p.PinScroll = 121
-	return p
-}
+// StageProps is the settled demo: the finished run with its summary at the
+// foot and the log pinned to its newest line.
+func StageProps(t tokens.Theme) Props { return demoProps() }
 
 func GalleryDemo(t tokens.Theme) { New(t, demoProps()) }
 
-// StageDemo is the 440px centred stage used by the native shot exporter. The
-// upstream baseline is captured before its foot folds open, so the static
-// stage omits that strip and lets the build rows show at the top of the log.
+// StageDemo is the 440px centred stage used by the native shot exporter.
 func StageDemo(t tokens.Theme) func() {
 	p := demoProps()
-	p.Summary = "-"
-	p.PinScroll = 121
 	return func() {
 		ui.Box().Style(s.Of(
 			s.Width(s.Fill), s.Height(s.Fill), s.Background(t.Page),

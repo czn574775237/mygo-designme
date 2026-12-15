@@ -28,12 +28,32 @@ a theme field.
 
 ## Honest gaps
 
-- The list does not reflow, stagger, glide or ease to its new height when the
-  filter changes; rows swap in place.
-- Only one hover highlight exists at a time; there is no highlight that glides
-  between rows.
-- Studio's filter chips use the selected surface fill and a hairline ring, not
-  the stacked inset overlay.
-- Rows are not clipped to overflow while changing height, and the relevance
-  bar does not animate from zero.
+- Relevance bars render at their settled width and do not animate from zero.
+- Rows enter together rather than staggering 40ms per row; filter reflow/glide uses the native transitions described below.
+- Studio's stacked inset overlays are emulated with the equivalent composited fill.
 - Marks use luminance for their ink rather than per-avatar ink tokens.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/source-stack/{SourceStack.tsx,source-stack.css,Demo.tsx}`.
+
+- Answer is 14px on the `.dm-msg` 1.65 line-height.
+- Filter chips are white surface tiles with an inset `pick-line`/`pick-on`
+  edge (50%): Soft/Blueprint hover shows the stronger `faint` edge; Studio adds
+  the `--dm-row` / `--dm-row-on` overlay (measured 4%/7% and 6.5%/12% of FG over
+  `--dm-chip`) while keeping the quiet edge. The pill uses chip-fill, switches
+  its chevron over 400ms, and in Studio composites the row fill while hovered
+  and the stronger row-on fill while open.
+- Rows animate position/opacity/size on filter changes, enter/exit, and no
+  longer use per-row hover fills: one absolute highlight at 38px glides between
+  rows over 260ms (`mx-glide`). The open list folds with a height/opacity
+  transition rather than appearing at once.
+- The open-source button is opacity 0 until its row is hovered or the button is
+  focus-visible; pill marks and buttons are square in Blueprint; Studio marks
+  use the 1.4 mark radius.
+
+Remaining gaps: the list's `0.8s` relevance-bar `scaleX(0)` entrance is not
+animated (bars render at their settled width); rows enter together rather than
+staggering 40ms per row; Studio's stacked inset overlays are emulated with the
+equivalent composited fill. Blueprint/Studio references in `/tmp/ref-all` show
+the list closed; the native `Demo` matches Solid's `defaultOpen` list.

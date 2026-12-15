@@ -83,6 +83,31 @@ func TestEventCalendarOpenDetailsAndBookSlot(t *testing.T) {
 	}
 }
 
+func TestEventCalendarCompactGridGeometry(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	tt := ui.NewTester(func() { Demo(th) }, 440, 700)
+	for _, want := range []string{"9:00", "9:30", "12:00", "4:30"} {
+		if !tt.HasText(want) {
+			t.Fatalf("missing time label %q: %q", want, tt.Texts())
+		}
+	}
+	nine, ok := tt.Find("9:00")
+	if !ok {
+		t.Fatal("missing 9:00 label")
+	}
+	ten, ok := tt.Find("10:00")
+	if !ok {
+		t.Fatal("missing 10:00 label")
+	}
+	// The compact grid is 56px per hour (28px half-hour rows).
+	if got, want := ten.Y-nine.Y, float32(narrowHeight); got < want-1 || got > want+1 {
+		t.Fatalf("hour pitch %.1f, want %.1f", got, want)
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked reads: %v", u)
+	}
+}
+
 func TestEventCalendarSixThemes(t *testing.T) {
 	for _, style := range []tokens.Style{tokens.Blueprint, tokens.Soft, tokens.Studio} {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {

@@ -93,9 +93,10 @@ func TestDelegationTreeSixThemes(t *testing.T) {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 520, 900)
 			for _, want := range []string{
-				"Redesign the pricing page", "2 running", "0:01", "$0.02",
-				"Splitting the work", "Research", "5 competitor pages", "$0.01",
-				"Orchestrator · its own $0.00 · 2 agents $0.02 · 345 tokens",
+				"Redesign the pricing page", "2 running", "0:05", "$0.23",
+				"3 agents at work", "Research", "Notes in Pricing v4", "Read the pages",
+				"Plan cards in Figma", "Update cards", "Brand tokens", "Rewrite the plan blurbs",
+				"Orchestrator · its own $0.02 · 3 agents $0.21 · 3.4k tokens",
 			} {
 				if !tt.HasText(want) {
 					t.Errorf("%v/%v missing %q: %q", style, mode, want, tt.Texts())
@@ -107,4 +108,28 @@ func TestDelegationTreeSixThemes(t *testing.T) {
 			tt.Close()
 		}
 	}
+}
+
+func TestDelegationTreeSplitFollowsSelection(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	root := Node{
+		ID: "root", Name: "Orchestrator", Task: "One agent", Status: Running, Cost: .5, Tokens: 1000,
+		Children: []Node{{
+			ID: "des", Name: "Design", Task: "Plan cards", Status: Running, Cost: .2, Tokens: 2000,
+			Children: []Node{{ID: "des1", Name: "Update cards", Task: "Pricing", Status: Done, Cost: .3, Tokens: 500}},
+		}},
+	}
+	tt := ui.NewTester(func() {
+		New(th, Props{Title: "Redesign", Seconds: 3, Root: root, Settled: true})
+	}, 520, 500)
+	if !tt.HasText("Orchestrator · its own $0.50 · 1 agent $0.50 · 3.5k tokens") {
+		t.Fatalf("root split: %q", tt.Texts())
+	}
+	if err := tt.Click("Design"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("Design · its own $0.20 · 1 step $0.30 · 2.5k tokens") {
+		t.Fatalf("selected split: %q", tt.Texts())
+	}
+	tt.Close()
 }

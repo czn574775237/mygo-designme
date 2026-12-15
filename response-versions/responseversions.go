@@ -134,18 +134,21 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	root := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(14), s.FontSize(14)))
 	root.Children(func() {
-		answer := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(0)))
+		if p.Prompt != "" {
+			lane2.Bubble(t, p.Prompt)
+		}
+		answerGap := t.Space2
+		if t.Style == tokens.Studio {
+			answerGap = 0
+		}
+		answer := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(answerGap)))
 		if t.Style == tokens.Studio {
 			answer.Style(s.Of(
-				s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(),
+				s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t),
 				s.Overflow(s.Clip),
 			))
 		}
 		answer.Children(func() {
-			if p.Prompt != "" {
-				box := ui.Box().Style(s.Of(s.Padding(16, 16, 0, 16)))
-				box.Children(func() { lane2.Bubble(t, p.Prompt) })
-			}
 			answerText := ui.Box().Style(s.Of(s.Padding(func() float32 {
 				if t.Style == tokens.Studio {
 					return 16
@@ -257,15 +260,11 @@ func copyButton(t tokens.Theme, copied *ui.Signal[bool], text func() string, onC
 // words is upstream's dm-rvx-t .dm-w (response-versions.css:14-17,33-34):
 // each word fades in over 450ms (440ms in Studio, without the blur).
 func words(t tokens.Theme, text string, streaming func() bool) {
-	row := ui.Row().Style(s.Of(s.Wrap(true), s.Gap(0), s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG)))
+	row := ui.Row().Style(s.Of(s.Wrap(true), s.GapX(4), s.GapY(0), s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG)))
 	row.Children(func() {
 		all := splitWords(text)
 		for i, w := range all {
-			shown := w
-			if i > 0 {
-				shown = " " + w
-			}
-			word := ui.Text(shown).Style(tokens.Font(t, t.WeightRegular))
+			word := ui.Text(w).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(14), s.LineHeight(1.65), s.TextColor(t.FG)))
 			if streaming() {
 				a := motion.Animation(t, "slow")
 				a.Delay = time.Duration(i) * 12 * time.Millisecond

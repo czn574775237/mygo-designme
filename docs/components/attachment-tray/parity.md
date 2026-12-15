@@ -64,7 +64,16 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 
 - The dashed edge is MyGo's native dashed border at 1.5px instead of the
   upstream SVG marching-ants path. Dash spacing and the marching animation are
-  not reproduced; the drag state does change its color and fill.
+  not reproduced; the drag state does change its color and fill, and hover
+  takes the accent fill/edge.
+- The root restores upstream's 10px column gap (Studio 0), Studio's list uses
+  6/16 padding, the card clips its rounded corners and the strip carries the
+  full top hairline; Studio's Add files pill uses local inset `--dm-btn2`
+  shadows. The card and empty-state art use local upstream `--dm-shadow`
+  (`tokens.Theme.ShadowAttr()` is not the Blueprint/Studio-light card shadow).
+- Reading shows a spinner and `Reading`; the gradient text shimmer itself is
+  still not animated. The progress wash and Studio rail fill ease their width
+  over 300ms linear.
 - The upload wash is a native gradient overlay clipped to the progress width;
   upstream's three stops at `p−24px`, `p−1px`, `p` are approximated by a two-stop
   gradient. Blueprint's 2px type-colored rail is drawn separately.
@@ -94,9 +103,16 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
 | reduced motion | [strip](../../../proof/motion/upstream/attachment-tray/reduced-reduce/strip.png) | [strip](../../../proof/motion/native/attachment-tray/reduced-reduce/strip.png) |
 
 Upstream timing files record their actual CDP frame rate and span; native
-timing files record a virtual 60Hz `ui.Tester` clock. Marching dashes and the
-shimmer are not animated natively; row enter uses the same duration/easing
-token (`--dm-t-slow`) from `designme.css:71`.
+timing files record a virtual 60Hz `ui.Tester` clock. Row enter now runs the
+`--dm-t-slow` duration with 80ms batch stagger and the style's blur-in; remove
+plays the style's leave fade/rise (350ms Soft, 260ms Blueprint, 180ms Studio)
+and calls `OnRemove` after the 320ms timer, as upstream. Marching dashes and
+the text shimmer remain the motion gaps; the reading spinner and progress
+wash/rail width transitions are active.
+
+Calibration mismatch against `/tmp/ref-all`: blue/dark 0.87→0.78,
+blue/light 0.76→0.69, soft/dark 0.93→0.79, soft/light 0.84→0.73,
+studio/dark 0.89→0.56, studio/light 1.17→0.50.
 
 ## Icon parity (structure gate)
 

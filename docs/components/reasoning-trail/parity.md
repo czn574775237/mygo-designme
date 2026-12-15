@@ -119,3 +119,42 @@ Side-by-side component crops:
 
 Only generic glyphs are used; any brand-shaped source icon is replaced by a
 neutral frame/file/web glyph at the upstream size and weight.
+
+## Solid 2 calibration
+
+Read against Solid 2 `web/src/components/reasoning-trail/{ReasoningTrail.tsx,reasoning-trail.css,Demo.tsx}`.
+Where this section conflicts with older notes above, this section wins.
+
+- The trail is bare by default: `padding: 6px 0` (no horizontal padding), which
+  matches the 440px stage and fixes the earlier +7px horizontal offset.
+  `Props.Panel` opts into the Soft/Blueprint card (`padding: 6px` + surface,
+  radius, shadow); Studio always renders its card.
+- Studio header `min-height` and foot `min-height` use `--dm-strip-y: 16px`
+  (60px header, 61px foot); the foot strip is `--dm-strip` over the full card
+  width, with a top hairline and rounded card bottom. Body hairline is on top.
+- Soft and Blueprint done steps are a 12px `--dm-ok` check in the 16px mark
+  column (not grey); next is a 6px `--dm-faint` dot; now is the 6px pulsing
+  `--dm-muted` dot. Studio keeps its 16px green disc with the 10px/3.2 tick,
+  hairline next ring and turning now ring; the rail is 1px at left 7.5 with
+  Studio `--dm-line`/`--dm-line-strong`.
+- Row padding is 6px vertical, 24px left (Studio 28px, line-height 20/18),
+  matching upstream's 51px pitch. Detail is a block under the label with 1px
+  margin outside Studio.
+- Source chips use the upstream `.dm-fchip` geometry: 26px high, 0 10px 0 8px
+  padding, 12.5px text, surface fill and half-line inset ring, pill radius.
+  Brand glyphs remain neutral local marks.
+- Edits use the upstream structure: `.dm-rtr-li` row then `.dm-rtr-edit`
+  block (10px*`--dm-rk` radius non-Studio, `--dm-r-box` Studio, padding 8×10
+  or 8×12, last margin 6px).
+- Motion: header fold uses `Collapse` height + opacity over `--dm-t`; rows enter
+  with upstream's `dm-enter` (6px rise, 4px blur outside Blueprint, 50ms
+  stagger); Studio's rail fill scales from the top over 440ms with 200ms delay
+  and finished discs settle from scale .5. Switching views replays row
+  entrances.
+
+Remaining gaps: the measured body-height animation between views on switch
+(Solid2 animates height from the previous body height), the Studio
+`dm-just`/`dm-next-in` ring delay choreography, the exact CSS ring spinner
+geometry (`ui.Spinner` spokes differ), live `reading` chip shimmer, and brand
+Figma/TS source icons (neutral glyphs used). Residual static mismatch is
+0.49–0.51% Soft/Blueprint and 0.83–0.87% Studio.

@@ -100,13 +100,13 @@ type auditNode struct {
 }
 
 var auditNodes = []auditNode{
-	{"composer Pricing v4 chip", "Pricing v4", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(576, 528, 645, 548), image.Rect(602, 540, 663, 560), 13, s.RGB(82, 82, 82), 400},
-	{"composer user bubble", "Tighten the spacing on the plan cards", "composer", "reference/upstream/composer/soft-light.png", "designme.css:281; composer.css:39", image.Rect(670, 378, 940, 400), image.Rect(676, 377, 924, 397), 14, s.RGB(17, 17, 17), 400},
-	{"composer attachment chip", "Pricing / Desktop", "composer", "reference/upstream/composer/soft-light.png", "designme.css:212", image.Rect(700, 349, 801, 367), image.Rect(702, 349, 805, 367), 12.5, s.RGB(17, 17, 17), 400},
-	{"composer Edit chip", "Edit", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(799, 529, 824, 545), image.Rect(783, 540, 806, 560), 13, s.RGB(82, 82, 82), 400},
-	{"thinking header", "3 cards to fix, 2 changes planned", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,21", image.Rect(530, 306, 760, 328), image.Rect(546, 305, 898, 326), 14, s.RGB(17, 17, 17), 400},
-	{"thinking step label", "Open Pricing v4 in Figma", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,48,49", image.Rect(530, 342, 710, 365), image.Rect(538, 344, 901, 365), 14, s.RGB(82, 82, 82), 400},
-	{"thinking step time", "1.3s", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:51", image.Rect(900, 346, 940, 364), image.Rect(909, 346, 930, 364), 12, s.RGB(106, 106, 106), 400},
+	{"composer Pricing v4 chip", "Pricing v4", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(576, 528, 645, 548), image.Rect(586, 526, 648, 546), 13, s.RGB(82, 82, 82), 400},
+	{"composer user bubble", "Tighten the spacing on the plan cards", "composer", "reference/upstream/composer/soft-light.png", "designme.css:281; composer.css:39", image.Rect(670, 378, 940, 400), image.Rect(674, 379, 924, 399), 14, s.RGB(17, 17, 17), 400},
+	{"composer attachment chip", "Pricing / Desktop", "composer", "reference/upstream/composer/soft-light.png", "designme.css:212", image.Rect(700, 349, 801, 367), image.Rect(700, 351, 801, 369), 12.5, s.RGB(17, 17, 17), 400},
+	{"composer Edit chip", "Edit", "composer", "reference/upstream/composer/soft-light.png", "composer.css:49; designme.css:168", image.Rect(799, 529, 824, 545), image.Rect(798, 526, 822, 546), 13, s.RGB(82, 82, 82), 400},
+	{"thinking header", "3 cards to fix, 2 changes planned", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,21", image.Rect(530, 306, 760, 328), image.Rect(538, 305, 908, 326), 14, s.RGB(17, 17, 17), 400},
+	{"thinking step label", "Open Pricing v4 in Figma", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:8,48,49", image.Rect(530, 342, 710, 365), image.Rect(538, 344, 900, 365), 14, s.RGB(82, 82, 82), 400},
+	{"thinking step time", "1.3s", "thinking", "reference/upstream/thinking/soft-light.png", "thinking.css:51", image.Rect(900, 346, 940, 364), image.Rect(908, 346, 930, 364), 12, s.RGB(106, 106, 106), 400},
 }
 
 func relativeErr(a, b float32) float32 {

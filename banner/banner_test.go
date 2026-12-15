@@ -1,6 +1,7 @@
 package banner
 
 import (
+	"time"
 	"testing"
 
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -31,6 +32,7 @@ func TestBannerDismissAndUndo(t *testing.T) {
 	if dismissed != 1 {
 		t.Fatalf("dismissed %d times", dismissed)
 	}
+	tt.Advance(400 * time.Millisecond)
 	if tt.HasText("Memory that carries across threads") || !tt.HasText("Banner dismissed") {
 		t.Fatalf("after dismiss: %q", tt.Texts())
 	}

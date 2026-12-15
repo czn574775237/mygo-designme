@@ -58,14 +58,20 @@ logo. A `Node` holds callbacks and a slice, so build `Live.Root` with
 
 ## States
 
-The gallery `Demo` is the run's first settled second: Orchestrator and Research,
-`2 running · 0:01`, `$0.02`, and the footer split `Orchestrator · its own
-$0.00 · 2 agents $0.02 · 345 tokens`. The richer failed/retried/waiting run is
-exercised in the package tests and can be passed through `Props.Root`.
+The gallery `Demo` is Solid 2's settled mid-run state: Orchestrator and three
+agents, research done with its read step, design running with one step in
+hand and one queued, copy queued — `2 running · 0:05`, `$0.23`, and the footer
+split `Orchestrator · its own $0.02 · 3 agents $0.21 · 3.4k tokens`. Failed,
+retried, waiting and approval runs are exercised in the package tests and can
+be passed through `Props.Root`.
 
 The header reads `Done`, `Needs you`, `1 failed`, `N running`, `Wrapping up`
 or `Starting`, in that order. Rows show the queued ring, running spinner,
 waiting ring and dot, done tick and failed cross; a rerouted failure fades
-back and stops counting. The footer starts on the whole run and follows the
-picked node. Blueprint uses square corners; Soft and Studio keep their card
-radii and Studio the larger inner padding.
+back and stops counting. Rails and curved branches are drawn under the rows
+from the same geometry as upstream (22px per level, 8px corners, 10px miter
+cuts in Blueprint), tinted to the last started child. Folding a branch
+collapses its rows with a height/opacity transition and repaints the lines.
+The footer starts on the whole run and follows the picked node. Blueprint uses
+square corners; Soft and Studio keep their card radii and Studio's 8px inset
+and foot strip.

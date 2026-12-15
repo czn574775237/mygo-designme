@@ -6,6 +6,7 @@ package contextmeter
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -199,9 +200,21 @@ func New(t tokens.Theme, p Props) ui.Element {
 		return sum
 	}
 	pctOf := func() int { return int(math.Round(totalOf() / p.limit() * 100)) }
-	hotOf := func() bool {
-		return float32(pctOf()) >= float32(math.Round(float64(p.WarnAt*100)))
+	totalAni := ui.AnimateTo(func() float32 { return float32(totalOf()) },
+		ui.Animation{Duration: 900 * time.Millisecond, Ease: motion.Ease(t)})
+	arcAni := ui.AnimateTo(func() float32 { return float32(pctOf()) },
+		ui.Animation{Duration: 420 * time.Millisecond, Ease: motion.Ease(t)})
+	hotAnimated := func() bool {
+		shownPct := int(math.Round(float64(totalAni.Get()) / p.limit() * 100))
+		return float32(shownPct) >= float32(math.Round(float64(p.WarnAt*100)))
 	}
+	warnAni := ui.AnimateTo(func() float32 {
+		if hotAnimated() {
+			return 1
+		}
+		return 0
+	}, ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.CubicBezier(0.65, 0, 0.35, 1)})
+	lit := ui.NewSignal("")
 	colorOf := func(v Part) s.Color {
 		if v.Color != (s.Color{}) {
 			return v.Color
@@ -229,40 +242,54 @@ func New(t tokens.Theme, p Props) ui.Element {
 	rootStyle := s.Of(s.Width(s.Fill), s.MaxWidth(340), s.AlignSelf(s.Center), s.Align(s.Start), s.Gap(t.Space2))
 	root := ui.Column().Style(rootStyle)
 
-	// The ring: 20px rail with the filled arc, warning near the limit.
+	// The ring: 20px rail with the filled arc, warning wiping over the accent.
 	ring := func() ui.Element {
 		box := ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.NoShrink(true)))
-		var shown int
-		var hot bool
 		box.Draw(func(p *ui.Painter, r ui.Rect) {
-			pct := float32(shown) / 100
+			pct := arcAni.Peek() / 100
 			if pct > 1 {
 				pct = 1
 			}
 			if pct < 0 {
 				pct = 0
 			}
-			fill := t.AccentMark
-			if hot {
-				fill = t.WarnMark
+			warn := warnAni.Peek()
+			if warn < 0 {
+				warn = 0
+			}
+			if warn > 1 {
+				warn = 1
 			}
 			// Upstream is an 18px SVG in a 20px box; inset the ring to 17.6.
 			const inset = 1.2
 			outer := ui.Rect{X: r.X + inset, Y: r.Y + inset, W: r.W - 2*inset, H: r.H - 2*inset}
-			p.FillConicGradient(outer, ui.ConicGradient{
-				Angle: -90,
-				Stops: []ui.GradientStop{
-					{Color: fill, At: 0},
-					{Color: fill, At: pct},
-					{Color: t.Rail, At: pct},
-					{Color: t.Rail, At: 1},
-				},
-			}, outer.W/2)
+			radius := outer.W / 2
+			if pct <= 0 {
+				p.FillConicGradient(outer, ui.ConicGradient{
+					Angle: -90, Stops: []ui.GradientStop{{Color: t.Rail, At: 0}, {Color: t.Rail, At: 1}},
+				}, radius)
+			} else {
+				stops := []ui.GradientStop{
+					{Color: t.AccentMark, At: 0}, {Color: t.AccentMark, At: pct},
+					{Color: t.Rail, At: pct}, {Color: t.Rail, At: 1},
+				}
+				p.FillConicGradient(outer, ui.ConicGradient{Angle: -90, Stops: stops}, radius)
+				if warn > 0 {
+					w := pct * warn
+					p.FillConicGradient(outer, ui.ConicGradient{
+						Angle: -90,
+						Stops: []ui.GradientStop{
+							{Color: t.WarnMark, At: 0}, {Color: t.WarnMark, At: w},
+							{Color: s.Transparent, At: w}, {Color: s.Transparent, At: 1},
+						},
+					}, radius)
+				}
+			}
 			inner := ui.Rect{X: outer.X + 2.6, Y: outer.Y + 2.6, W: outer.W - 5.2, H: outer.H - 5.2}
 			p.Fill(inner, t.Surface, inner.H/2)
 		})
-		ui.Watch(pctOf, func(v, _ int) { shown = v; box.Repaint() })
-		ui.Watch(hotOf, func(v, _ bool) { hot = v; box.Repaint() })
+		ui.Watch(arcAni.Get, func(v, _ float32) { box.Repaint() })
+		ui.Watch(warnAni.Get, func(v, _ float32) { box.Repaint() })
 		return box
 	}
 
@@ -283,9 +310,20 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 		btn.Children(func() {
 			ring()
-			ui.Text(func() string { return fmt.Sprintf("%d%%", pctOf()) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.TextColor(t.FG))
+			ui.Text(func() string {
+				return fmt.Sprintf("%d%%", int(math.Round(float64(totalAni.Get())/p.limit()*100)))
+			}).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13), s.TextColor(t.FG))
 			ui.Text("of context used").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG2))
-			ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
+			ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 320 * time.Millisecond, Ease: motion.Ease(t)}, Pose: true}),
+				s.Width(12), s.Height(12), s.TextColor(t.Muted),
+				s.Dynamic(func() s.Attr {
+					if (p.Placement != "bottom" && !openOf()) || (p.Placement == "bottom" && openOf()) {
+						return s.Rotate(180)
+					}
+					return s.Attr{}
+				}),
+			))
 		})
 		return btn
 	}
@@ -297,9 +335,21 @@ func New(t tokens.Theme, p Props) ui.Element {
 		} else {
 			panelStyle = s.Of(panelStyle, s.Padding(t.Space4), s.Gap(t.Space3))
 		}
+		origin := func() s.Attr {
+			if p.Placement == "bottom" {
+				return s.Origin(0, 0)
+			}
+			return s.Origin(0, 1)
+		}()
 		panelStyle = s.Of(panelStyle,
-			ui.Animate(motion.Transition(t, "out", ui.Transition{Pose: true, Opacity: true})),
-			s.Enter(s.Opacity(0), s.Y(6)), s.Exit(s.Opacity(0), s.Y(4)),
+			ui.Animate(&ui.Transition{
+				Animation:    ui.Animation{Duration: 420 * time.Millisecond, Ease: motion.Ease(t)},
+				ExitDuration: 320 * time.Millisecond,
+				ExitEase:     motion.Ease(t),
+				Opacity:      true, Pose: true, Height: true,
+			}),
+			origin,
+			s.Enter(s.Opacity(0), s.Scale(0.98)), s.Exit(s.Opacity(0), s.Scale(0.98)),
 		)
 		pop := ui.Column().Style(panelStyle).Role(ui.RoleRegion).Label("What fills the context")
 		pop.Children(func() {
@@ -312,7 +362,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ui.Row().Style(headStyle).Children(func() {
 				ui.Text("In context").Style(tokens.Font(t, t.WeightRegular))
 				ui.Row().Style(s.Of(s.Gap(0))).Children(func() {
-					ui.Text(func() string { return k(totalOf()) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.TextColor(t.Muted))
+					ui.Text(func() string { return k(float64(totalAni.Get())) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.TextColor(t.FG))
 					ui.Text(func() string { return fmt.Sprintf(" of %dk tokens", int(math.Round(p.limit()/1000))) }).Style(tokens.Font(t, t.WeightRegular))
 				})
 			})
@@ -330,10 +380,17 @@ func New(t tokens.Theme, p Props) ui.Element {
 				ui.Row().Style(barStyle).Children(func() {
 					ui.For(func() []Part { return partsOf() }, func(v Part) string { return v.Key }, func(v Part) {
 						ui.Box().Style(s.Of(
-							ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true, Colors: true})),
+							ui.Animate(&ui.Transition{
+								Animation: ui.Animation{Duration: 420 * time.Millisecond, Ease: motion.Ease(t)},
+								Width:     true, Opacity: true, Colors: true,
+							}),
 							s.Height(s.Fill), s.NoShrink(true),
 							s.Dynamic(func() s.Attr {
-								return s.Of(s.Width(s.Percent(clamp(partsShare(v, p.limit())))), s.Background(colorOf(v)))
+								attrs := s.Of(s.Width(s.Percent(clamp(partsShare(v, p.limit())))), s.Background(colorOf(v)))
+								if key := lit.Get(); key != "" && key != v.Key {
+									return s.Of(attrs, s.Opacity(0.25))
+								}
+								return s.Of(attrs, s.Opacity(1))
 							}),
 						))
 					})
@@ -357,7 +414,34 @@ func New(t tokens.Theme, p Props) ui.Element {
 					))
 					if v.Items != "" {
 						row.Tooltip(v.Items)
+						row.Focusable()
 					}
+					row.OnHover(func(in bool) {
+						if in {
+							lit.Set(v.Key)
+							return
+						}
+						if lit.Peek() == v.Key {
+							lit.Set("")
+						}
+					})
+					row.OnFocus(func(in bool) {
+						if in {
+							lit.Set(v.Key)
+							return
+						}
+						if lit.Peek() == v.Key {
+							lit.Set("")
+						}
+					})
+					valAni := ui.AnimateTo(func() float32 {
+						for _, q := range partsOf() {
+							if q.Key == v.Key {
+								return float32(q.Tokens)
+							}
+						}
+						return float32(v.Tokens)
+					}, ui.Animation{Duration: 900 * time.Millisecond, Ease: motion.Ease(t)})
 					row.Children(func() {
 						ui.Box().Style(s.Of(
 							s.Width(8), s.Height(8), s.Radius(t.RadiusTiny), s.NoShrink(true),
@@ -365,21 +449,17 @@ func New(t tokens.Theme, p Props) ui.Element {
 						))
 						ui.Text(v.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13))
 						ui.Box().Style(s.Of(s.Grow(1)))
-						ui.Text(func() string {
-							for _, q := range partsOf() {
-								if q.Key == v.Key {
-									return k(q.Tokens)
-								}
-							}
-							return k(v.Tokens)
-						}).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG))
+						ui.Text(func() string { return k(float64(valAni.Get())) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG))
 					})
 				})
 			})
 
 			// Message: warning notice or a plain done line.
 			ui.Show(func() bool { return p.message() != "" }, func() {
-				msgStyle := s.Of(s.Width(s.Fill), s.Padding(t.Space2, 10), s.Gap(t.Space2), s.Align(s.Start),
+				msgStyle := s.Of(
+					ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true, Pose: true})),
+					s.Enter(s.Opacity(0), s.Y(-4)), s.Exit(s.Opacity(0), s.Y(-4)),
+					s.Width(s.Fill), s.Padding(t.Space2, 10), s.Gap(t.Space2), s.Align(s.Start),
 					s.FontSize(13), s.TextColor(t.FG), s.Radius(t.RadiusSm),
 					s.Dynamic(func() s.Attr {
 						if p.tone() == Warn {
@@ -421,7 +501,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 					})
 				}, func() {
 					btnStyle := s.Of(
-						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+						ui.Animate(&ui.Transition{
+							Animation:    ui.Animation{Duration: 360 * time.Millisecond, Ease: motion.Ease(t)},
+							ExitDuration: 160 * time.Millisecond,
+							ExitEase:     motion.Ease(t),
+							Colors:       true, Width: true, Opacity: true,
+						}),
+						s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
 						s.Height(28), s.NoShrink(true), s.Padding(0, 11), s.Radius(t.RadiusPill), s.FontSize(12.5),
 						s.Background(t.Surface), s.TextColor(t.FG),
 						s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
@@ -448,7 +534,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return "Compact"
 					}
 					btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightMedium)).Label(labelOf).Style(btnStyle).OnClick(compact)
-					btn.Children(func() { ui.Text(labelOf).Style(tokens.Font(t, t.WeightMedium)) })
+					btn.Children(func() {
+						ui.Text(labelOf).Style(tokens.Font(t, t.WeightMedium)).
+							ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")})
+					})
 				})
 			})
 		})

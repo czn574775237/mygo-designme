@@ -34,7 +34,7 @@ Copyright (c) 2020 The JetBrains Mono Project Authors.
 ## MyGo (MIT)
 
 The native UI toolkit is [`github.com/egoist/mygo`](https://github.com/egoist/mygo),
-pinned at `v1.0.0-beta.12`. It is a build-time dependency; its source is not
+pinned at `v1.0.0-beta.13`. It is a build-time dependency; its source is not
 vendored here. Copyright (c) 2026 MyGo contributors, under the MIT License.
 
 ## Icons

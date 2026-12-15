@@ -31,12 +31,14 @@ trace := thinking.New(th, thinking.Props{
 
 ## States
 
-Header running / finished (green mark, clock hidden). Steps running (accent
-ring + spinner), retry (amber clock), done (green check + duration + result).
-Empty trace, folded trace, keyboard focus on the header, disabled through a
-parent. The header is a `ButtonBase` with `Expanded`, and the step list is
-`aria-live` in the upstream DOM; MyGo exposes both through the accessibility
-tree.
+Header running / finished (green "ok" circle-check mark, clock hidden).
+Steps running (accent ring + spinner), retry (amber clock), done (green check
++ duration + result). Empty trace, folded trace, keyboard focus on the
+header, disabled through a parent. The header is a `ButtonBase` with
+`Expanded`, and the step list is `aria-live` in the upstream DOM; MyGo exposes
+both through the accessibility tree. The header's hover/press halo sits round
+the chevron, not the whole row; in Studio the card has a top hairline under
+the header and the card's tight shadow.
 
 ## Motion
 

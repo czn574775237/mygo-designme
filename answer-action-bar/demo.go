@@ -119,6 +119,7 @@ func StageProps(t tokens.Theme) Props {
 		OnRate:          func(_ int, r Rating) { rating.Set(r) },
 		OnReason:        func(_ int, _ string) { regenerate(true) },
 		OnReadingChange: func(r ReadingState) { reading.Set(r) },
+		Settled:         true,
 		Live: &Live{
 			Version: version, Versions: versions, Rating: rating, Asked: asked,
 			Reading: reading, Position: position, Streaming: streaming,

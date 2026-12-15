@@ -200,7 +200,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	submit := func() { submitWith(valueOf()) }
 
 	studio := t.Style == tokens.Studio
-	root := ui.Box().Style(s.Of(s.Width(440), s.FontSize(14), s.LineHeight(1.5)))
+	root := ui.Box().Style(s.Of(s.Width(440), s.Gap(14), s.FontSize(14), s.LineHeight(1.5)))
 	if p.Live != nil && p.Live.Disabled != nil {
 		root.Disabled(p.Live.Disabled)
 	} else if p.Disabled {
@@ -208,26 +208,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	root.Children(func() {
 		if len(p.Bubbles) > 0 {
-			ui.Column().Style(s.Of(s.Gap(t.Space3), s.Padding(t.Space4, 0), s.Align(s.End))).Children(func() {
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space3))).Children(func() {
 				for _, b := range p.Bubbles {
 					messageBubble(t, b)
 				}
 			})
 		} else if len(p.Thread) > 0 {
-			ui.Column().Style(s.Of(s.Gap(6), s.Padding(t.Space4, 0))).Children(func() {
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(6))).Children(func() {
 				for _, line := range p.Thread {
-					ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.TextColor(t.FG2), s.FontWeight(t.WeightRegular), s.MaxLines(3)))
+					ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG2), s.FontWeight(t.WeightRegular), s.MaxLines(3),
+					))
 				}
 			})
 		}
 
-		boxShadow := t.ShadowAttr()
-		if t.Style == tokens.Blueprint {
-			boxShadow = s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5)})
-		}
+		boxShadow := cardShadow(t)
 		box := ui.Box().Style(s.Of(
 			s.Background(t.Surface), s.Radius(boxRadius(t)), boxShadow,
-			s.Padding(14, t.Space4, 4, t.Space4),
 			s.When(studio, s.Radius(16)),
 		))
 		box.Children(func() {
@@ -251,7 +249,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				tokens.Font(t, t.WeightRegular),
 				s.Width(s.Fill), s.MinHeight(54), s.MaxHeight(160),
 				s.Background(s.Transparent), s.BorderWidth(0),
-				s.TextColor(t.FG), s.FontSize(14), s.FontWeight(t.WeightRegular),
+				s.TextColor(t.FG), s.FontSize(14), s.LineHeight(1.5), s.FontWeight(t.WeightRegular),
 			))
 			ta.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key == ui.KeyEnter && k.Mods == 0 {
@@ -330,7 +328,7 @@ func menuStyle(t tokens.Theme) s.Attr {
 		ui.Animate(motion.Transition(t, "in", ui.Transition{Opacity: true, Pose: true})),
 		s.Enter(s.Opacity(0), s.Y(-6), s.Scale(0.96)), s.Exit(s.Opacity(0)),
 		s.Width(264), s.Padding(4), s.Background(t.Surface), s.Radius(t.RadiusCard),
-		t.ShadowAttr(), s.FontSize(13), tokens.Font(t, t.WeightRegular),
+		popShadow(t), s.FontSize(13), tokens.Font(t, t.WeightRegular),
 	)
 }
 
@@ -564,7 +562,9 @@ func itoa(v int) string {
 // card with its file chips above the words; an agent message is a quiet line.
 func messageBubble(t tokens.Theme, b Bubble) {
 	if b.Role == "agent" {
-		ui.Text(b.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(14), s.TextColor(t.FG2), s.Align(s.End)))
+		ui.Text(b.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+			s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG2), s.Align(s.Start),
+		))
 		return
 	}
 	cardWidth := float32(374)
@@ -573,7 +573,7 @@ func messageBubble(t tokens.Theme, b Bubble) {
 	}
 	card := s.Of(
 		tokens.Font(t, t.WeightRegular),
-		s.MaxWidth(cardWidth), s.Align(s.Start), s.Padding(t.Space4),
+		s.MaxWidth(cardWidth), s.AlignSelf(s.End), s.Padding(t.Space4),
 		s.Background(t.Hover), s.Radius(t.RadiusCard),
 		s.FontSize(14), s.LineHeight(1.45), s.TextColor(t.FG),
 	)

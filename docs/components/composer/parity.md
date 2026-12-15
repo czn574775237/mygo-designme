@@ -26,11 +26,23 @@ native: [`shots/composer/`](../../../shots/composer/), provenance:
   `ui.TextArea`. Its border is set to width 0.
 - Upstream's thread uses chat bubbles with a file chip inside the user card
   and a quiet line for the agent. `Props.Bubbles` reproduces that hierarchy
-  (right-aligned card, 16px padding, 26px chip above the words, chip
-  left-aligned, regular weight). Blueprint uses a 300px card with a square
-  chip and no agent reply at the validated baseline moment, matching the
-  captured frame. No avatar artwork is reproduced (that would be DesignMe
-  art).
+  (right-aligned card via `AlignSelf(End)`, 16px padding, 26px chip above the
+  words, chip left-aligned, regular weight, agent line left-aligned and
+  14px/1.5). The thread and box sit in the root's 14px column; the box itself
+  has no padding (the textarea and toolbar carry upstream's 14/16/4 and
+  4/16/16 insets), fixing the double padding that made the box 18px tall.
+  Blueprint uses a 300px card with a square chip and, per Solid 2's Demo,
+  omits the agent line in the settled Blueprint frame. No avatar artwork is
+  reproduced (that would be DesignMe art).
+- The composer box and menu use local upstream `--dm-shadow` /
+  `--dm-shadow-pop`; `tokens.Theme.ShadowAttr()` is not the Blueprint or
+  Studio-light card shadow.
+- Calibration mismatch against `/tmp/ref-all`: soft/dark 1.48→0.72,
+  soft/light 0.79→0.64, studio/dark 0.81→0.73, studio/light 1.03→0.78,
+  blue/light 0.70→0.69. Blueprint-dark is 2.69% against the old upstream
+  reference because that reference reserves an empty agent-line gap (47px)
+  while Solid 2's settled Blueprint demo intentionally omits the agent line
+  (14px gap); the native frame follows Solid 2.
 - Upstream menus open below/above according to space and are clamped to the
   window; MyGo's `MenuBase` handles placement with its own rules.
 - The upstream attach menu offers a Figma frame using the Figma brand icon;

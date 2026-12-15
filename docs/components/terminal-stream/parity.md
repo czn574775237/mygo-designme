@@ -38,15 +38,14 @@ MyGo's `LineHeight` is a multiplier.
 
 ## Differences (not hidden)
 
-- The log viewport is a fixed 295px with `FollowEnd()` instead of a measured
-  `grow()` container; at 1440×900 it shows the same newest-line region but the
-  first build lines are scrolled out rather than animating in.
+- The panel is 420px tall with a scrollable log and `FollowEnd()`; it does not
+  shrink to a short run, and streaming lines do not run the open/shut keyframes.
 - The terminal mark, `$`, spark and pencil are locally drawn neutral glyphs;
   no third-party icon set is embedded.
 - Output lines are plain text with `white-space: pre-wrap`; exact monospace
   rasterization differs by the bundled JetBrains Mono face at 12px.
-- Blueprint's marching header dashes are approximated by the existing
-  hairline; the block cursor and scroll pulse are not in this batch.
+- Blueprint's marching header dashes and the live block cursor/sweep are not in
+  this batch.
 
 ## Motion proof
 
@@ -110,3 +109,35 @@ Build-row crop from the upstream static baseline:
 
 Only structure was added; sizes, weights, colors and the shared renderer were
 not touched.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/terminal-stream/{TerminalStream.tsx,terminal-stream.css,Demo.tsx}`.
+`StageProps`, `GalleryDemo` and `StageDemo` all use the settled run now: the
+passing test and “Ran 3 commands” at the foot, with the log pinned to its newest
+line. The old `Summary: "-"`/`PinScroll` stage is no longer used by the demo.
+
+- Panel: `t.CardStyle()` adds the panel surface shadow/radius.
+- Studio: header and foot use the off-white strip (`lane1tokens.Strip`), 28px
+  copy button, 12px body padding, footer 28px line-height at 12.5px, and the
+  footer mark is the 80/20 mix of `OKMark` and `OK`.
+- Header: 30px copy button (28px Studio) with hover, Stop is a ghost 28px pill
+  with the 12px stop glyph, status tag uses chip-fill / chip and 12px check.
+- Body: entries now use unique keys (kind, command, status, duration, file and
+  note text) so the two `npm test` entries both render. Notes align their icon
+  in the 16px marks column. Commands draw the 2px rail (1px Blueprint), check
+  marks are 12px, Exit/Stopped tags follow Blueprint's 19px uppercase tag, and
+  durations are tabular.
+- Folded output: the old tinted row block is gone. “Show N more lines” is the
+  plain 22px button inset to the 32px output column with a rotating chevron; the
+  hidden lines open in a height/opacity fold at the same 40px text column.
+- Edit diffs wrap inside the panel with `--dm-add`/`--dm-del` (measured light
+  `#187633`/`#c7212c`, dark `#63d998`/`#ffa9ae`) at 10% tint; the pencil sits in
+  the 16px marks column; the footer mark is the local circle-check glyph.
+
+Remaining gaps: streaming entry/line open-shut keyframes (`dm-tmxopen`), the
+live header sweep and block cursor, the note shimmer, and the copy-icon swap
+crossfade are not animated; the panel stays at its 420px max height rather than
+growing from a short run; `PinScroll` remains as a legacy prop. The `/tmp/ref-all`
+shots capture upstream mid-stream (the header tag mid-swap and the foot folded),
+so the settled native frame intentionally differs there.

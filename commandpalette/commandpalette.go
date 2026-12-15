@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
@@ -82,6 +83,7 @@ type row struct {
 	Ask    bool
 	Index  int
 	Key    string
+	Y      float32
 }
 
 // matches reports whether each letter of q comes in label, in order.
@@ -156,6 +158,13 @@ func marked(label, q string) []Segment {
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
 // tone is the tile's ink and fill of one hue (designme.css:38-39, :83-84).
 // Studio draws every tile grey, as upstream does.
 func tone(t tokens.Theme, k Tone) (fg, bg s.Color) {
@@ -215,6 +224,36 @@ func kbdRadius(t tokens.Theme) float32 {
 	return t.RadiusTiny
 }
 
+func rkM(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 1.4
+	}
+	return t.RK
+}
+
+// baseKbdFill is --dm-chip-fill: the hover grey in Soft and Blueprint,
+// Studio's chip.
+func baseKbdFill(t tokens.Theme) s.Color {
+	if t.Style == tokens.Studio {
+		return t.Chip
+	}
+	return t.Hover
+}
+
+// pressFill is --dm-row-press.
+func pressFill(t tokens.Theme) s.Color {
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.RGBA(255, 255, 255, 0.12)
+		}
+		return s.RGBA(0, 0, 0, 0.065)
+	}
+	return t.Press
+}
+
 func rootRadius(t tokens.Theme) float32 {
 	if t.Style == tokens.Blueprint {
 		return 0
@@ -222,10 +261,16 @@ func rootRadius(t tokens.Theme) float32 {
 	return t.RadiusCard
 }
 
-func kbd(t tokens.Theme, text string, fill s.Color) ui.Element {
-	return ui.Text(text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-		s.FontSize(11), s.Padding(1, 5), s.Radius(kbdRadius(t)), s.Background(fill), s.TextColor(t.FG2), s.NoWrap(true),
-	))
+func kbd(t tokens.Theme, text string, studio bool) ui.Element {
+	st := s.Of(
+		s.FontSize(11), s.Padding(1, 5), s.Radius(kbdRadius(t)),
+		s.Background(baseKbdFill(t)), s.TextColor(t.FG2), s.NoWrap(true),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true, Opacity: true})),
+	)
+	if t.Style == tokens.Blueprint {
+		st = s.Of(st, s.Shadow(s.BoxShadow{Inset: true, Color: alpha(t.Line, 0.5)}))
+	}
+	return ui.Text(text).Style(tokens.Font(t, t.WeightRegular)).Style(st)
 }
 
 // New builds one palette. It runs once; changes arrive through Props.Live.
@@ -260,23 +305,33 @@ func New(t tokens.Theme, p Props) ui.Element {
 		out := []row{}
 		group := ""
 		i := 0
+		y := float32(0)
+		prevRow := false
 		for _, it := range items {
 			if !matches(it.Label, v) {
 				continue
 			}
 			if it.Group != group {
-				out = append(out, row{Header: it.Group, Key: "h:" + it.Group})
+				out = append(out, row{Header: it.Group, Key: "h:" + it.Group, Y: y})
+				y += 29
 				group = it.Group
+				prevRow = false
 			}
 			it := it
-			out = append(out, row{Item: &it, Index: i, Key: fmt.Sprintf("r:%d:%s", i, it.Label)})
+			if prevRow {
+				y += 2
+			}
+			out = append(out, row{Item: &it, Index: i, Key: fmt.Sprintf("r:%d:%s", i, it.Label), Y: y})
+			y += 36
+			prevRow = true
 			i++
 		}
 		if v != "" {
 			if group != "Ask" {
-				out = append(out, row{Header: "Ask", Key: "h:Ask"})
+				out = append(out, row{Header: "Ask", Key: "h:Ask", Y: y})
+				y += 29
 			}
-			out = append(out, row{Ask: true, Index: i, Key: "r:ask"})
+			out = append(out, row{Ask: true, Index: i, Key: "r:ask", Y: y})
 		}
 		return out
 	}
@@ -294,7 +349,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		return out
 	}
 	atOf := func(rows []row) int {
-		h := hi.Peek()
+		h := hi.Get()
 		v := strings.TrimSpace(query.Peek())
 		if h.For != v {
 			return 0
@@ -357,18 +412,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	studio := t.Style == tokens.Studio
 	hairline := alpha(t.Line, 0.5)
-	rowRadius := 17 * t.RK
+	rowRadius := 10 * rkM(t)
 	if studio {
 		rowRadius = t.RadiusCard - 8
 	}
-	tileRadius := 7 * t.RK
-	if studio {
-		tileRadius = 8
-	}
-	kbdFill := t.Chip
-	if studio {
-		kbdFill = t.Surface
-	}
+	tileRadius := 7 * rkM(t)
 	markColor := t.AccentFG
 	if studio {
 		markColor = t.FG
@@ -379,7 +427,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		input.Placeholder(p.Placeholder).Label("Command")
 		input.Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 			s.Grow(1), s.FontSize(14), s.TextColor(t.FG),
-			s.Background(s.Transparent), s.BorderWidth(0), s.Padding(0), s.Height(24),
+			s.Background(s.Transparent), s.BorderWidth(0), s.Padding(0), s.MinHeight(24), s.Height(24),
 		))
 		input.OnChange(func() {
 			if p.OnQueryChange != nil {
@@ -425,74 +473,144 @@ func New(t tokens.Theme, p Props) ui.Element {
 	)).Role(ui.RoleRegion).Label("Command palette")
 	root.Children(func() {
 		ui.Row().Style(s.Of(
-			s.Align(s.Center), s.Gap(10), s.Padding(9, t.Space4, 9, t.Space4),
+			s.Align(s.Center), s.Gap(10), s.Padding(t.Space3, t.Space4, t.Space3, t.Space4),
 			s.BorderWidth(s.Pad(0, 0, 1, 0)), s.BorderColor(hairline),
 		)).Children(func() {
 			ui.Icon(icon("search", studio)).Style(s.Width(14), s.Height(14), s.Margin(0, 5, 0, 5), s.TextColor(t.Muted))
 			buildInput()
-			ui.Dynamic(func() {
-				fill := kbdFill
+			esc := kbd(t, "esc", studio)
+			esc.Style(s.Background(func() s.Color {
 				if pressed.Get() == "Escape" {
-					fill = t.Press
+					return pressFill(t)
 				}
-				kbd(t, "esc", fill)
-			})
+				return baseKbdFill(t)
+			}))
+			esc.Style(s.Y(func() float32 {
+				if pressed.Get() == "Escape" {
+					return 1
+				}
+				return 0
+			}))
 		})
 
-		ui.Box().Style(s.Of(s.Padding(t.Space2), s.Overflow(s.Scroll), s.Position(s.Relative), s.Dynamic(func() s.Attr {
-			rows := rowsOf()
+		listLimit := float32(236)
+		if studio {
+			listLimit = 226
+		}
+		listContent := func() float32 {
 			h := float32(0)
-			for _, r := range rows {
+			for _, r := range rowsOf() {
 				if r.Header != "" {
-					h += 29
+					h = r.Y + 29
 				} else {
-					h += 38
+					h = r.Y + 36
 				}
 			}
-			h += 2 * t.Space2
-			limit := float32(236)
-			if studio {
-				limit = 226
+			return h
+		}
+		listHeight := func() float32 {
+			h := listContent() + 2*t.Space2
+			if h > listLimit {
+				return listLimit
 			}
-			return s.Of(s.Height(min(h, limit)))
-		}))).Children(func() {
-			ui.Column().Style(s.Of(s.Width(s.Fill))).Children(func() {
+			return h
+		}
+		selectedAt := func() int {
+			rows := rowsOf()
+			h := hi.Get()
+			v := strings.TrimSpace(query.Get())
+			at := 0
+			if h.For == v {
+				at = h.At
+				n := 0
+				for _, r := range rows {
+					if r.Header == "" {
+						n++
+					}
+				}
+				if at >= n {
+					at = max(0, n-1)
+				}
+			}
+			return at
+		}
+
+		ui.Box().Style(s.Of(
+			s.Padding(t.Space2), s.Overflow(s.Scroll), s.Position(s.Relative),
+			s.Height(listHeight),
+			ui.Animate(motion.Transition(t, "in", ui.Transition{Height: true})),
+		)).Children(func() {
+			ui.Column().Style(s.Of(s.Width(s.Fill), s.Position(s.Relative))).Children(func() {
+				// One highlight glides from row to row on a spring.
+				ui.Box().Style(s.Of(
+					s.Position(s.Absolute), s.Left(0), s.Right(0), s.Height(36), s.Radius(rowRadius),
+					s.Background(t.Row), s.ZIndex(0),
+					s.Top(func() float32 {
+						rows := rowsOf()
+						at := selectedAt()
+						for _, r := range rows {
+							if r.Header == "" && r.Index == at {
+								return r.Y
+							}
+						}
+						return 0
+					}),
+					ui.Animate(motion.Transition(t, "glide", ui.Transition{Position: true, Colors: true})),
+				)).Role(ui.RoleNone)
+
 				ui.Dynamic(func() {
 					rows := rowsOf()
-					at := atOf(rows)
+					prevRow := false
 					for _, r := range rows {
 						if r.Header != "" {
+							prevRow = false
 							ui.Text(r.Header).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-								s.FontSize(11.5), s.Padding(t.Space2, t.Space2, t.Space1, t.Space2), s.TextColor(t.Muted),
+								s.FontSize(11.5), s.FixedLineHeight(17), s.Padding(t.Space2, t.Space2, t.Space1, t.Space2), s.TextColor(t.Muted),
 							))
 							continue
 						}
 						rowAt := r.Index
 						row := r
-						selected := rowAt == at
-						bg := s.Transparent
-						if selected {
-							bg = t.Row
-						}
+						selected := func() bool { return selectedAt() == rowAt }
 						btn := ui.ButtonBase().Label(rowLabel(row)).Style(s.Of(
-							s.Width(s.Fill), s.Height(36), s.Margin(1, 0, 1, 0), s.Align(s.Center), s.Gap(10),
-							s.Padding(0, t.Space2), s.Radius(rowRadius), s.Background(bg),
-							ui.Animate(motion.Transition(t, "glide", ui.Transition{Colors: true})),
+							s.Width(s.Fill), s.Height(36), s.Align(s.Center), s.Gap(10),
+							s.Padding(0, t.Space2), s.Radius(rowRadius), s.Background(s.Transparent),
+							s.Position(s.Relative), s.ZIndex(1), s.NoShrink(true),
+							s.Hover(s.Background(s.Transparent)),
 						)).OnClick(func() { runAt(rowAt) })
+						if prevRow {
+							btn.Style(s.MarginTop(2))
+						}
+						btn.OnHover(func(in bool) {
+							if in {
+								hi.Set(highlight{At: rowAt, For: strings.TrimSpace(query.Peek())})
+							}
+						})
+						prevRow = true
+
+						tileAnimate := ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Pose: true}))
 						btn.Children(func() {
-							label, bgc := "", t.FG2
 							if row.Ask {
-								label = "spark"
-								bgc = t.Accent
 								tfg := t.OnAccent
 								if studio {
-									bgc = t.Ink
-									tfg = t.OnInk
+									tfg = t.OnButton
 								}
-								ui.Box().Style(s.Of(
+								askStyle := s.Of(
 									s.Width(24), s.Height(24), s.Radius(tileRadius), s.Align(s.Center), s.Justify(s.Center),
-									s.Background(bgc), s.TextColor(tfg),
-								)).Children(func() {
+									s.TextColor(tfg), tileAnimate,
+									s.Scale(func() float32 {
+										if t.Style == tokens.Soft && selected() {
+											return 1.06
+										}
+										return 1
+									}),
+								)
+								if studio {
+									askStyle = s.Of(askStyle, s.Background(t.Ink))
+								} else {
+									askStyle = s.Of(askStyle, s.Background(t.Accent))
+								}
+								ui.Box().Style(askStyle).Children(func() {
 									ui.Dynamic(func() {
 										if busy.Get() == row.Key {
 											ui.Spinner().Style(s.Width(11), s.Height(11), s.TextColor(tfg))
@@ -502,18 +620,28 @@ func New(t tokens.Theme, p Props) ui.Element {
 									})
 								})
 							} else {
-								label = row.Item.Icon
-								var tileBG s.Color
-								bgc, tileBG = tone(t, row.Item.Tone)
-								ink := bgc
-								fill := tileBG
-								if studio && selected {
-									fill = t.Surface
-								}
-								ui.Box().Style(s.Of(
+								label := row.Item.Icon
+								ink, tileBG := tone(t, row.Item.Tone)
+								tileStyle := s.Of(
 									s.Width(24), s.Height(24), s.Radius(tileRadius), s.Align(s.Center), s.Justify(s.Center),
-									s.Background(fill), s.TextColor(ink),
-								)).Children(func() {
+									s.TextColor(ink), tileAnimate,
+									s.Background(func() s.Color {
+										if studio && selected() {
+											return t.Surface
+										}
+										return tileBG
+									}),
+									s.Scale(func() float32 {
+										if t.Style == tokens.Soft && selected() {
+											return 1.06
+										}
+										return 1
+									}),
+								)
+								if studio {
+									tileStyle = s.Of(tileStyle, s.Shadow(s.BoxShadow{Inset: true, Color: t.Hair}))
+								}
+								ui.Box().Style(tileStyle).Children(func() {
 									ui.Dynamic(func() {
 										if busy.Get() == row.Key {
 											ui.Spinner().Style(s.Width(11), s.Height(11), s.TextColor(ink))
@@ -522,6 +650,18 @@ func New(t tokens.Theme, p Props) ui.Element {
 										ui.Icon(icon(label, studio)).Style(s.Width(12), s.Height(12))
 									})
 								})
+							}
+
+							rowKeyFill := func() s.Color {
+								if selected() {
+									return t.Surface
+								}
+								return baseKbdFill(t)
+							}
+							rowKey := func(text string) ui.Element {
+								k := kbd(t, text, studio)
+								k.Style(s.Background(rowKeyFill))
+								return k
 							}
 
 							if row.Ask {
@@ -533,28 +673,36 @@ func New(t tokens.Theme, p Props) ui.Element {
 									})
 								})
 								ui.Box().Style(s.Grow(1))
-								if selected {
-									kbd(t, "↵", kbdFill)
-								}
+								ent := rowKey("↵")
+								ent.Style(s.Opacity(func() float32 {
+									if selected() {
+										return 1
+									}
+									return 0
+								}))
 							} else {
 								ui.Row().Style(s.Of(s.MinWidth(0), s.NoWrap(true))).Children(func() {
 									ui.Dynamic(func() {
 										for _, seg := range marked(row.Item.Label, strings.TrimSpace(query.Get())) {
 											if seg.Mark {
-												ui.Text(seg.Text).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13.5), s.TextColor(markColor))
+												ui.Text(seg.Text).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(13.5), s.TextColor(markColor), s.NoWrap(true))
 											} else {
-												ui.Text(seg.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.FG))
+												ui.Text(seg.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.FG), s.NoWrap(true))
 											}
 										}
 									})
 								})
 								if row.Item.Hint != "" {
-									hintColor := t.Muted
-									if selected {
-										hintColor = t.FG2
-									}
 									ui.Box().Style(s.Grow(1)).Children(func() {
-										ui.Text(row.Item.Hint).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(hintColor), s.NoWrap(true), s.MaxLines(1))
+										ui.Text(row.Item.Hint).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+											s.FontSize(12.5), s.NoWrap(true), s.MaxLines(1),
+											s.TextColor(func() s.Color {
+												if selected() {
+													return t.FG2
+												}
+												return t.Muted
+											}),
+										))
 									})
 								} else {
 									ui.Box().Style(s.Grow(1))
@@ -562,11 +710,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 								if len(row.Item.Keys) > 0 {
 									ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space1))).Children(func() {
 										for _, k := range row.Item.Keys {
-											fill := kbdFill
-											if selected {
-												fill = t.Surface
-											}
-											kbd(t, k, fill)
+											rowKey(k)
 										}
 									})
 								}
@@ -576,21 +720,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				})
 			})
 			// The list fades its last row at the edge while more rows wait below.
-			ui.Show(func() bool {
-				h := float32(0)
-				for _, r := range rowsOf() {
-					if r.Header != "" {
-						h += 29
-					} else {
-						h += 38
-					}
-				}
-				limit := float32(236)
-				if studio {
-					limit = 226
-				}
-				return h+2*t.Space2 > limit
-			}, func() {
+			ui.Show(func() bool { return listContent()+2*t.Space2 > listLimit }, func() {
 				ui.Box().Style(s.Of(
 					s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Height(32),
 					ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
@@ -601,14 +731,41 @@ func New(t tokens.Theme, p Props) ui.Element {
 			})
 		})
 
-		footBG := s.Transparent
-		if studio {
-			footBG = t.Wash
-		}
-		ui.Row().Style(s.Of(
+		footStyle := s.Of(
 			s.Align(s.Center), s.Gap(14), s.Padding(t.Space4), s.MinHeight(51),
-			s.BorderWidth(s.Pad(1, 0, 0, 0)), s.BorderColor(hairline), s.Background(footBG),
-		)).Children(func() {
+			s.BorderWidth(s.Pad(1, 0, 0, 0)), s.BorderColor(hairline),
+		)
+		if studio {
+			footStyle = s.Of(
+				s.Align(s.Center), s.Gap(14), s.Padding(t.Space2, t.Space4), s.MinHeight(61),
+				s.BorderWidth(s.Pad(1, 0, 0, 0)), s.BorderColor(t.Line),
+				s.Background(lane1tokens.Strip(t)),
+				s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
+			)
+		}
+		footKey := func(text, key string) ui.Element {
+			k := kbd(t, text, studio)
+			if studio {
+				k.Style(s.Shadow(s.BoxShadow{Inset: true, Color: t.Hair}))
+			}
+			k.Style(s.Background(func() s.Color {
+				if pressed.Get() == key {
+					return pressFill(t)
+				}
+				if studio {
+					return t.Surface
+				}
+				return baseKbdFill(t)
+			}))
+			k.Style(s.Y(func() float32 {
+				if pressed.Get() == key {
+					return 1
+				}
+				return 0
+			}))
+			return k
+		}
+		ui.Row().Style(footStyle).Children(func() {
 			ui.Box().Style(s.Of(s.Grow(1), s.MinWidth(0))).Children(func() {
 				ui.Show(func() bool { return statusOf() != "" }, func() {
 					ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.MinWidth(0))).Children(func() {
@@ -617,31 +774,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 					})
 				})
 			})
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6))).Children(func() {
-				ui.Dynamic(func() {
-					up := kbdFill
-					if pressed.Get() == "ArrowUp" {
-						up = t.Press
-					}
-					kbd(t, "↑", up)
-				})
-				ui.Dynamic(func() {
-					down := kbdFill
-					if pressed.Get() == "ArrowDown" {
-						down = t.Press
-					}
-					kbd(t, "↓", down)
-				})
+			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space1))).Children(func() {
+				footKey("↑", "ArrowUp")
+				footKey("↓", "ArrowDown")
 				ui.Text("move").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(11.5), s.TextColor(t.Muted))
 			})
 			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(t.Space1))).Children(func() {
-				ui.Dynamic(func() {
-					fill := kbdFill
-					if pressed.Get() == "Enter" {
-						fill = t.Press
-					}
-					kbd(t, "↵", fill)
-				})
+				footKey("↵", "Enter")
 				ui.Text("run").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(11.5), s.TextColor(t.Muted))
 			})
 		})

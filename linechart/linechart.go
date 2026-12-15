@@ -100,7 +100,7 @@ type Props struct {
 
 const (
 	panelW  = float32(440)
-	plotH   = float32(161)
+	plotH   = float32(168)
 	yLabels = float32(36)
 	colGap  = float32(12)
 	plotW   = panelW - 2*16 - yLabels - colGap
@@ -253,17 +253,31 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 	root := ui.Column().Style(s.Of(
 		t.CardStyle(),
-		s.Width(panelW), s.Padding(t.Space4), s.Gap(t.Space3),
-		s.FontSize(13.5), s.ClipInset(s.Inset{}),
+		s.Width(panelW), s.Padding(t.Space4), s.Gap(t.Space4),
+		s.FontSize(14), s.LineHeight(1.5), s.ClipInset(s.Inset{}),
 		s.Radius(panelRadius),
 	))
 	root.Children(func() {
 		// Head: the quiet title, the picker, and the range switch.
-		ui.Row().Style(s.Of(
+		head := ui.Row().Style(s.Of(
 			s.Width(s.Fill), s.Justify(s.SpaceBetween), s.Align(s.Center),
 			s.Gap(t.Space3), s.PaddingBottom(t.Space4),
 			s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
-		)).Children(func() {
+		))
+		if studio {
+			st := t.Wash
+			if t.Mode == tokens.Dark {
+				st = s.Hex("#181818")
+			} else {
+				st = s.Hex("#fafafa")
+			}
+			head.Style(s.Of(
+				s.Margin(-16, -16, 0, -16), s.Padding(16, 16),
+				s.Background(st), s.BorderColor(t.Line),
+				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
+			))
+		}
+		head.Children(func() {
 			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.MinWidth(0))).Children(func() {
 				ui.Text(p.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13.5), s.TextColor(t.Muted), s.MaxLines(1))
 				if len(p.Sources) > 0 {
@@ -290,10 +304,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 						}
 						ui.Box().Style(s.Of(
 							s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
-							s.Radius(t.RadiusSm), s.TextColor(s.Hex("#ffffff")),
-							s.FontSize(10.5), s.FontWeight(t.WeightMedium),
+							s.Radius(t.RadiusSm), s.FontSize(10.5), s.FontWeight(t.WeightMedium),
 							s.Dynamic(func() s.Attr {
-								return s.Of(s.Background(markColor(p.optionIndex(src.Get()))))
+								if studio {
+									return s.Of(s.Background(t.Ink), s.TextColor(t.OnInk))
+								}
+								return s.Of(s.Background(markColor(p.optionIndex(src.Get()))), s.TextColor(s.Hex("#ffffff")))
 							}),
 						)).Children(func() {
 							ui.Text(mark)
@@ -374,7 +390,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		// Plot: values on the left, the drawing and its axis on the right.
 		ui.Row().Style(s.Of(s.Width(s.Fill), s.Align(s.Start), s.Gap(colGap))).Children(func() {
-			ui.Column().Style(s.Of(s.Width(yLabels), s.Height(plotH), s.Justify(s.SpaceBetween), s.Padding(0))).Children(func() {
+			ui.Column().Style(s.Of(s.Width(yLabels), s.Height(plotH+16), s.Margin(-8, 0), s.Justify(s.SpaceBetween), s.Padding(0))).Children(func() {
 				ui.Dynamic(func() {
 					v := viewOf()
 					step, top := scaleOf(viewMax(v))
@@ -581,18 +597,44 @@ func New(t tokens.Theme, p Props) ui.Element {
 		})
 
 		// Legend: each line's toggle; one always stays on.
-		ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space3), s.Align(s.Center), s.PaddingTop(t.Space1))).Children(func() {
+		legend := ui.Row().Style(s.Of(s.Width(s.Fill), s.Gap(t.Space1), s.Align(s.Center), s.Margin(-8, 0, 0, 0), s.Wrap(true)))
+		if studio {
+			st := t.Wash
+			if t.Mode == tokens.Dark {
+				st = s.Hex("#181818")
+			} else {
+				st = s.Hex("#fafafa")
+			}
+			legend.Style(s.Of(
+				s.Margin(0, -16, -16, -16), s.Padding(16, 16), s.Gap(6),
+				s.Background(st), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
+				s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
+			))
+		}
+		legend.Children(func() {
 			row := func(l Line, label func() string, color func() s.Color, dotted bool) {
-				ui.ButtonBase().Label(label).Role(ui.RoleToggleButton).Checked(func() bool { return on(l) }).OnClick(func() { toggle(l) }).Style(s.Of(
-					s.Height(24), s.Padding(0, 2), s.Gap(6), s.Background(s.Transparent),
+				legendH := float32(26)
+				legendPad := float32(8)
+				if studio {
+					legendH, legendPad = 28, 10
+				}
+				btn := ui.ButtonBase().Label(label).Role(ui.RoleToggleButton).Checked(func() bool { return on(l) }).OnClick(func() { toggle(l) }).Style(s.Of(
+					s.Height(legendH), s.Padding(0, legendPad), s.Gap(6), s.Background(s.Transparent),
 					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					s.Dynamic(func() s.Attr {
-						if on(l) {
-							return s.Of(s.TextColor(t.FG2))
+						if studio {
+							if on(l) {
+								return s.Of(s.Background(t.Hover), s.TextColor(t.FG))
+							}
+							return s.Of(s.Hover(s.Background(t.Row)), s.TextColor(t.Muted))
 						}
-						return s.Of(s.TextColor(t.Faint))
+						if on(l) {
+							return s.Of(s.TextColor(t.FG))
+						}
+						return s.Of(s.Hover(s.Background(t.Row)), s.TextColor(t.Muted))
 					}),
-				)).Children(func() {
+				))
+				btn.Children(func() {
 					if dotted {
 						ui.Row().Style(s.Of(s.Width(12), s.Gap(2), s.Align(s.Center))).Children(func() {
 							for k := 0; k < 3; k++ {
@@ -758,8 +800,17 @@ func chartSVG(t tokens.Theme, v View, p Props, on func(Line) bool) *ui.SVG {
 	surface := css(t.Surface)
 	lineColor := css(t.Line)
 
+	mainFill, projFill := float32(0.2), float32(0.1)
+	if t.Mode == tokens.Dark {
+		mainFill, projFill = 0.3, 0.15
+	}
+	if t.Style == tokens.Studio && t.Mode == tokens.Dark {
+		mainFill, projFill = 0.16, 0.08
+	}
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" width="%.0f" height="%.0f">`, plotW, plotH, plotW, plotH)
+	fmt.Fprintf(&b, `<defs><linearGradient id="lnx-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s" stop-opacity="%.2f"/><stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient>`, mainColor, mainFill, mainColor)
+	fmt.Fprintf(&b, `<linearGradient id="lnx-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s" stop-opacity="%.2f"/><stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient></defs>`, mainColor, projFill, mainColor)
 	// Dashed vertical gridlines, about 40px apart.
 	grid := v.Grid
 	if len(grid) == 0 {
@@ -787,12 +838,12 @@ func chartSVG(t tokens.Theme, v View, p Props, on func(Line) bool) *ui.SVG {
 	if on(Projected) {
 		if pv := projectedValues(v, n); len(pv) > 1 {
 			d := lineFrom(pv, now)
-			fmt.Fprintf(&b, `<path d="%sL%.1f %.0fL%.1f %.0fZ" fill="%s" fill-opacity="0.03"/>`, d, x(n), plotH, x(now), plotH, mainColor)
+			fmt.Fprintf(&b, `<path d="%sL%.1f %.0fL%.1f %.0fZ" fill="url(#lnx-p)"/>`, d, x(n), plotH, x(now), plotH)
 		}
 	}
 	if mainEnd >= 0 && on(Main) {
 		d := line(v.Main.Values[:mainEnd+1])
-		fmt.Fprintf(&b, `<path d="%sL%.1f %.0fL0 %.0fZ" fill="%s" fill-opacity="0.05"/>`, d, x(mainEnd), plotH, plotH, mainColor)
+		fmt.Fprintf(&b, `<path d="%sL%.1f %.0fL0 %.0fZ" fill="url(#lnx-m)"/>`, d, x(mainEnd), plotH, plotH)
 	}
 	if on(Projected) {
 		if pv := projectedValues(v, n); len(pv) > 1 {
@@ -802,9 +853,14 @@ func chartSVG(t tokens.Theme, v View, p Props, on func(Line) bool) *ui.SVG {
 	if mainEnd >= 0 && on(Main) {
 		fmt.Fprintf(&b, `<path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linejoin="miter" stroke-miterlimit="8"/>`, line(v.Main.Values[:mainEnd+1]), mainColor)
 	}
-	// The open ring at now.
+	// The open ring at now, with a dot of the line's colour inside.
 	if mainEnd >= 0 {
-		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="7" height="7" rx="1.5" fill="%s" stroke="%s" stroke-width="1.6"/>`, x(now)-3.5, y(v.Main.Values[mainEnd])-3.5, surface, mainColor)
+		cy := y(v.Main.Values[mainEnd])
+		if t.Style == tokens.Blueprint {
+			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="12" height="12" fill="%s" stroke="%s" stroke-width="2"/><rect x="%.1f" y="%.1f" width="4" height="4" fill="%s"/>`, x(now)-6, cy-6, surface, mainColor, x(now)-2, cy-2, mainColor)
+		} else {
+			fmt.Fprintf(&b, `<circle cx="%.1f" cy="%.1f" r="6" fill="%s" stroke="%s" stroke-width="2"/><circle cx="%.1f" cy="%.1f" r="2" fill="%s"/>`, x(now), cy, surface, mainColor, x(now), cy, mainColor)
+		}
 	}
 	b.WriteString(`</svg>`)
 	return ui.MustParseSVG([]byte(b.String()))

@@ -6,7 +6,6 @@ package everythingcard
 
 import (
 	"strconv"
-	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -102,11 +101,6 @@ func New(t tokens.Theme, p Props) ui.Element {
 	stepOf := func() int { return clampStep(stepSig.Get()) }
 	fillOf := func() float32 { return clampFill(fillSig.Get()) }
 
-	// The active step's fill circles forever, so the gallery shows a run in
-	// progress and a test can advance the clock and see Fill move.
-	loop := ui.Loop(1600*time.Millisecond, ui.Linear)
-	ui.Watch(loop.Get, func(v, _ float32) { fillSig.Set(v * 100) })
-
 	root := ui.Column().Style(s.Of(
 		t.CardStyle(), s.Width(440), s.Font(t.Sans), s.TextColor(t.FG), s.Overflow(s.Clip),
 	)).Role(ui.RoleGroup).Label("Everything card")
@@ -165,7 +159,7 @@ func iconButton(t tokens.Theme, label string, icon *ui.SVG) {
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	))
 	b.Children(func() {
-		ui.Icon(icon).Style(s.Of(s.Width(15), s.Height(15)))
+		ui.Icon(icon).Style(s.Of(s.Width(14), s.Height(14)))
 	})
 }
 
@@ -198,6 +192,10 @@ func progress(t tokens.Theme, stepOf func() int, fillOf func() float32) {
 					)).Children(func() {
 						ui.Box().Style(s.Of(
 							s.Height(s.Fill), s.Radius(2), s.Background(t.Accent),
+							ui.Animate(&ui.Transition{
+								Animation: ui.Animation{Duration: motion.Animation(t, "slow").Duration, Ease: ui.Linear},
+								Width:     true,
+							}),
 							s.Dynamic(func() s.Attr {
 								switch {
 								case i < stepOf():
@@ -260,7 +258,11 @@ func chart(t tokens.Theme) {
 			legendPoint(t, legendA, t.AccentMark)
 			legendPoint(t, legendB, alpha(t.FG2, 0.55))
 		})
-		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(120), s.MarginTop(2))).Draw(func(p *ui.Painter, r ui.Rect) {
+		sparkTop := float32(2)
+		if t.Style == tokens.Blueprint {
+			sparkTop = 1
+		}
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Height(120), s.MarginTop(sparkTop))).Draw(func(p *ui.Painter, r ui.Rect) {
 			drawSpark(p, r, t)
 		})
 	})

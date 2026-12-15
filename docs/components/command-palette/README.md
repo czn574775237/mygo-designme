@@ -45,14 +45,17 @@ runs once and keeps only signals: the highlight, what ran and what spins.
 - Rows are listed under their `group` heading, with a 24px icon tile in the
   item's `tone`, a quiet `hint`, and keyboard chips. Studio draws every tile
   grey.
-- ↑ and ↓ move the highlight and wrap; Enter runs the highlighted row; Escape
-  clears the box first, then calls `OnClose`.
+- ↑ and ↓ move the highlight and wrap; hovering a row moves it too; Enter runs
+  the highlighted row; Escape clears the box first, then calls `OnClose`.
 - With text in the box, the last row is "Ask the agent" with the text in curly
   quotes; Enter calls `OnAsk`.
 - Running a command spins its tile for 650ms, then the footer says
   `Ran: <label>`; the ask row says `Sent to the agent`.
 - The list is as tall as its rows, up to 236px (226px in Studio), and scrolls
   beyond that; its last row fades at the edge while more rows wait below.
+- The highlight glides between rows, the box eases its height when the list
+  changes, Soft's selected tile scales, key caps dip for 140ms and the Ask
+  row's Enter chip fades in.
 
 ## Accessibility
 
@@ -61,5 +64,6 @@ label (or "Ask the agent") and the group heading is plain text. mygo beta.12
 has no listbox/option roles, so the combobox-to-row relationship is carried by
 the labels alone.
 
-The settled card is 440px wide and auto-height (336px with the demo list), so a
-stage centres it; it sets no Fill, Grow or MinHeight of its own.
+The settled card matches Solid 2's Demo (`defaultQuery="tok"`): 440px wide,
+auto-height (about 245px with the filtered command and Ask row), so a stage
+centres it; it sets no Fill, Grow or MinHeight of its own.

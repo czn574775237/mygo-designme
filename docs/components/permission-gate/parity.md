@@ -144,3 +144,21 @@ the brand shape.
 The "Figma" copy in the title/subtitle is unchanged; paired upstream/native
 crops and ink counts are in `proof/structure/permission-gate/header-icon-evidence.png`
 and `header-icon-evidence.md`.
+
+## Solid 2 calibration
+
+Calibrated against `web/src/components/permission-gate/{PermissionGate.tsx,permission-gate.css,Demo.tsx}`.
+The header title/subtitle now use the base 1.5 line box (21/19.5px, Studio
+20/18px), the question body is 13px with 20.25/18px lines (Studio 20/18px), and
+scope rows get the 32px column, -8px inline hover reach and padding-8 layout,
+moving the checkbox and copy onto the Solid columns. Studio draws hairlines only
+between rows (not under the last), hover fills scope rows, and its scoped
+column keeps the -4px bottom room. The fixed line heights close the ~23px card
+height gap: soft-light mismatch fell from 1.55% to 0.68% and the stage offset
+from -16px to -1px. The Figma mark remains a local neutral frame glyph (brand
+rule), so Studio/Blueprint still differ where the reference shows Figma's logo.
+
+Remaining gaps: clicking a scope row only toggles via its checkbox button;
+the duration menu opens in flow with a simple show rather than a popover glide
+and row stagger; the Studio Allow-count roll keyframes and the Studio answered
+summary strip's grow transitions are approximated by reactive enter/exit.

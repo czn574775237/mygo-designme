@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/czn574775237/mygo-designme/internal/motion"
+
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -54,12 +56,22 @@ type Props struct {
 	Live      *Live
 }
 
+func reducedMotion() bool {
+	return ui.Untrack(func() bool {
+		if c := ui.Current(); c != nil {
+			return c.Preferences().ReduceMotion
+		}
+		return false
+	})
+}
+
 // New builds the thinking line. It runs once; changes arrive through
 // Props.Live.
 func New(t tokens.Theme, p Props) ui.Element {
 	if p.Variant == "" {
 		p.Variant = Orbit
 	}
+	still := p.Frozen || reducedMotion()
 	if p.Steps == nil {
 		p.Steps = []string{"Thinking"}
 	}
@@ -158,9 +170,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 	)).Role(ui.RoleStatus).Label(textOf)
 	root.Children(func() {
 		ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Center))).Children(func() {
-			markWrapper(t, variantOf, p.Frozen)
+			markWrapper(t, variantOf, still)
 			ui.Row().Style(s.Of(s.Gap(10), s.Align(s.Baseline))).Children(func() {
-				labelBox(t, textOf, variantOf, p.Frozen, p.NoShimmer)
+				labelBox(t, textOf, variantOf, still, p.NoShimmer)
 				ui.Show(func() bool { return !p.HideSeconds }, func() {
 					ui.Text(func() string { return strconv.Itoa(secondsOf()) + "s" }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 						s.FontSize(13), s.TextColor(t.Muted), s.NoWrap(true),
@@ -212,20 +224,27 @@ func markWrapper(t tokens.Theme, variantOf func() Variant, frozen bool) {
 	})
 	outer.Children(func() {
 		ui.DynamicOn(func() string { return string(variantOf()) }, func(kind string) {
-			switch Variant(kind) {
-			case Morph:
-				morphMark(t, accent)
-			case Scan:
-				scanMark(t, accent)
-			case Stream:
-				streamMark(t, accent)
-			case Matrix:
-				matrixMark(t, accent, frozen)
-			case Stack:
-				stackMark(t, accent)
-			default:
-				orbitMark(t, accent)
-			}
+			swap := ui.Box().Style(s.Of(
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
+				s.Width(20), s.Height(20), s.Align(s.Center), s.Justify(s.Center),
+				s.Enter(s.Opacity(0), s.Scale(0.6)), s.Exit(s.Opacity(0), s.Scale(0.6)),
+			))
+			swap.Children(func() {
+				switch Variant(kind) {
+				case Morph:
+					morphMark(t, accent, frozen)
+				case Scan:
+					scanMark(t, accent, frozen)
+				case Stream:
+					streamMark(t, accent, frozen)
+				case Matrix:
+					matrixMark(t, accent, frozen)
+				case Stack:
+					stackMark(t, accent, frozen)
+				default:
+					orbitMark(t, accent, frozen)
+				}
+			})
 		})
 	})
 }
@@ -331,7 +350,13 @@ func orbitRing() []int {
 	return order
 }
 
-func orbitMark(t tokens.Theme, color s.Color) {
+func ringDelay(i, n int, ms int) time.Duration {
+	// CSS uses a negative delay of (i/n - 1)*ms; the equivalent positive
+	// start phase into the repeating cycle is (i/n)*ms.
+	return time.Duration(int(float64(ms)*float64(i)/float64(n))) * time.Millisecond
+}
+
+func orbitMark(t tokens.Theme, color s.Color, frozen bool) {
 	ring := orbitRing()
 	order := map[int]int{}
 	for i, cell := range ring {
@@ -345,22 +370,59 @@ func orbitMark(t tokens.Theme, color s.Color) {
 		} else if i, ok := order[cell]; ok && (i == 0 || i >= len(ring)-2) {
 			opacity = 1
 		}
-		dot(t, 3, color, opacity)
+		d := dot(t, 3, color, opacity)
+		if !frozen {
+			if x == 2 && y == 2 {
+				breath := ui.Keyframes([]ui.Keyframe{
+					{Value: 1}, {At: 800 * time.Millisecond, Value: 0.7, Ease: ui.EaseInOut},
+					{At: 1600 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+				d.Style(ui.LivePose(ui.AnimatedPose{Scale: breath}))
+			} else if i, ok := order[cell]; ok {
+				pulse := ui.Keyframes([]ui.Keyframe{
+					{Value: 1, Ease: ui.Linear},
+					{At: 480 * time.Millisecond, Value: 0.45, Ease: ui.Linear},
+					{At: 960 * time.Millisecond, Value: 0.14, Ease: ui.Linear},
+					{At: 1600 * time.Millisecond, Value: 0.14, Ease: ui.Linear},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: ringDelay(i, len(ring), 1600)})
+				d.Style(ui.LiveOpacity(pulse))
+			}
+		}
 	})
 }
 
-func morphMark(t tokens.Theme, color s.Color) {
+func morphMark(t tokens.Theme, color s.Color, frozen bool) {
 	grid(7, 7, 2, 1, 1, func(x, y int) {
+		rect := y >= 1 && y <= 5
 		circ := (x-3)*(x-3)+(y-3)*(y-3) <= 10
+		tri := float32(x-3) <= float32(y)/2 && float32(3-x) <= float32(y)/2
 		opacity := float32(0.12)
 		if circ {
 			opacity = 1
 		}
-		dot(t, 2, color, opacity)
+		d := dot(t, 2, color, opacity)
+		if !frozen {
+			level := func(in bool) float32 {
+				if in {
+					return 1
+				}
+				return 0.12
+			}
+			pulse := ui.Keyframes([]ui.Keyframe{
+				{Value: level(rect), Ease: ui.EaseInOut},
+				{At: 640 * time.Millisecond, Value: level(rect), Ease: ui.EaseInOut},
+				{At: 1056 * time.Millisecond, Value: level(circ), Ease: ui.EaseInOut},
+				{At: 1696 * time.Millisecond, Value: level(circ), Ease: ui.EaseInOut},
+				{At: 2112 * time.Millisecond, Value: level(tri), Ease: ui.EaseInOut},
+				{At: 2752 * time.Millisecond, Value: level(tri), Ease: ui.EaseInOut},
+				{At: 3200 * time.Millisecond, Value: level(rect), Ease: ui.EaseInOut},
+			}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+			d.Style(ui.LiveOpacity(pulse))
+		}
 	})
 }
 
-func scanMark(t tokens.Theme, color s.Color) {
+func scanMark(t tokens.Theme, color s.Color, frozen bool) {
 	length := [6]int{6, 0, 5, 0, 3, 0}
 	grid(6, 6, 2, 1, 1, func(x, y int) {
 		opacity := float32(0.06)
@@ -370,18 +432,53 @@ func scanMark(t tokens.Theme, color s.Color) {
 				opacity = 1
 			}
 		}
-		dot(t, 2, color, opacity)
+		d := dot(t, 2, color, opacity)
+		if !frozen {
+			delay := ringDelay(x, 6, 1600)
+			if x < length[y] {
+				pulse := ui.Keyframes([]ui.Keyframe{
+					{Value: 1, Ease: ui.Linear},
+					{At: 560 * time.Millisecond, Value: 0.3, Ease: ui.Linear},
+					{At: 1600 * time.Millisecond, Value: 0.3, Ease: ui.Linear},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: delay})
+				d.Style(ui.LiveOpacity(pulse))
+			} else {
+				pulse := ui.Keyframes([]ui.Keyframe{
+					{Value: 0.38, Ease: ui.Linear},
+					{At: 400 * time.Millisecond, Value: 0.06, Ease: ui.Linear},
+					{At: 1600 * time.Millisecond, Value: 0.06, Ease: ui.Linear},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: delay})
+				d.Style(ui.LiveOpacity(pulse))
+			}
+		}
 	})
 }
 
-func streamMark(t tokens.Theme, color s.Color) {
+func streamMark(t tokens.Theme, color s.Color, frozen bool) {
 	grid(4, 3, 3, 2, 4, func(x, y int) {
 		opacity := float32(0.14)
 		if y < 2 {
 			opacity = 1
 		}
-		dot(t, 3, color, opacity)
+		d := dot(t, 3, color, opacity)
+		if !frozen {
+			i := y*4 + x
+			start := 88 + i*121 // ms, in the 2.2s loop
+			pulse := ui.Keyframes([]ui.Keyframe{
+				{Value: 0.14, Ease: ui.Linear},
+				{At: time.Duration(start) * time.Millisecond, Value: 0.14, Ease: ui.Linear},
+				{At: time.Duration(start+77) * time.Millisecond, Value: 1, Ease: ui.Linear},
+				{At: 1804 * time.Millisecond, Value: 1, Ease: ui.Linear},
+				{At: 2068 * time.Millisecond, Value: 0.14, Ease: ui.Linear},
+				{At: 2200 * time.Millisecond, Value: 0.14, Ease: ui.Linear},
+			}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+			d.Style(ui.LiveOpacity(pulse))
+		}
 	})
+}
+
+var matrixDelay = [16]time.Duration{
+	100, 900, 1900, 400, 1200, 200, 1600, 700, 500, 1400, 50, 1000, 2100, 800, 1300, 300,
 }
 
 func matrixMark(t tokens.Theme, color s.Color, frozen bool) {
@@ -394,30 +491,39 @@ func matrixMark(t tokens.Theme, color s.Color, frozen bool) {
 		}
 		d := dot(t, 3, color, opacity)
 		if !frozen {
+			dur := 2000 * time.Millisecond
+			if cell%3 == 2 {
+				dur = 2600 * time.Millisecond
+			} else if cell%3 == 0 {
+				dur = 1700 * time.Millisecond
+			}
 			pulse := ui.Keyframes([]ui.Keyframe{
-				{Value: 0.2}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
-				{At: 1800 * time.Millisecond, Value: 0.2, Ease: ui.EaseInOut},
+				{Value: 0.2, Ease: ui.EaseInOut},
+				{At: dur * 45 / 100, Value: 1, Ease: ui.EaseInOut},
+				{At: dur * 60 / 100, Value: 1, Ease: ui.EaseInOut},
+				{At: dur, Value: 0.2, Ease: ui.EaseInOut},
 			}, ui.KeyframeOptions{
 				Repeat: ui.RepeatForever,
-				Delay:  time.Duration(cell) * 97 * time.Millisecond,
+				Delay:  matrixDelay[cell] * time.Millisecond,
 			})
 			d.Style(ui.LiveOpacity(pulse))
 		}
 	})
 }
 
-func stackMark(t tokens.Theme, color s.Color) {
+func stackMark(t tokens.Theme, color s.Color, frozen bool) {
 	box := ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.Position(s.Relative)))
 	box.Children(func() {
 		type page struct {
 			dx, dy  float32
 			opacity float32
 			front   bool
+			delay   time.Duration
 		}
 		pages := []page{
-			{6, -3, 0.6, false},
-			{3, 0, 0.85, false},
-			{0, 3, 1, true},
+			{6, -3, 0.6, false, 0},
+			{3, 0, 0.85, false, 1600 * time.Millisecond},
+			{0, 3, 1, true, 800 * time.Millisecond},
 		}
 		for _, pg := range pages {
 			border := tokens.Mix(t.FG, t.Surface, 0.34)
@@ -425,12 +531,40 @@ func stackMark(t tokens.Theme, color s.Color) {
 			if pg.front {
 				border = color
 			}
-			ui.Box().Style(s.Of(
+			pageBox := ui.Box().Style(s.Of(
 				s.Position(s.Absolute), s.Left(3), s.Top(3), s.Width(11), s.Height(13),
 				s.Radius(2.5*t.RK), s.Background(fill),
 				s.BorderWidth(1.25), s.BorderColor(border),
 				s.Translate(pg.dx, pg.dy), s.Opacity(pg.opacity),
 			))
+			if !frozen {
+				x := ui.Keyframes([]ui.Keyframe{
+					{Value: 6, Ease: ui.EaseInOut},
+					{At: 600 * time.Millisecond, Value: 3, Ease: ui.EaseInOut},
+					{At: 1200 * time.Millisecond, Value: 0, Ease: ui.EaseInOut},
+					{At: 1920 * time.Millisecond, Value: -5, Ease: ui.EaseInOut},
+					{At: 1944 * time.Millisecond, Value: 6, Ease: ui.EaseInOut},
+					{At: 2400 * time.Millisecond, Value: 6, Ease: ui.EaseInOut},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: pg.delay})
+				y := ui.Keyframes([]ui.Keyframe{
+					{Value: -3, Ease: ui.EaseInOut},
+					{At: 600 * time.Millisecond, Value: 0, Ease: ui.EaseInOut},
+					{At: 1200 * time.Millisecond, Value: 3, Ease: ui.EaseInOut},
+					{At: 1920 * time.Millisecond, Value: 6, Ease: ui.EaseInOut},
+					{At: 1944 * time.Millisecond, Value: -3, Ease: ui.EaseInOut},
+					{At: 2400 * time.Millisecond, Value: -3, Ease: ui.EaseInOut},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: pg.delay})
+				op := ui.Keyframes([]ui.Keyframe{
+					{Value: 0.6, Ease: ui.EaseInOut},
+					{At: 600 * time.Millisecond, Value: 0.85, Ease: ui.EaseInOut},
+					{At: 1200 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+					{At: 1584 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+					{At: 1920 * time.Millisecond, Value: 0, Ease: ui.EaseInOut},
+					{At: 1944 * time.Millisecond, Value: 0, Ease: ui.EaseInOut},
+					{At: 2400 * time.Millisecond, Value: 0.6, Ease: ui.EaseInOut},
+				}, ui.KeyframeOptions{Repeat: ui.RepeatForever, Delay: pg.delay})
+				pageBox.Style(ui.LivePose(ui.AnimatedPose{X: x, Y: y}), ui.LiveOpacity(op))
+			}
 		}
 	})
 }

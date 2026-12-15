@@ -6,10 +6,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// StageProps is the settled upstream demo: the answer with its three
-// citations and no card open.
+// StageProps is the settled demo: the answer with its three citations and
+// the first source's card open under its citation.
 func StageProps(t tokens.Theme) Props {
+	first := 0
 	return Props{
+		Open: &first,
 		Text: "Teams that show the annual price first see higher paid conversion[1], and the effect is stronger when the monthly price stays visible beside it[2]. Your own data shows the same pattern since the September update[3].",
 		Sources: []Source{
 			{

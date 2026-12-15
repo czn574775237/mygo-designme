@@ -3,8 +3,8 @@ package toaststack
 import (
 	"testing"
 
-	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/czn574775237/mygo-designme/toast"
+	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
 )
 

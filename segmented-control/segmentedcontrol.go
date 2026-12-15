@@ -274,17 +274,27 @@ func controlWithState(t tokens.Theme, p Props, st *state) ui.Element {
 func monthCard(t tokens.Theme, p Props) ui.Element {
 	st := newState(p)
 	card := ui.Column().Style(s.Of(
-		s.Width(400), s.Height(274), s.Gap(4), s.Background(t.Surface), s.Radius(t.RadiusCard),
-		t.ShadowAttr(), s.Padding(12, 16, 4, 16), s.Overflow(s.Clip), s.Font(t.Sans), s.FontSize(13), s.TextColor(t.FG),
+		s.Width(400), s.MaxWidth(400), s.AlignSelf(s.Center), s.Gap(14), s.Background(t.Surface), s.Radius(t.RadiusCard),
+		t.ShadowAttr(), s.Padding(16), s.Overflow(s.Clip), s.Font(t.Sans), s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG),
 	))
+	if t.Style == tokens.Studio {
+		card.Style(s.Padding(0, 16, 16, 16))
+	}
 	card.Role(ui.RoleGroup).Label("Pricing launch month")
 
 	card.Children(func() {
 		head := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(36), s.Gap(12), s.Align(s.Center), s.Justify(s.SpaceBetween)))
 		if t.Style == tokens.Studio {
+			st := t.Wash
+			if t.Mode == tokens.Dark {
+				st = s.Hex("#181818")
+			} else {
+				st = s.Hex("#fafafa")
+			}
 			head.Style(s.Of(
-				s.Height(52), s.Padding(0, 16), s.Background(t.Wash),
+				s.Height(61), s.Margin(0, -16), s.Padding(16, 16), s.Background(st),
 				s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
 			))
 		}
 		head.Children(func() {
@@ -370,12 +380,12 @@ func calendar(t tokens.Theme, p Props, st *state) ui.Element {
 	col.Children(func() {
 		inner := ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(0)))
 		inner.Children(func() {
-			week := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(14)))
+			week := ui.Row().Style(s.Of(s.Width(s.Fill), s.Height(19)))
 			week.Children(func() {
 				for _, w := range []string{"M", "T", "W", "T", "F", "S", "S"} {
 					cell := ui.Box().Style(s.Of(s.Grow(1), s.Basis(0), s.Align(s.Center), s.Justify(s.Center)))
 					cell.Children(func() {
-						ui.Text(w).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(11), s.LineHeight(18), s.TextColor(t.Muted)))
+						ui.Text(w).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(11), s.FixedLineHeight(18), s.TextColor(t.Muted)))
 					})
 				}
 			})
@@ -423,88 +433,91 @@ func dayCell(t tokens.Theme, p Props, st *state, day int) {
 	if ev != nil {
 		name = ev.Name
 	}
-	radius := float32(10)
-	if t.Style == tokens.Blueprint {
-		radius = 0
-	}
+	selected := func() bool { return day == st.day.Get() }
+	today := day == 23 && st.month.Peek() == 10 && p.Demo.Year == 2026
 	b := ui.ButtonBase().Label(fmt.Sprintf("%s, %s", date.Format("Monday, January 2"), name))
 	b.Style(s.Of(
-		s.Width(32), s.Height(32), s.Radius(radius), s.Position(s.Relative),
-		s.Align(s.Center), s.Justify(s.Center),
-		s.Dynamic(func() s.Attr {
-			switch {
-			case day == st.day.Get():
-				return s.Of(s.Background(t.Accent), s.TextColor(t.OnAccent), s.FontWeight(s.Weight(t.WeightMedium)))
-			case day == 23 && st.month.Peek() == 10 && p.Demo.Year == 2026:
-				return s.TextColor(t.FG)
-			default:
-				return s.Of(s.TextColor(t.FG2), s.Hover(s.Background(t.Row)))
-			}
-		}),
+		s.Width(32), s.Height(32), s.Position(s.Relative),
+		s.Align(s.Center), s.Justify(s.Center), s.Background(s.Transparent),
 	))
-	b.Selected(func() bool { return day == st.day.Get() })
+	b.Selected(selected)
 	b.OnClick(func() { st.day.Set(day) })
 	b.Children(func() {
-		ui.Dynamic(func() {
-			if day == 23 && st.month.Peek() == 10 && p.Demo.Year == 2026 && day != st.day.Get() {
-				ring := ui.Box().Style(s.Of(
-					s.Width(26), s.Height(26), s.Radius(t.RadiusPill),
-					s.Align(s.Center), s.Justify(s.Center),
-					s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.LineStrong, 0.5), Inset: true}),
-				))
-				ring.Children(func() {
-					ui.Text(strconv.Itoa(day)).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12)))
-				})
-			} else {
-				ui.Text(strconv.Itoa(day)).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12)))
-			}
-			if ev != nil {
-				ui.Box().Style(s.Of(
-					s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(2), s.Height(4),
-					s.Align(s.Center), s.Justify(s.Center),
-				)).Children(func() {
-					ui.Box().Style(s.Of(s.Width(4), s.Height(4), s.Radius(t.RadiusPill), s.Dynamic(func() s.Attr {
-						if day == st.day.Get() {
-							return s.Opacity(0)
-						}
-						if ev.Launch {
-							return s.Background(t.AccentMark)
-						}
-						return s.Background(t.Faint)
-					})))
-				})
-			}
+		circle := ui.Box().Style(s.Of(
+			s.Width(26), s.Height(26), s.Radius(t.RadiusPill),
+			s.Align(s.Center), s.Justify(s.Center),
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+			s.Dynamic(func() s.Attr {
+				switch {
+				case selected():
+					return s.Of(s.Background(t.Accent), s.TextColor(t.OnAccent))
+				case today:
+					return s.Of(s.TextColor(t.FG),
+						s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.LineStrong, 0.5), Inset: true}),
+						s.Hover(s.Background(t.Row)))
+				default:
+					return s.Of(s.TextColor(t.FG2), s.Hover(s.Background(t.Row)))
+				}
+			}),
+		))
+		circle.Children(func() {
+			ui.Text(strconv.Itoa(day)).Style(s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(12), s.Dynamic(func() s.Attr {
+				if selected() {
+					return s.FontWeight(t.WeightMedium)
+				}
+				return s.FontWeight(t.WeightRegular)
+			})))
 		})
+		if ev != nil {
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Height(4),
+				s.Align(s.Center), s.Justify(s.Center),
+			)).Children(func() {
+				ui.Box().Style(s.Of(s.Width(4), s.Height(4), s.Radius(t.RadiusPill), s.Dynamic(func() s.Attr {
+					if selected() {
+						return s.Opacity(0)
+					}
+					if ev.Launch {
+						return s.Background(t.AccentMark)
+					}
+					return s.Background(t.Faint)
+				})))
+			})
+		}
 	})
 }
 
 func selection(t tokens.Theme, p Props, st *state) ui.Element {
 	row := ui.Row().Style(s.Of(
-		s.Width(s.Fill), s.Height(26), s.Gap(12), s.Padding(0),
+		s.Width(s.Fill), s.Height(31), s.Gap(12), s.Padding(12, 0, 0, 0),
 		s.Align(s.Center), s.Justify(s.Start),
 		s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
-		s.FontSize(13), s.LineHeight(18),
+		s.FontSize(13), s.FixedLineHeight(18),
 	))
 	row.Children(func() {
 		ui.Text(func() string { return shortDate(p, st, st.day.Get()) }).Style(s.Of(
-			tokens.Font(t, t.WeightRegular), s.TextColor(t.Muted), s.Width(42),
+			tokens.Font(t, t.WeightRegular), s.TextColor(t.Muted), s.NoShrink(true),
 		))
-		ui.Text(func() string {
-			if e := eventOn(p, st, st.day.Get()); e != nil {
-				return e.Name + " "
-			}
-			return "Nothing planned"
-		}).Style(s.Of(tokens.Font(t, t.WeightRegular)))
-		ui.Show(func() bool { e := eventOn(p, st, st.day.Get()); return e != nil }, func() {
-			ui.Text(func() string {
-				if e := eventOn(p, st, st.day.Get()); e != nil {
-					return "· " + e.Time
-				}
-				return ""
-			}).Style(s.Of(tokens.Font(t, t.WeightRegular), s.TextColor(t.Muted)))
-			ui.Show(func() bool { e := eventOn(p, st, st.day.Get()); return e != nil && e.Launch }, func() {
-				ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(t.RadiusPill), s.Background(t.AccentMark)))
+		ui.Show(func() bool { return eventOn(p, st, st.day.Get()) != nil }, func() {
+			ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
+				ui.Text(func() string {
+					if e := eventOn(p, st, st.day.Get()); e != nil {
+						return e.Name
+					}
+					return ""
+				}).Style(s.Of(tokens.Font(t, t.WeightRegular), s.NoWrap(true)))
+				ui.Text(func() string {
+					if e := eventOn(p, st, st.day.Get()); e != nil {
+						return "· " + e.Time
+					}
+					return ""
+				}).Style(s.Of(tokens.Font(t, t.WeightRegular), s.TextColor(t.Muted)))
 			})
+		}, func() {
+			ui.Text("Nothing planned").Style(s.Of(tokens.Font(t, t.WeightRegular), s.TextColor(t.Muted)))
+		})
+		ui.Show(func() bool { e := eventOn(p, st, st.day.Get()); return e != nil && e.Launch }, func() {
+			ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(t.RadiusPill), s.Background(t.AccentMark), s.Margin(0, 0, 0, -8)))
 		})
 	})
 	return row

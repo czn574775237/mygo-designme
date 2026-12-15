@@ -327,8 +327,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 
 	root := ui.Box().Style(s.Of(
-		t.CardStyle(), s.Width(380), s.Padding(t.Space4), s.Gap(t.Space3),
-		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+		t.CardStyle(), s.Width(380), s.MaxWidth(380), s.AlignSelf(s.Center), s.Padding(t.Space4), s.Gap(t.Space3),
+		tokens.Font(t, t.WeightRegular), s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG),
 	)).Role(ui.RoleForm).Label(p.Title)
 
 	root.Children(func() {
@@ -363,13 +363,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return p.DraftLabel
 					}
 					ui.ButtonBase().Label(draftLabel).Disabled(drafting).OnClick(runDraft).Style(s.Of(
-						s.Height(28), s.Padding(0, 12), s.Gap(6), s.Radius(t.RadiusPill),
-						s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
+						s.Height(28), s.Padding(0, 11), s.Gap(7), s.Radius(t.RadiusPill),
+						s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5), Inset: true}),
 						s.Align(s.Center), s.TextColor(t.FG), s.FontSize(12.5),
 						s.Hover(s.Background(t.Row)),
 						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 					)).Children(func() {
-						ui.Icon(sparkSVG).Style(s.Of(s.Width(12), s.Height(12), s.TextColor(t.Muted)))
+						ui.Icon(sparkSVG).Style(s.Of(s.Width(12), s.Height(12), s.TextColor(t.FG2)))
 						ui.Text(draftLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(t.FG)))
 					})
 				}
@@ -386,7 +386,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					if t.Style == tokens.Studio {
 						return s.Of(
 							s.Margin(t.Space1, -t.Space4, -t.Space4, -t.Space4),
-							s.Padding(12, t.Space4), s.BorderWidth(0),
+							s.Padding(16, t.Space4),
 							s.Background(stripColor(t)), s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
 							s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
 						)
@@ -398,11 +398,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.FontSize(12), s.TextColor(t.Muted), s.Grow(1), s.MaxLines(2),
 				))
 				ui.ButtonBase().Label(p.SubmitLabel).OnClick(submit).Style(s.Of(
-					s.Height(28), s.Padding(0, 14), s.Radius(t.RadiusPill),
+					s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill),
 					s.Align(s.Center), s.Justify(s.Center), s.FontSize(12.5),
 					tokens.Font(t, t.WeightMedium),
 					s.Background(t.Accent), s.TextColor(t.OnAccent),
 					s.Hover(s.Background(t.Accent2)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 				)).Children(func() {
 					ui.Text(p.SubmitLabel).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(12.5), s.TextColor(t.OnAccent)))
 				})
@@ -429,10 +430,11 @@ func field(t tokens.Theme, f Field, sig *ui.Signal[string], errors *ui.Signal[ma
 
 		style := s.Of(
 			s.Height(t.FieldH), s.Padding(10, t.Space3), s.Radius(t.RadiusField),
-			s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.FieldLine, 0.5)),
-			s.FontSize(13.5), s.TextColor(t.FG), s.PlaceholderColor(t.Muted),
-			s.Focused(s.BorderColor(alpha(t.FieldLineStrong, 0.5))),
-			s.Invalid(s.BorderColor(t.Bad)),
+			s.Background(t.Surface),
+			s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLine, 0.5), Inset: true}),
+			s.FontSize(13.5), s.FixedLineHeight(20), s.TextColor(t.FG), s.PlaceholderColor(t.Muted),
+			s.Focused(s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLineStrong, 0.5), Inset: true})),
+			s.Invalid(s.Shadow(s.BoxShadow{Spread: 1, Color: t.Bad, Inset: true})),
 			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		)
 
@@ -451,7 +453,7 @@ func field(t tokens.Theme, f Field, sig *ui.Signal[string], errors *ui.Signal[ma
 			area := ui.TextArea(sig)
 			area.Placeholder(f.Placeholder)
 			area.Label(f.Label).Invalid(bad)
-			area.Style(s.Of(style, s.Padding(10, t.Space3), s.Height(float32(rows)*20+20), s.MinHeight(float32(rows)*20+20), s.LineHeight(1.45)))
+			area.Style(s.Of(style, s.Padding(10, t.Space3), s.Height(float32(rows)*20+20), s.MinHeight(float32(rows)*20+20), s.FixedLineHeight(20)))
 			area.OnChange(func() { set(key, sig.Peek()) })
 		default:
 			ui.Box().Style(s.Of(s.Position(s.Relative))).Children(func() {
@@ -475,9 +477,18 @@ func field(t tokens.Theme, f Field, sig *ui.Signal[string], errors *ui.Signal[ma
 		ui.Show(bad, func() {
 			ui.Text(errOf).Role(ui.RoleAlert).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(11.5), s.TextColor(t.Bad),
+				ui.Animate(motion.Transition(t, "base", ui.Transition{Opacity: true, Pose: true})),
+				s.Enter(s.Opacity(0), s.Y(4)),
 			))
 		})
 	})
+}
+
+func pickOnColor(t tokens.Theme) s.Color {
+	if t.Style == tokens.Soft || t.Style == tokens.Studio {
+		return t.Faint
+	}
+	return t.Rail
 }
 
 func choice(t tokens.Theme, f Field, o Option, sig *ui.Signal[string], set func(key, value string)) {
@@ -486,25 +497,27 @@ func choice(t tokens.Theme, f Field, o Option, sig *ui.Signal[string], set func(
 	ui.ButtonBase().Label(o.Label).Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
 		set(f.Key, o.Value)
 	}).Style(s.Of(
-		s.Height(26), s.Padding(0, 10), s.Gap(6), s.Radius(t.RadiusTag),
-		s.Align(s.Center), s.Background(t.Surface), s.BorderWidth(1),
-		s.TextColor(t.FG), s.FontSize(12.5),
+		s.Height(24), s.Padding(0, 9), s.Gap(6), s.Radius(t.RadiusPill),
+		s.Align(s.Center), s.Background(t.Surface),
+		s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Rail, 0.5), Inset: true}),
+		s.TextColor(t.FG), s.FontSize(12),
 		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 		s.Dynamic(func() s.Attr {
 			switch {
 			case on() && o.Tone != "":
-				return s.Of(s.Background(bg), s.TextColor(fg), s.BorderColor(alpha(t.FieldLineStrong, 0.5)))
+				return s.Of(s.Background(bg), s.TextColor(fg),
+					s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(pickOnColor(t), 0.5), Inset: true}))
 			case on():
-				return s.Of(s.BorderColor(alpha(t.FieldLineStrong, 0.5)), s.Hover(s.Background(t.Hover)))
+				return s.Of(s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(pickOnColor(t), 0.5), Inset: true}))
 			default:
-				return s.Of(s.BorderColor(alpha(t.FieldLine, 0.5)), s.Hover(s.Background(t.Hover)))
+				return s.Of(s.Hover(s.Background(tokens.Mix(t.FG, t.Surface, 0.04))))
 			}
 		}),
 	)).Children(func() {
 		if o.Tone != "" {
 			ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(t.RadiusPill), s.Background(fg)))
 		}
-		ui.Text(o.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12.5), s.Dynamic(func() s.Attr {
+		ui.Text(o.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.Dynamic(func() s.Attr {
 			if on() && o.Tone != "" {
 				return s.TextColor(fg)
 			}

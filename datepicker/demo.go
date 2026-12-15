@@ -10,6 +10,7 @@ func StageProps(t tokens.Theme) Props {
 	_ = t
 	return Props{
 		DefaultOpen:      true,
+		DefaultQuery:     "next fr",
 		Placeholder:      "Pick a launch date",
 		QueryPlaceholder: defaultQueryPlaceholder,
 		NoMotion:         true,

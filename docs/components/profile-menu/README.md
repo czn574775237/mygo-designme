@@ -44,5 +44,7 @@ closes the menu; `?` opens the shortcuts. Six themes render.
 
 ## Motion
 
-The menu fades and rises into place with the theme's in token; the bar name
-updates in place. No animated segmented knob or bar crossfade.
+The root reserves room below the bar so opening the menu never moves it; the
+menu fades/scales in, the trigger chevron turns, the theme track's knob slides
+between segments, the shortcuts card folds with a height/opacity transition,
+and the bar name crossfades when the workspace changes.

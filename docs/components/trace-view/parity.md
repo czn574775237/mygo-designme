@@ -19,27 +19,33 @@ at DesignMe `4af23ba27e97c8df09dd8acde2e8dd5f71e11771`. Behaviour and copy:
 | Streaming | `time` hides later spans and running ones reach now | `Span.Running` + `Props.Time`, playhead status line |
 | Studio | clipped card, neutral marks | clipped `CardStyle`, neutral tiles |
 
-The gallery Demo is the settled first second of each reference: `Pricing
-research`, `Running · 1 span`, one `Plan the steps` row and the captured
-playhead. Blueprint light/dark read 681/745 tokens at 0.38/0.41s; Soft light/dark
-656/683 at 0.37/0.38s; Studio light/dark 638/692 at 0.36/0.39s. The full
-upstream run (`Search saved notes`, `fetch_page`, `Summariser`,
-`Write the summary`, `Final answer`) lives in the package tests; inputs and
-outputs are copied verbatim.
+The gallery Demo follows the Solid 2 calibrated demo: `Pricing research`,
+`Running · 1 span`, one `Plan the steps` row at `0.37s` with `656 tokens`
+(0.33s latency) in all six themes, axis 5. The pinned upstream reference
+captures a slightly later animated frame (two rows), so that offset is an
+intentional settled-state difference. The full upstream run (`Search saved
+notes`, `fetch_page`, `Summariser`, `Write the summary`, `Final answer`) lives
+in the package tests; inputs and outputs are copied verbatim.
 
 ## Honest gaps
 
 - Upstream recomputes an SVG-ish tree guide and a playhead line on every
   track. The port draws indentation and bars but no per-frame playhead line.
-- A running bar has no bright leading edge and does not animate its width;
-  it is laid out from the current `Time` each render.
-- The axis has labels but no faint tick-line grid inside each bar track.
-- Keyboard navigation between spans and Escape-to-close are not ported.
+- Running bars now carry a bright leading edge and ease width changes
+  (160ms linear); the playhead line shows only while live at 0.75 opacity.
+  Slow tool bars use the amber stripe hatch.
+- The axis has tick lines in the bar tracks; tick labels are centred except
+  the first, and the `Tokens`/`Time` headers no longer wrap.
+- Keyboard navigation between spans and Escape-to-close are still not ported.
   Rows are real buttons and the close button returns focus through the
   platform's normal flow.
-- Hover/selection use the theme's row fill; Studio's gliding highlight and
-  reduced-motion entrance are not reproduced.
-- Details close immediately instead of folding with the last span kept
-  through the exit animation.
+- Hover/selection use the theme's row fill; Studio's gliding highlight is not
+  reproduced.
+- Details now enter/exit with a fade-and-rise transition and Studio foot-strip
+  styling; the last span is kept through the exit, but the height itself is
+  not measured into a 0fr fold.
 - The total tokens and status are recomputed in Go; upstream's `aria-live`
   status line is text only here.
+- The gallery demo is calibrated to Solid 2 (`0.37s`, 656 tokens, axis 5 in
+  every theme); static parity is 0.50–1.68% depending on how far the pinned
+  reference frame had animated.

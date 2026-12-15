@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
+	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
 	"github.com/czn574775237/mygo-designme/internal/lane2"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -139,11 +141,34 @@ func New(t tokens.Theme, p Props) ui.Element {
 		return fmt.Sprintf("The agent can read %d %s now", read, plural(read))
 	}
 	studio := t.Style == tokens.Studio
+	initial := map[string]bool{}
+	for _, f := range filesSig.Peek() {
+		initial[f.ID] = true
+	}
+	delayIndex := 0
+	delays := map[string]int{}
+	enterDelay := func(id string) int {
+		if initial[id] {
+			return -1
+		}
+		if d, ok := delays[id]; ok {
+			return d
+		}
+		d := delayIndex * 80 // new files arriving together stagger by 80ms
+		delayIndex++
+		delays[id] = d
+		return d
+	}
 
-	root := ui.Box().Style(s.Of(s.Width(s.Fill)))
+	root := ui.Box().Style(s.Of(s.Width(s.Fill), s.Gap(func() float32 {
+		if studio {
+			return 0
+		}
+		return 10
+	}())))
 	if studio {
 		root.Style(s.Of(
-			s.Background(t.Surface), s.Radius(t.RadiusCard), t.ShadowAttr(),
+			s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t), s.Overflow(s.Clip),
 			s.Dynamic(func() s.Attr {
 				if draggingOf() {
 					return s.Background(t.Row)
@@ -161,7 +186,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return ""
 					}
 					return all[len(all)-1].ID
-				}, studio)
+				}, studio, enterDelay)
 			})
 			ui.Show(func() bool { return len(filesOf()) == 0 }, func() {
 				empty(t, p)
@@ -176,11 +201,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return ""
 					}
 					return all[len(all)-1].ID
-				}, studio)
+				}, studio, enterDelay)
 			})
 			ui.Text(summaryOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12.5), s.LineHeight(1.5), s.TextColor(t.Muted),
-				s.TextAlign(s.Center), s.MinHeight(18), s.Padding(0, 0, 2, 0),
+				s.FontSize(12.5), s.FixedLineHeight(18), s.TextColor(t.Muted),
+				s.TextAlign(s.Center), s.MinHeight(18),
 			))
 		}
 	})
@@ -205,6 +230,7 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 		s.Padding(26, 16), s.Radius(t.RadiusCard),
 		s.BorderWidth(1.5), s.BorderStyle(s.Dashed), s.BorderColor(t.Faint),
 		s.Background(s.Transparent),
+		s.Hover(s.Background(t.AccentBG), s.BorderColor(t.AccentMark)),
 		s.Dynamic(func() s.Attr {
 			return s.Of(
 				s.When(over(), s.Of(s.Background(t.AccentBG), s.BorderColor(t.AccentMark))),
@@ -225,14 +251,14 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 			ui.Icon(lane2.Icon("upload", t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
 		})
 		ui.Text(p.Title).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-			s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
+			s.FontSize(13.5), s.FixedLineHeight(20.25), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
 		))
 		if p.Action != nil {
 			ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
-				ui.Text("or").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.LineHeight(1.5), s.TextColor(t.Muted)))
+				ui.Text("or").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13.5), s.FixedLineHeight(20.25), s.TextColor(t.Muted)))
 				link := ui.ButtonBase().Label(p.Action.Label).OnClick(p.Action.OnClick)
 				link.Style(s.Of(
-					s.FontSize(13.5), s.LineHeight(1.5), s.FontWeight(t.WeightMedium),
+					s.FontSize(13.5), s.FixedLineHeight(20.25), s.FontWeight(t.WeightMedium),
 					s.TextColor(func() s.Color {
 						if t.Style == tokens.Blueprint {
 							return t.FG
@@ -249,25 +275,24 @@ func drop(t tokens.Theme, p Props, over func() bool) {
 	})
 }
 
-func list(t tokens.Theme, p Props, files func() []File, lastOf func() string, studio bool) {
+func list(t tokens.Theme, p Props, files func() []File, lastOf func() string, studio bool, enterDelay func(string) int) {
+	pad := s.Padding(0)
+	if studio {
+		pad = s.Padding(6, 16, 6, 16) // .dm-atx-list:not(:empty): padding 6px 16px
+	}
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Gap(func() float32 {
 		if studio {
 			return 0
 		}
 		return 2
-	}()), s.Padding(func() float32 {
-		if studio {
-			return 16
-		}
-		return 0
-	}()))).Children(func() {
+	}()), pad)).Children(func() {
 		ui.For(files, func(f File) string { return f.ID }, func(f File) {
-			item(t, p, f, studio, f.ID == lastOf())
+			item(t, p, f, studio, f.ID == lastOf(), enterDelay(f.ID))
 		})
 	})
 }
 
-func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
+func item(t tokens.Theme, p Props, f File, studio bool, last bool, delay int) {
 	label, fg, bg := kind(t, f.Name)
 	up := f.Progress >= 100
 	pct := f.Progress
@@ -285,11 +310,49 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 	} else if f.Reading {
 		meta += " · Reading"
 	}
-	row := ui.Row().Style(s.Of(
+	leaving := ui.NewSignal(false)
+	leaveDur := 350 * time.Millisecond
+	if t.Style == tokens.Studio {
+		leaveDur = 180 * time.Millisecond
+	} else if t.Style == tokens.Blueprint {
+		leaveDur = 260 * time.Millisecond
+	}
+	rowStyle := s.Of(
 		s.Width(s.Fill), s.Position(s.Relative),
-		ui.Animate(motion.Transition(t, "slow", ui.Transition{Opacity: true, Pose: true})),
-		s.Exit(s.Opacity(0)),
-	))
+		s.Dynamic(func() s.Attr {
+			if leaving.Get() {
+				return ui.Animate(&ui.Transition{
+					Animation: ui.Animation{Duration: leaveDur, Ease: motion.Ease(t)},
+					Opacity:   true, Pose: true,
+				})
+			}
+			return ui.Animate(motion.Transition(t, "slow", ui.Transition{Opacity: true, Pose: true}))
+		}),
+		s.Dynamic(func() s.Attr {
+			if !leaving.Get() {
+				return s.Attr{}
+			}
+			if studio {
+				return s.Of(s.Opacity(0), s.Y(-4))
+			}
+			return s.Of(s.Opacity(0), s.Y(-6), s.Blur(4))
+		}),
+	)
+	if delay >= 0 {
+		enter := s.Of(s.Opacity(0), s.Y(6))
+		if !studio {
+			enter = s.Of(enter, s.Blur(4))
+		}
+		rowStyle = s.Of(rowStyle, enter, ui.Animate(&ui.Transition{
+			Animation: ui.Animation{
+				Duration: motion.Animation(t, "slow").Duration,
+				Ease:     motion.Ease(t),
+				Delay:    time.Duration(delay) * time.Millisecond,
+			},
+			Opacity: true, Pose: true,
+		}))
+	}
+	row := ui.Row().Style(rowStyle)
 	if studio {
 		row.Style(s.Of(s.Padding(10, 0), s.Gap(12)))
 	} else {
@@ -298,6 +361,10 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 	row.Children(func() {
 		if !up && !studio {
 			ui.Box().Style(s.Of(
+				ui.Animate(&ui.Transition{
+					Animation: ui.Animation{Duration: 300 * time.Millisecond, Ease: ui.Linear},
+					Width:     true,
+				}),
 				s.Position(s.Absolute), s.Left(0), s.Top(0), s.Height(s.Fill),
 				s.Width(s.Percent(pct)),
 				ui.GradientFill(ui.LinearGradient{
@@ -388,7 +455,18 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 			})
 		}
 		if p.OnRemove != nil {
-			remove := ui.ButtonBase().Label("Remove " + f.Name).OnClick(func() { p.OnRemove(f.ID) })
+			remove := ui.ButtonBase().Label("Remove " + f.Name).OnClick(func() {
+				if leaving.Peek() {
+					return
+				}
+				leaving.Set(true)
+				ui.Current().After(320*time.Millisecond, func() {
+					if p.OnRemove != nil {
+						p.OnRemove(f.ID)
+					}
+				})
+			})
+			remove.Disabled(leaving)
 			remove.Style(s.Of(
 				s.Width(28), s.Height(28), s.Radius(t.RadiusPill),
 				s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2),
@@ -413,7 +491,13 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 				s.Height(lineHeight), s.Radius(t.RadiusPill), s.Background(line),
 			)).Children(func() {
 				if !up {
-					ui.Box().Style(s.Of(s.Width(s.Percent(pct)), s.Height(2), s.Background(t.FG), s.Radius(t.RadiusPill)))
+					ui.Box().Style(s.Of(
+						ui.Animate(&ui.Transition{
+							Animation: ui.Animation{Duration: 300 * time.Millisecond, Ease: ui.Linear},
+							Width:     true,
+						}),
+						s.Width(s.Percent(pct)), s.Height(2), s.Background(t.FG), s.Radius(t.RadiusPill),
+					))
 				}
 			})
 		}
@@ -422,7 +506,7 @@ func item(t tokens.Theme, p Props, f File, studio bool, last bool) {
 
 func empty(t tokens.Theme, p Props) {
 	ui.Column().Style(s.Of(s.Width(s.Fill), s.Align(s.Center), s.Gap(4), s.Padding(16))).Children(func() {
-		art := ui.Box().Style(s.Of(s.Width(136), s.Height(70), s.Radius(13*t.RK), s.Background(t.Surface), t.ShadowAttr()))
+		art := ui.Box().Style(s.Of(s.Width(136), s.Height(70), s.Radius(13*t.RK), s.Background(t.Surface), cardShadow(t)))
 		art.Children(func() {
 			g1, g2 := lane2.Ghost(t)
 			for i, c := range []s.Color{g1, g1, g2} {
@@ -466,10 +550,10 @@ func empty(t tokens.Theme, p Props) {
 func foot(t tokens.Theme, p Props, summary func() string) {
 	ui.Row().Style(s.Of(
 		s.Width(s.Fill), s.Padding(16), s.Gap(12), s.Align(s.End),
-		s.Background(lane2.Strip(t)), s.BorderWidth(0, 0, 0, 0),
+		s.Background(lane2.Strip(t)), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
 	)).Children(func() {
 		ui.Show(func() bool { return summary() != "" }, func() {
-			ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center))).Children(func() {
+			ui.Row().Style(s.Of(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Padding(5, 0))).Children(func() {
 				ui.Icon(lane2.Icon("check", true)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
 				ui.Text(summary).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.FontSize(12.5), s.LineHeight(18/12.5), s.TextColor(t.FG2),
@@ -481,11 +565,20 @@ func foot(t tokens.Theme, p Props, summary func() string) {
 				p.OnFiles()
 			}
 		})
-		add.Style(s.Of(
-			s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill),
+		addStyle := s.Of(
+			s.Height(28), s.Padding(0, 11), s.Gap(7), s.Radius(t.RadiusPill),
 			s.Background(t.Surface), s.FontSize(12.5), s.FontWeight(t.WeightMedium),
-			s.TextColor(t.FG),
-		)).Children(func() {
+			s.TextColor(t.FG), lane1tokens.OnTint(t),
+		)
+		if t.Style == tokens.Studio {
+			top, _ := lane1tokens.Btn2(t)
+			addStyle = s.Of(
+				s.Height(28), s.Padding(0, 11), s.Gap(7), s.Radius(t.RadiusPill),
+				s.FontSize(12.5), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
+				s.Background(top), btn2Depth(t), s.Hover(btn2Hover(t)),
+			)
+		}
+		add.Style(addStyle).Children(func() {
 			ui.Icon(lane2.Icon("plus", true)).Style(s.Width(12), s.Height(12))
 			ui.Text("Add files").Style(tokens.Font(t, t.WeightMedium))
 		})

@@ -2,6 +2,7 @@ package attachmenttray
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/lane2"
 	"github.com/czn574775237/mygo-designme/tokens"
@@ -26,6 +27,10 @@ func TestTrayStatesAndRemove(t *testing.T) {
 	if err := tt.Click("Remove brief.pdf"); err != nil {
 		t.Fatal(err)
 	}
+	if removed != "" {
+		t.Fatalf("remove fired before the leave animation: %q", removed)
+	}
+	tt.Advance(320 * time.Millisecond)
 	if removed != "a" {
 		t.Fatalf("remove = %q", removed)
 	}

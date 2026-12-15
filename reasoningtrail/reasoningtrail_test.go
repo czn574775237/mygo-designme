@@ -98,3 +98,31 @@ func TestReasoningTrailRunning(t *testing.T) {
 	}
 	tt.Close()
 }
+
+func TestReasoningTrailViewFallback(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	// Done with an empty picked view falls back to the first one with data.
+	tt := ui.NewTester(func() {
+		New(th, Props{
+			Seconds: 6, Plan: demoPlan, View: ViewNotes, Settled: true,
+		})
+	}, 440, 600)
+	if !tt.HasText("Open the onboarding file") {
+		t.Fatalf("done fallback view: %q", tt.Texts())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked: %v", u)
+	}
+	tt.Close()
+
+	// While running, an empty picked view still says so.
+	run := ui.NewTester(func() {
+		New(th, Props{
+			Running: true, Seconds: 2, Plan: demoPlan, View: ViewNotes, Settled: true,
+		})
+	}, 440, 600)
+	if !run.HasText("No notes yet") {
+		t.Fatalf("running empty view: %q", run.Texts())
+	}
+	run.Close()
+}

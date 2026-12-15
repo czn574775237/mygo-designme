@@ -19,7 +19,11 @@ and `components/run-cost.{md,html}` in `bydesignme/designme-dev`.
   switch hover; Blueprint squares the pill and switch.
 - Accessibility: the track is a labelled `role="meter"`; the cap is a
   `role="switch"` labelled `Pause at 90 percent`.
-- Upstream demo copy and starting values.
+- Upstream demo copy and starting values; the settled demo follows Solid 2
+  (`Running`, 107 of 2,000 credits, rows 1,213 / 316 / 0, cap on at 90%).
+- Status chip colours ease over 300ms, the fill background over 400ms and the
+  cap opacity over 300ms; status and action labels crossfade/morph when they
+  change.
 
 ## Honest gaps
 

@@ -158,17 +158,23 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 
 	studio := t.Style == tokens.Studio
-	root := ui.Column().Style(s.Of(
-		t.CardStyle(), s.Width(440), s.Padding(t.Space4),
+	rootStyle := s.Of(
+		cardStyle(t), s.Width(440), s.Padding(t.Space4),
 		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
-	))
+	)
+	if studio {
+		rootStyle = s.Of(
+			cardStyle(t), s.Width(440), s.Padding(0),
+			tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
+		)
+	}
+	root := ui.Column().Style(rootStyle)
 	root.Children(func() {
 		head := s.Of(s.Align(s.Center), s.Gap(t.Space3), s.Padding(0, 0, t.Space2, 0))
 		if studio {
 			head = s.Of(
-				s.Align(s.Center), s.Gap(t.Space3),
-				s.Margin(-t.Space4, -t.Space4, 0, -t.Space4),
-				s.Padding(14, t.Space4), s.Background(t.Wash),
+				s.Align(s.Center), s.Gap(t.Space3), s.MinHeight(61),
+				s.Padding(t.Space4, t.Space4), s.Background(lane1tokens.Strip(t)),
 				s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
 				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
 			)
@@ -176,13 +182,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 		ui.Row().Style(head).Children(func() {
 			tile := s.Of(
 				s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
-				s.Radius(t.RadiusSm), s.Background(t.Chip), s.TextColor(t.FG2),
+				s.Radius(8*rkM(t)), s.Background(t.Chip), s.TextColor(t.FG2),
 			)
 			if studio {
-				tile = s.Of(tile, s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
+				tile = s.Of(tile, s.Background(t.Surface), s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}), s.Radius(10))
 			}
 			ui.Box().Style(tile).Children(func() {
-				ui.Icon(glyph("link", studio)).Style(s.Width(16), s.Height(16))
+				ui.Icon(glyph("link", studio)).Style(s.Width(12), s.Height(12))
 			})
 			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FixedLineHeight(20), s.Grow(1), s.TextColor(t.FG)))
 			if p.OnTest != nil {
@@ -190,7 +196,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 		})
 
-		ui.Box().Style(s.Of(s.Width(s.Fill))).Role(ui.RoleList).Label("Tools").Children(func() {
+		listStyle := s.Of(s.Width(s.Fill))
+		if studio {
+			listStyle = s.Of(s.Width(s.Fill), s.Padding(t.Space2, t.Space4))
+		}
+		ui.Box().Style(listStyle).Role(ui.RoleList).Label("Tools").Children(func() {
 			ui.Dynamic(func() {
 				for _, tool := range tools.Get() {
 					toolRow(t, p, tool, studio, change)
@@ -204,8 +214,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 		)
 		if studio {
 			foot = s.Of(
-				s.Align(s.Center), s.Gap(t.Space3), s.Padding(12, t.Space4),
-				s.Background(t.Wash), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
+				s.Align(s.Center), s.Gap(t.Space3), s.Padding(t.Space4, t.Space4), s.MinHeight(61),
+				s.Background(lane1tokens.Strip(t)), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
 				s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
 			)
 		}
@@ -248,15 +258,18 @@ func testButton(t tokens.Theme, p Props, studio bool) {
 		}
 	})
 	st := s.Of(
-		s.Height(28), s.Padding(0, 10), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
+		s.Height(28), s.Padding(0, 10), s.Radius(pill(t)), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
 		s.FontSize(12.5), s.TextColor(t.FG2), s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 	)
 	if studio {
-		top, _ := lane1tokens.Btn2(t)
+		from, to := lane1tokens.Btn2(t)
 		st = s.Of(
-			s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
-			s.FontSize(12.5), s.TextColor(t.FG), s.Background(top),
-			s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.Btn2Depth(t),
+			s.Height(28), s.Padding(0, 11), s.Radius(pill(t)), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
+			s.FontSize(12.5), s.TextColor(t.FG),
+			ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
+				{Color: from, At: 0}, {Color: to, At: 1},
+			}, Angle: 180}),
+			lane1tokens.Btn2Depth(t),
 			s.Hover(lane1tokens.Btn2Hover(t)),
 		)
 	}
@@ -305,7 +318,7 @@ func toolRow(t tokens.Theme, p Props, tool Tool, studio bool, change func(string
 				if err {
 					col = t.Bad
 				}
-				ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+				ui.Text(line).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
 					s.FontSize(12), s.FixedLineHeight(18), s.TextColor(col),
 					s.MaxLines(2),
 				))
@@ -321,28 +334,36 @@ func toolRow(t tokens.Theme, p Props, tool Tool, studio bool, change func(string
 }
 
 func toolMark(t tokens.Theme, tool Tool, studio, off bool) {
-	outer := s.Of(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center))
+	outer := s.Of(
+		s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Colors: true})),
+	)
 	if off {
 		outer = s.Of(outer, s.Opacity(0.5))
 	}
-	// A tool without a logo gets a tinted 18px letter tile centered in the
-	// marks' 28px column, as upstream's brand marks are small.
+	// A service's mark is a neutral monogram on the same 28px tile; the
+	// upstream logo artwork is not copied.
 	if tool.Brand != "" {
-		ui.Box().Style(outer).Children(func() {
-			ui.Box().Style(s.Of(
-				s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
-				s.Radius(5), s.Background(t.Chip),
-			)).Children(func() {
-				ui.Text(initial(tool.Brand)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-					s.FontSize(10), s.TextColor(t.FG2),
-				))
-			})
+		brandStyle := s.Of(
+			outer, s.Radius(8*rkM(t)), s.Background(t.Surface), s.TextColor(t.FG),
+			s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.5)}),
+		)
+		if studio {
+			brandStyle = s.Of(
+				outer, s.Radius(10), s.Background(t.Surface), s.TextColor(t.FG2),
+				s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}),
+			)
+		}
+		ui.Box().Style(brandStyle).Children(func() {
+			ui.Text(initial(tool.Brand)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+				s.FontSize(11), s.TextColor(t.FG),
+			))
 		})
 		return
 	}
-	st := s.Of(outer, s.Radius(t.RadiusSm))
+	st := s.Of(outer, s.Radius(8*rkM(t)))
 	if studio {
-		st = s.Of(st, s.Background(t.Surface), s.TextColor(t.FG2),
+		st = s.Of(st, s.Radius(10), s.Background(t.Surface), s.TextColor(t.FG2),
 			s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
 	} else {
 		bg, fg := lane1tokens.AvatarInk(tool.Color)
@@ -353,7 +374,7 @@ func toolMark(t tokens.Theme, tool Tool, studio, off bool) {
 		if name == "" {
 			name = "db"
 		}
-		ui.Icon(glyph(name, studio)).Style(s.Width(15), s.Height(15))
+		ui.Icon(glyph(name, studio)).Style(s.Width(12), s.Height(12))
 	})
 }
 
@@ -365,18 +386,18 @@ func dot(t tokens.Theme, tool Tool, studio, off bool) {
 		}
 		ui.Spinner().Style(s.Width(10), s.Height(10), s.TextColor(t.AccentMark)).Label("Testing " + tool.Name)
 	case StatusError, StatusReconnecting:
-		ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(t.RadiusPill), s.Background(t.BadMark)))
+		ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(pill(t)), s.Background(t.BadMark)))
 	default:
 		if off {
 			return
 		}
-		ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(t.RadiusPill), s.Background(t.OKMark)))
+		ui.Box().Style(s.Of(s.Width(6), s.Height(6), s.Radius(pill(t)), s.Background(t.OKMark)))
 	}
 }
 
 func permissionSwitch(t tokens.Theme, tool Tool, value Permission, studio bool, change func(string, Permission)) {
 	track := s.Of(
-		s.Align(s.Center), s.Padding(2), s.Radius(t.RadiusPill), s.Background(t.Chip), s.Gap(0),
+		s.Align(s.Center), s.Padding(2), s.Radius(pill(t)), s.Background(t.Chip), s.Gap(0),
 	)
 	if studio {
 		track = s.Of(track, s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Line, 0.6)}))
@@ -386,7 +407,7 @@ func permissionSwitch(t tokens.Theme, tool Tool, value Permission, studio bool, 
 			opt := opt
 			selected := value == opt
 			st := s.Of(
-				s.Height(24), s.Padding(0, 9), s.Radius(t.RadiusPill),
+				s.Height(24), s.Padding(0, 9), s.Radius(pill(t)),
 				s.FontSize(11.5), s.FontWeight(t.WeightRegular),
 				s.Background(s.Transparent),
 				s.Hover(s.TextColor(t.FG2)),
@@ -440,7 +461,7 @@ func reconnect(t tokens.Theme, tool Tool, p Props, studio bool) {
 	}
 	bg, fg := lane1tokens.Primary(t)
 	st := s.Of(
-		s.Height(28), s.Padding(0, 11), s.Radius(t.RadiusPill), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
+		s.Height(28), s.Padding(0, 11), s.Radius(pill(t)), s.Align(s.Center), s.Justify(s.Center), s.Gap(6),
 		s.FontSize(12.5), s.Background(bg), s.TextColor(fg), s.Hover(s.Background(t.Accent2)),
 	)
 	if tool.Status == StatusReconnecting {
@@ -463,11 +484,14 @@ func addMenu(t tokens.Theme, p Props, tools *ui.Signal[[]Tool], connect func(Too
 		s.Hover(s.Background(t.Row)),
 	)
 	if studio {
-		top, _ := lane1tokens.Btn2(t)
+		from, to := lane1tokens.Btn2(t)
 		st = s.Of(
-			s.Height(28), s.Gap(6), s.Padding(0, 12), s.Radius(t.RadiusPill), s.Align(s.Center),
-			s.FontSize(13), s.FontWeight(t.WeightMedium), s.TextColor(t.FG), s.Background(top),
-			s.BorderWidth(1), s.BorderColor(t.Line), lane1tokens.Btn2Depth(t),
+			s.Height(28), s.Gap(6), s.Padding(0, 12, 0, 10), s.Radius(pill(t)), s.Align(s.Center),
+			s.FontSize(13), s.FontWeight(t.WeightMedium), s.TextColor(t.FG),
+			ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
+				{Color: from, At: 0}, {Color: to, At: 1},
+			}, Angle: 180}),
+			lane1tokens.Btn2Depth(t),
 			s.Hover(lane1tokens.Btn2Hover(t)),
 		)
 	}
@@ -476,10 +500,16 @@ func addMenu(t tokens.Theme, p Props, tools *ui.Signal[[]Tool], connect func(Too
 			ui.Icon(glyph("plus", true)).Style(s.Width(12), s.Height(12))
 		} else {
 			ui.Box().Style(s.Of(s.Width(28), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-				ui.Icon(glyph("plus", false)).Style(s.Width(13), s.Height(13))
+				ui.Icon(glyph("plus", false)).Style(s.Width(12), s.Height(12))
 			})
 		}
-		ui.Text("Connect a tool").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(13), s.TextColor(t.FG2)))
+		textStyle := s.Of(s.FontSize(13), s.TextColor(t.FG2))
+		weight := t.WeightRegular
+		if studio {
+			textStyle = s.Of(s.FontSize(13), s.TextColor(t.FG))
+			weight = t.WeightMedium
+		}
+		ui.Text("Connect a tool").Style(tokens.Font(t, weight)).Style(textStyle)
 	})
 	m.Popup(func(panel ui.Element) {
 		panel.Style(menuStyle(t))
@@ -545,6 +575,48 @@ func initial(v string) string {
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+func rkM(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 1.4
+	}
+	return t.RK
+}
+
+func cardShadow(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Shadow(s.BoxShadow{Color: alpha(t.Line, 0.5)})
+	}
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.Shadow(
+				s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.1)},
+				s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+				s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+			)
+		}
+		return s.Shadow(
+			s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+		)
+	}
+	return t.ShadowAttr()
+}
+
+func cardStyle(t tokens.Theme) s.Attr {
+	return s.Of(s.Background(t.Surface), s.Radius(t.RadiusCard), cardShadow(t))
+}
 
 func hair(t tokens.Theme) s.Color {
 	if t.Mode == tokens.Dark {

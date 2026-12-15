@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
@@ -304,7 +305,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 	root := ui.Column().Style(s.Of(
 		width, s.Height(472), s.Background(t.Surface), s.Radius(v.cardRadius()),
-		t.ShadowAttr(), s.Overflow(s.Clip), s.Font(t.Sans), s.FontSize(13), s.TextColor(t.FG),
+		cardShadow(t), s.Overflow(s.Clip), s.Font(t.Sans), s.FontSize(13), s.TextColor(t.FG),
 	)).Role(ui.RoleRegion).Label("Run")
 	root.Children(func() {
 		v.canvas()
@@ -399,9 +400,9 @@ func (v *view) canvas() {
 			s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0), s.Bottom(0),
 		)).Draw(func(p *ui.Painter, r ui.Rect) {
 			dot := alpha(v.t.FG, 0.09)
-			for y := float32(8); y < r.H; y += 16 {
-				for x := float32(8); x < r.W; x += 16 {
-					p.Fill(ui.Rect{X: r.X + x, Y: r.Y + y, W: 1.4, H: 1.4}, dot, 1)
+			for y := float32(7); y < r.H; y += 16 {
+				for x := float32(7); x < r.W; x += 16 {
+					p.Fill(ui.Rect{X: r.X + x, Y: r.Y + y, W: 2, H: 2}, dot, 1)
 				}
 			}
 		})
@@ -443,7 +444,7 @@ func (v *view) strip() {
 					}
 				}
 				ui.ButtonBase().Label(st.Title).OnClick(func() { v.setPick(st.ID) }).Style(s.Of(
-					s.Height(34), s.Padding(0, 7), s.Gap(6), s.Align(s.Center), s.Radius(7*v.t.RK),
+					s.Height(34), s.Padding(0, 7), s.Gap(6), s.Align(s.Center), s.Radius(nodeRadius(v.t)),
 					s.Background(fill), s.BorderWidth(rw), s.BorderColor(ring),
 					ui.Animate(motion.Transition(v.t, "fast", ui.Transition{Colors: true})),
 				)).Children(func() {
@@ -464,11 +465,15 @@ func (v *view) strip() {
 func (v *view) drawer() {
 	studio := v.t.Style == tokens.Studio
 	hairline := alpha(v.t.Line, 0.5)
+	shut := float32(headHeight)
+	if studio {
+		shut = 63
+	}
 	drawerH := func() float32 {
 		if v.open.Get() {
 			return v.hgt.Get()
 		}
-		return headHeight
+		return shut
 	}
 	ui.Column().Style(s.Of(
 		s.Position(s.Relative), s.Width(s.Fill), s.Background(v.t.Surface), s.NoShrink(true),
@@ -523,10 +528,6 @@ func (v *view) drawer() {
 
 		v.head(hairline)
 
-		if studio {
-			// Studio's head is an off-white strip and its tabs end it.
-			ui.Box().Style(s.Of(s.Height(1), s.Background(hairline)))
-		}
 		ui.Show(v.open, func() {
 			v.tabs(hairline)
 			v.body()
@@ -536,18 +537,36 @@ func (v *view) drawer() {
 
 func (v *view) head(hairline s.Color) {
 	studio := v.t.Style == tokens.Studio
-	pad := s.Padding(0, v.t.Space4)
-	if studio {
-		pad = s.Padding(v.t.Space2, v.t.Space4, v.t.Space1, v.t.Space4)
-	}
 	headGap := v.t.Space2
 	if v.p.Compact {
 		headGap = v.t.Space1
 	}
-	ui.Row().Style(s.Of(
-		s.Height(headHeight-1), s.Align(s.Center), s.Gap(headGap), s.NoShrink(true),
-		pad, s.Background(v.headFill()),
-	)).Children(func() {
+	headH := func() float32 {
+		if studio {
+			if v.open.Get() {
+				return 50
+			}
+			return 62
+		}
+		return headHeight - 1
+	}
+	headStyle := s.Of(
+		s.Align(s.Center), s.Gap(headGap), s.NoShrink(true),
+		s.Background(v.headFill()),
+		s.Padding(0, v.t.Space4),
+		s.Height(headH),
+	)
+	if studio {
+		headStyle = s.Of(headStyle,
+			s.PaddingTop(func() float32 {
+				if v.open.Get() {
+					return 12
+				}
+				return 0
+			}),
+		)
+	}
+	ui.Row().Style(headStyle).Children(func() {
 		ui.ButtonBase().
 			Label(func() string { return v.p.Label + " #" + v.p.RunID + ", " + stateWord(v.state()) }).
 			Expanded(v.open).
@@ -611,7 +630,7 @@ func (v *view) head(hairline s.Color) {
 			ui.ButtonBase().Role(ui.RoleToggleButton).Label("Follow the run").Checked(v.fol).
 				OnClick(func() { v.setFollow(!v.fol.Peek()) }).
 				Style(s.Of(
-					s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(v.t.RadiusPill),
+					s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(pill(v.t)),
 					s.Background(func() s.Color {
 						if v.fol.Get() {
 							return v.hoverFill()
@@ -650,11 +669,15 @@ func (v *view) tabs(hairline s.Color) {
 		v Tab
 		l string
 	}{{StepsTab, "Steps"}, {LogTab, "Log"}, {DataTab, "Data"}}
-	ui.Row().Style(s.Of(
+	tabsStyle := s.Of(
 		s.Height(tabsHeight), s.Align(s.Stretch), s.Gap(v.t.Space4), s.NoShrink(true),
 		s.BorderWidth(s.Pad(0, 0, 1, 0)), s.BorderColor(hairline),
 		s.Padding(0, v.t.Space4),
-	)).Role(ui.RoleTabList).Label("Show").Children(func() {
+	)
+	if v.t.Style == tokens.Studio {
+		tabsStyle = s.Of(tabsStyle, s.Background(lane1tokens.Strip(v.t)), s.BorderColor(v.t.Line))
+	}
+	ui.Row().Style(tabsStyle).Role(ui.RoleTabList).Label("Show").Children(func() {
 		for _, o := range opts {
 			o := o
 			ui.ButtonBase().Role(ui.RoleTab).Label(o.l).Checked(func() bool { return v.tab.Get() == o.v }).
@@ -662,6 +685,7 @@ func (v *view) tabs(hairline s.Color) {
 				s.Height(tabsHeight), s.Padding(0), s.Justify(s.Center),
 				s.Background(s.Transparent), s.TextColor(tabText(v.tab, o.v, v.t.FG, v.t.Muted)),
 				s.BorderWidth(s.Pad(0, 0, 2, 0)), s.BorderColor(tabText(v.tab, o.v, v.t.FG, s.Transparent)),
+				ui.Animate(motion.Transition(v.t, "fast", ui.Transition{Colors: true})),
 			)).Children(func() {
 				ui.Text(o.l).Style(tokens.Font(v.t, v.t.WeightRegular)).Style(s.FontSize(13))
 			})
@@ -774,7 +798,7 @@ func (v *view) spanRow(sp Span, st string, picked string) {
 	label := fmt.Sprintf("%s, %s, %s", sp.Name, word, secs(dur))
 	ui.ButtonBase().Label(label).OnClick(func() { v.setPick(sp.Step) }).Style(s.Of(
 		s.Width(s.Fill), s.MinHeight(30), s.Align(s.Center), s.Gap(v.t.Space2),
-		s.Padding(0, v.t.Space2), s.Radius(8*v.t.RK), s.Background(bg), s.FontSize(12.5),
+		s.Padding(0, v.t.Space2), s.Radius(rowRadius(v.t)), s.Background(bg), s.FontSize(12.5),
 		ui.Animate(motion.Transition(v.t, "fast", ui.Transition{Colors: true})),
 		s.Hover(s.Background(v.t.Row)),
 	)).Children(func() {
@@ -817,7 +841,7 @@ func (v *view) spanRow(sp Span, st string, picked string) {
 				s.Position(s.Absolute), s.Top(5), s.Height(8),
 				s.Left(s.Percent(sp.Start/v.span()*100)),
 				s.Width(s.Percent(float32(math.Max(0.6, float64((e-sp.Start)/v.span()*100))))),
-				s.Radius(2.5*v.t.RK),
+				s.Radius(barRadius(v.t)),
 			)
 			if hatch {
 				bar = s.Of(bar, ui.GradientFill(ui.Stripes{Color: v.t.WarnMark, Width: 3, Gap: 3, Angle: 135}))
@@ -844,7 +868,7 @@ func (v *view) notice() {
 	w := *v.p.Waiting
 	ui.Row().Style(s.Of(
 		s.Align(s.Center), s.Gap(v.t.Space2), s.Padding(10, v.t.Space2),
-		s.Margin(6, 0, v.t.Space1, 0), s.Radius(8*v.t.RK),
+		s.Margin(6, 0, v.t.Space1, 0), s.Radius(rowRadius(v.t)),
 		s.Background(tokens.Mix(v.t.WarnBg, v.t.Surface, 0.45)),
 	)).Role(ui.RoleGroup).Label(w.Title + " waits for you").Children(func() {
 		ui.Icon(icon("alert", v.t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16), s.TextColor(v.t.WarnMark))
@@ -857,7 +881,7 @@ func (v *view) notice() {
 		ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
 			if v.p.OnReject != nil {
 				ui.ButtonBase().Label("Reject").OnClick(v.p.OnReject).Style(s.Of(
-					s.Height(28), s.Padding(0, 11), s.Radius(v.t.RadiusPill), s.Background(v.t.Surface),
+					s.Height(28), s.Padding(0, 11), s.Radius(pill(v.t)), s.Background(v.t.Surface),
 					s.TextColor(v.t.FG), s.FontSize(12.5),
 					s.BorderWidth(1), s.BorderColor(hairlineOf(v.t)),
 					s.Hover(s.Background(v.t.Hover)),
@@ -867,7 +891,7 @@ func (v *view) notice() {
 			}
 			if v.p.OnApprove != nil {
 				ui.ButtonBase().Label("Approve").OnClick(v.p.OnApprove).Style(s.Of(
-					s.Height(28), s.Padding(0, 11), s.Gap(6), s.Radius(v.t.RadiusPill), s.Align(s.Center),
+					s.Height(28), s.Padding(0, 11), s.Gap(6), s.Radius(pill(v.t)), s.Align(s.Center),
 					s.Background(v.t.WarnBg), s.TextColor(v.t.Warn), s.FontSize(12.5),
 					s.Hover(s.Background(v.t.WarnBg)),
 				)).Children(func() {
@@ -914,7 +938,7 @@ func (v *view) logRow(l LogLine) {
 	}
 	ui.Row().Style(s.Of(
 		s.Align(s.Center), s.Gap(v.t.Space2), s.Padding(5, v.t.Space2),
-		s.Radius(8*v.t.RK), s.FontSize(12.5), s.Background(bg),
+		s.Radius(rowRadius(v.t)), s.FontSize(12.5), s.Background(bg),
 	)).Children(func() {
 		ui.Text(stamp(l.At)).Style(tokens.Font(v.t, v.t.WeightRegular)).Style(
 			s.Width(62), s.FontSize(12), s.TextColor(v.t.Muted))
@@ -1210,7 +1234,7 @@ func (v *view) meta() string {
 
 func (v *view) headFill() s.Color {
 	if v.t.Style == tokens.Studio {
-		return v.t.Wash
+		return lane1tokens.Strip(v.t)
 	}
 	return v.t.Surface
 }
@@ -1263,13 +1287,13 @@ func (v *view) levelColors(l LogLevel) (bg, fg s.Color) {
 func (v *view) headButton() s.Attr {
 	if v.p.Compact {
 		return s.Of(
-			s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(v.t.RadiusPill),
+			s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(pill(v.t)),
 			s.Background(s.Transparent), s.TextColor(v.t.Muted),
 			s.Hover(s.Background(v.t.Row)), s.Hover(s.TextColor(v.t.FG)),
 		)
 	}
 	return s.Of(
-		s.Height(28), s.Padding(0, 11), s.Gap(6), s.Align(s.Center), s.Radius(v.t.RadiusPill),
+		s.Height(28), s.Padding(0, 11), s.Gap(6), s.Align(s.Center), s.Radius(pill(v.t)),
 		s.Background(s.Transparent), s.TextColor(v.t.FG2), s.FontSize(12.5),
 		s.Hover(s.Background(v.t.Row)), s.Hover(s.TextColor(v.t.FG)),
 	)
@@ -1278,10 +1302,14 @@ func (v *view) headButton() s.Attr {
 // tile draws a step's 18px mark in its kind's hue; Studio uses one grey.
 func (v *view) tile(kind Kind, name string) {
 	fg, bg := v.tileColors(kind)
-	ui.Box().Style(s.Of(
+	tileStyle := s.Of(
 		s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
-		s.Radius(5*v.t.RK), s.Background(bg), s.TextColor(fg),
-	)).Children(func() {
+		s.Radius(tileRadius(v.t)), s.Background(bg), s.TextColor(fg),
+	)
+	if v.t.Style == tokens.Studio {
+		tileStyle = s.Of(tileStyle, s.Shadow(s.BoxShadow{Inset: true, Spread: 1, Color: alpha(v.t.Line, 0.5)}))
+	}
+	ui.Box().Style(tileStyle).Children(func() {
 		if name == "" {
 			name = kindIcon(kind)
 		}
@@ -1382,6 +1410,13 @@ func kindIcon(k Kind) string {
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
 func hairlineOf(t tokens.Theme) s.Color { return alpha(t.Line, 0.5) }
 
 func smRadius(t tokens.Theme) float32 {
@@ -1389,6 +1424,65 @@ func smRadius(t tokens.Theme) float32 {
 		return 0
 	}
 	return t.RadiusSm
+}
+
+func rkM(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 1.4
+	}
+	return t.RK
+}
+
+func nodeRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Studio {
+		return t.RadiusIn
+	}
+	return 7 * rkM(t)
+}
+
+func rowRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Studio {
+		return t.RadiusCard - 8
+	}
+	return 8 * rkM(t)
+}
+
+func tileRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Studio {
+		return 8
+	}
+	return 5 * rkM(t)
+}
+
+func barRadius(t tokens.Theme) float32 {
+	if t.Style == tokens.Studio {
+		return 4
+	}
+	return 2.5 * rkM(t)
+}
+
+func cardShadow(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Shadow(s.BoxShadow{Color: alpha(t.Line, 0.5)})
+	}
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.Shadow(
+				s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.1)},
+				s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+				s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+			)
+		}
+		return s.Shadow(
+			s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+		)
+	}
+	return t.ShadowAttr()
 }
 
 func stateWord(st State) string {

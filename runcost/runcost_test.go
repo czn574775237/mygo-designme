@@ -97,7 +97,11 @@ func TestRunCostSixThemes(t *testing.T) {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 420, 420)
-			if !tt.HasText("Credits used") || !tt.HasText("Pause at 90%") {
+			statusWord := "Running"
+			if style == tokens.Blueprint {
+				statusWord = "RUNNING"
+			}
+			if !tt.HasText("Credits used") || !tt.HasText("Pause at 90%") || !tt.HasText(statusWord) || !tt.HasText("107") || !tt.HasText("Stop") {
 				t.Errorf("%s/%s: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {

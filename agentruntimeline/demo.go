@@ -17,15 +17,16 @@ func DemoSteps() []Step {
 	}
 }
 
-// StageProps is the settled upstream demo state: the run 1.2 seconds in,
-// with Plan the change at work and one step started.
+// StageProps is the settled upstream demo state: the run 2.3 seconds in,
+// reading files and searching Figma.
 func StageProps(t tokens.Theme) Props {
 	return Props{
 		Title:   "Run 4821, update the pricing page",
 		Steps:   DemoSteps(),
-		Time:    1.2,
+		Time:    2.3,
 		Running: true,
 		Span:    12,
+		Frozen:  true,
 	}
 }
 

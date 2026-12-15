@@ -36,15 +36,21 @@ no text of its own.
 
 ## Differences (not hidden)
 
-- Native card heights are estimated from head/steps/footer rows rather than
-  measured with a `ResizeObserver`; when a card changes height the stack uses
-  the estimate. This is the largest visible deviation from upstream.
-- Upstream hides the back card's words at once (`toast-stack.css:16`); native
-  keeps them in the tree but paints them under the front card.
+- Native card heights are estimated from head/steps/footer rows (68px plain /
+  72px glyph head, 61px action strip, 25px + 28px per step) rather than
+  measured with a `ResizeObserver`. The settled demo now matches the Solid 2
+  demo: the slides card draws the 12-card `DeckDone` glyph, frames/tests use
+  ring-check marks, and every card carries a full countdown ring at rest.
+- Card rows are keyed by id so fan/deck changes animate their shared nodes
+  with a 1.4× `t-in` pose/opacity/height transition; back-card content fades
+  to 0 in the deck, new cards rise from 16px/0.97, and a dismissed card keeps
+  its place for 520ms while fading 8px down.
 - Upstream returns focus to the next card's Close on dismissal
   (`ToastStack.tsx:105-109`); native hands focus to the caller's `ReturnFocus`.
-- Reduced motion: native supplies a `fan-deck-reduce` capture; upstream's
-  media query keeps only opacity (`toast-stack.css:19`).
+- The gallery demo is centred in the 440px stage; pinned upstream screenshots
+  capture the stack ~13px lower because of that page's demo chrome.
+- Static demos set `NoMotion` (settled placement and full rings); reduced
+  motion is honoured by MyGo transitions (pose/height snap, opacity fades).
 
 ## Motion proof
 
@@ -90,9 +96,9 @@ Component-level side-by-side crop:
 | --- | --- | --- |
 | stacked layers | 3 cards, 8px peek / 8px gap, bottom anchored, soft shadow | same, `t.ShadowAttr()` on every card; card fills the measured stack height |
 | chevron / fold | 14px on cards with steps, 0°→180° | same, driven by the shared `StepsOpen` signal |
-| document badge | 13×17 sheet with 3 rules and green check disc on the slides card | `documentGlyph()` draws the same sheet + disc; test card uses the ring check |
+| glyph | 12-card deck glyph on the slides card | `toast.Deck{Phase: DeckDone}` draws the closed deck + green check disc |
 | status mark | 20px green ring with check on simple success cards | `mark(..., ring=true)` draws a 1.4px ring + 14px check |
-| close ring | 28px ringed close on stacked cards | `Data.CloseRing` adds a 1px `t.LineStrong` ring |
+| countdown ring | 28px rounded track with draining Close stroke | `Data.Duration` freezes/drains the conic ring around Close (full at rest) |
 | divider + View diff | footer hairline, `View diff` right-aligned in 16px padding | full-width 1px divider; `View diff` right-aligned, same position relative to the card foot |
 
 Font sizes, weights and colors remain the upstream CSS values cited above.

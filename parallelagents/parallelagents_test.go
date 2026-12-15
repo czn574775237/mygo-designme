@@ -2,6 +2,7 @@ package parallelagents
 
 import (
 	"testing"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/tokens"
 	"github.com/egoist/mygo/ui"
@@ -97,4 +98,31 @@ func sameStrings(a, b []string) bool {
 		}
 	}
 	return true
+}
+
+func TestParallelAgentsHandoffLightArrives(t *testing.T) {
+	th := tokens.Resolve(tokens.Studio, tokens.Light)
+	paused := ui.NewSignal(false)
+	relayed := ui.NewSignalFunc([]string(nil), sameStrings)
+	handoff := ui.NewSignal[*AgentHandoff](nil)
+	lanes := ui.NewSignalFunc(demoLanes, func(a, b []AgentLane) bool { return false })
+	tt := ui.NewTester(func() {
+		New(th, Props{
+			Lanes: demoLanes, Seconds: 21, Settled: true,
+			Live: &Live{Lanes: lanes, Paused: paused, Relayed: relayed, Handoff: handoff},
+		})
+	}, 520, 900)
+	if !tt.HasText("Done in 0:21 · 9 steps · 0 hand-offs") {
+		t.Fatalf("initial summary: %q", tt.Texts())
+	}
+	handoff.Set(&AgentHandoff{From: "researcher", To: "designer", What: "the brief"})
+	tt.Frame()
+	tt.Advance(1400 * time.Millisecond)
+	if !tt.HasText("Done in 0:21 · 9 steps · 1 hand-off") {
+		t.Fatalf("hand-off light did not arrive: %q", tt.Texts())
+	}
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("untracked: %v", u)
+	}
+	tt.Close()
 }

@@ -81,3 +81,18 @@ func TestApprovalQueueGroupsAndDisabledButtons(t *testing.T) {
 		t.Errorf("untracked reads: %v", u)
 	}
 }
+
+func TestApprovalQueueDemoCopyAndClocks(t *testing.T) {
+	th := tokens.Resolve(tokens.Soft, tokens.Light)
+	tt := ui.NewTester(func() { GalleryDemo(th) }, 440, 520)
+	for _, want := range []string{
+		"Inbox", "Needs you", "Running", "Done",
+		"Publish the pricing page", "Failed: rate limited by Figma",
+		"1:43", "0:39", "12m ago", "25m ago",
+	} {
+		if !tt.HasText(want) {
+			t.Errorf("missing %q: %q", want, tt.Texts())
+		}
+	}
+	tt.Close()
+}

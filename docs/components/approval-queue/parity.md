@@ -141,3 +141,35 @@ the native raster uses the bundled Inter TTF and Chromium uses its WOFF2.
 
 Only the mail glyph is a neutral local substitute for a DesignMe vector;
 its semantics (inbox) and geometry match upstream. No brand artwork is used.
+
+## Solid 2 calibration
+
+Read against Solid 2 `web/src/components/approval-queue/{ApprovalQueue.tsx,approval-queue.css,Demo.tsx}`.
+Where this section conflicts with older notes above, this section wins.
+
+- Root carries `line-height: 1.5`, so the six demo rows reproduce upstream's
+  ~480px card height. Panel padding is 16/16/8/16; Studio uses the tight
+  Studio shadow locally (the common token shadow is taller).
+- Demo clocks follow Solid 2 `Demo.tsx`: `1:43` and `0:39` (103s/39s).
+- Rows: 12px gap, 8px vertical padding, `10px * --dm-rk-m` radius; no hover
+  fill in Soft/Blueprint (upstream says a run row is not a button); Studio
+  keeps a quiet hover fill. Default (empty color) avatar uses accent fill and
+  on-accent ink; named colors use `AvatarInk`. Avatar font 11/500.
+- Done uses the 12px `ok` circle-check icon (`--dm-ok`, Studio `--dm-ok-mark`).
+  Running uses an 11px 1.5px ring with a transparent right quadrant (270°
+  arc), rotating 0.8s linear when live and pinned at phase zero for static
+  captures.
+- Buttons: Approve is `.dm-pill.dm-primary.dm-sm` (28px, 0 11px, 12.5/500);
+  Studio uses its gradient ink primary (`--dm-btn-1/2`, on-btn ink, depth and
+  press shadows, hover lightening). Retry is `.dm-pill.dm-sm` surface with the
+  inset on-tint ring and refresh icon (14px→12px), Studio secondary gradient
+  with `--dm-btn2-*` shadows. Both transition colours over `--dm-t-fast`.
+- Detail lines cross-fade on change with a 170ms morph; `why` only creates a
+  tooltip when present.
+
+Remaining gaps: Solid2's FLIP measurement for a row moving groups (420ms
+translate, 440ms raised surface fill), the new-row 260ms fade and panel grow
+height spring, hover glide in Studio, and the brand/person tooltip styling.
+Residual static mismatch is 1.08–1.19% Soft/Studio dark/light and ~1.99%
+Blueprint-light (from font rasterization and the reference's captured spinner
+phase/caption clock).

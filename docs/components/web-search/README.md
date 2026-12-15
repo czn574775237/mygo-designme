@@ -43,6 +43,7 @@ answer are buttons that light their page and site initial on hover.
 | `OnOpenChange`, `OnExpandedChange` | callbacks | Plain values. |
 | `Bare` | `bool` | Leaves off the panel; Studio keeps its card. |
 | `Settled` | `bool` | Draws a still ring in place of the searching spinner. |
+| `NoShimmer` | `bool` | Keeps static captures free of the live highlight sweep. |
 | `Live` | `*Live` | `Queries`, `Done`, `Answer`, `Open`, `Expanded` signals. |
 
 `WebPage.Status` is `reading`, `read`, `skimmed`, `paywall`, `blocked` or

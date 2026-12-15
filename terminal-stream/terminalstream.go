@@ -9,16 +9,28 @@ import (
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
+	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+var sparkIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5zM18.5 15c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z"/></svg>`))
+
+func radius(t tokens.Theme, base float32) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return base
+}
 
 // The panel header uses a terminal prompt and the copy button a two-sheet
 // copy mark; neither is in the shared glyph registry, so they live locally.
 var (
 	terminalGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5 7 8.5 4.5 10.5"/><path d="M8.5 10.5h3"/></svg>`))
 	copyGlyph     = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="9" height="9" rx="1.8"/><path d="M11 4.5V3.7A1.7 1.7 0 0 0 9.3 2H3.7A1.7 1.7 0 0 0 2 3.7v5.6A1.7 1.7 0 0 0 3.7 11h.8"/></svg>`))
+	okGlyph       = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="m5.4 8.2 1.7 1.7 3.5-3.6"/></svg>`))
 )
 
 // Tone colors one output line.
@@ -219,7 +231,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	blueprint := t.Style == tokens.Blueprint
 	root := ui.Box().Style(s.Of(
 		s.Width(s.Fill), s.Height(420), s.MaxHeight(420), s.Overflow(s.Clip),
-		s.Background(t.Surface), s.Radius(t.RadiusCard),
+		t.CardStyle(),
 	)).Role(ui.RoleRegion).Label("Terminal output")
 	root.Disabled(p.Disabled)
 	if p.Disabled {
@@ -234,14 +246,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 		}
 		ui.Row().Style(s.Of(
 			s.Height(hh), s.Padding(0, 16), s.Gap(8), s.Align(s.Center),
-			s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
-			s.When(studio, s.Background(t.Soft)),
+			s.BorderWidth(0, 0, 1, 0), s.BorderColor(func() s.Color {
+				if studio {
+					return t.Line
+				}
+				return alpha(t.Line, 0.5)
+			}()),
+			s.Background(func() s.Color {
+				if studio {
+					return lane1tokens.Strip(t)
+				}
+				return s.Transparent
+			}()),
 		)).Children(func() {
 			ui.Box().Style(s.Of(s.Width(16), s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2))).Children(func() {
-				ui.Icon(terminalGlyph).Style(s.Width(14), s.Height(14))
+				ui.Icon(terminalGlyph).Style(s.Width(16), s.Height(16))
 			})
 			ui.Text(p.CWD).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-				s.FontSize(12.5), s.TextColor(t.FG2), s.MaxLines(1),
+				s.FontSize(12.5), s.FixedLineHeight(15), s.TextColor(t.FG2), s.MaxLines(1),
 			)).Role(ui.RoleText)
 			statusLabel(t, p, l, studio)
 			ui.Box().Style(s.Grow(1))
@@ -251,32 +273,32 @@ func New(t tokens.Theme, p Props) ui.Element {
 						p.OnStop()
 					}
 				}).Style(s.Of(
-					s.Height(28), s.Padding(0, 12), s.Radius(t.RadiusPill),
-					s.Background(t.Surface), s.BorderWidth(1), s.BorderColor(alpha(t.Line, 0.5)),
+					s.Height(28), s.Padding(0, 11), s.Radius(radius(t, t.RadiusPill)),
+					s.Background(s.Transparent),
 					s.FontSize(12), s.TextColor(t.FG2),
+					s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 				)).Children(func() {
-					ui.Text("■").Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(9))
-					ui.Text(l.Stop).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
+					ui.Icon(glyphs.Get("stop", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.FG2))
+					ui.Text(l.Stop).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.FG2))
 				})
 			})
 			copyBtn(t, p, l, &copied, studio)
 		})
 
 		// the log: commands, notes and edits, each with a rail on its left
+		bodyPad := float32(8)
+		if studio {
+			bodyPad = 12
+		}
 		log := ui.Column().Style(s.Of(
-			s.Padding(8, 0), s.Gap(4), s.Justify(s.Start),
+			s.Padding(bodyPad, 0), s.Gap(0), s.Justify(s.Start),
 			s.Height(s.Fill), s.MinHeight(0), s.Overflow(s.Scroll),
 		)).Role(ui.RoleLog).Label("Terminal output")
 		log.Children(func() {
 			ui.Column().Style(s.Of(s.Gap(4), s.Y(-p.PinScroll))).Children(func() {
 				ui.For(func() []Entry { return p.entriesOf() }, func(e Entry) string {
-					if e.Kind == NoteEntry {
-						return e.Text
-					}
-					if e.Kind == EditEntry {
-						return e.File
-					}
-					return e.Command
+					return fmt.Sprintf("%s|%s|%s|%s|%s", e.Kind, e.Command, e.Status, e.Duration, e.File) + "|" + e.Text
 				}, func(e Entry) {
 					switch e.Kind {
 					case NoteEntry:
@@ -317,15 +339,35 @@ func New(t tokens.Theme, p Props) ui.Element {
 			if p.statusOf() == RunFailed {
 				color, mark = t.BadMark, "alert"
 			}
-			ui.Row().Style(s.Of(
+			footStyle := s.Of(
 				s.Padding(16), s.Gap(8), s.Align(s.Center),
 				s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
-				s.When(studio, s.Background(t.Soft)),
-			)).Children(func() {
+			)
+			footFont := float32(13)
+			if studio {
+				footStyle = s.Of(
+					s.Padding(16), s.Gap(8), s.Align(s.Center),
+					s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
+					s.Background(lane1tokens.Strip(t)),
+				)
+				footFont = 12.5
+				if mark == "check" {
+					color = tokens.Mix(t.OKMark, t.OK, 0.8)
+				}
+			}
+			ui.Row().Style(footStyle).Children(func() {
 				ui.Box().Style(s.Of(s.Width(16), s.Align(s.Center), s.TextColor(color))).Children(func() {
-					ui.Icon(glyphs.Get(mark, studio)).Style(s.Width(14), s.Height(14))
+					glyph := glyphs.Get(mark, studio)
+					if mark == "check" {
+						glyph = okGlyph
+					}
+					ui.Icon(glyph).Style(s.Width(16), s.Height(16))
 				})
-				ui.Text(foot).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13), s.TextColor(t.FG))
+				st := s.Of(s.FontSize(footFont), s.FontFeatures("tnum"), s.TextColor(t.FG))
+				if studio {
+					st = s.Of(st, s.FixedLineHeight(28))
+				}
+				ui.Text(foot).Style(tokens.Font(t, t.WeightRegular)).Style(st)
 			})
 		})
 	})
@@ -334,7 +376,11 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 func statusLabel(t tokens.Theme, p Props, l Labels, studio bool) {
 	st := p.statusOf()
-	bg, fg := t.Soft, t.FG2
+	chip := t.Hover
+	if studio {
+		chip = t.Chip
+	}
+	bg, fg := chip, t.FG2
 	if st == RunFailed {
 		bg, fg = t.BadBg, t.Bad
 	}
@@ -359,16 +405,17 @@ func statusLabel(t tokens.Theme, p Props, l Labels, studio bool) {
 	ui.Row().Style(s.Of(
 		s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusTag), s.Gap(6), s.Align(s.Center),
 		s.Background(bg), s.TextColor(fg),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	)).Children(func() {
-		ui.Box().Style(s.Of(s.Width(10), s.Height(10), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+		ui.Box().Style(s.Of(s.Width(12), s.Height(12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
 			if st == RunRunning {
 				ui.Spinner().Style(s.Width(10), s.Height(10))
 			} else {
 				name := "check"
-				if st == RunStopped {
+				if st != RunPassed {
 					name = "stop"
 				}
-				ui.Icon(glyphs.Get(name, studio)).Style(s.Width(10), s.Height(10))
+				ui.Icon(glyphs.Get(name, studio)).Style(s.Width(12), s.Height(12), s.TextColor(fg))
 			}
 		})
 		ui.Text(tagOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(fg)))
@@ -379,6 +426,10 @@ func copyBtn(t tokens.Theme, p Props, l Labels, copied *bool, studio bool) {
 	label := l.Copy
 	if *copied {
 		label = l.Copied
+	}
+	side := float32(30)
+	if studio {
+		side = 28
 	}
 	btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Copy the output").OnClick(func() {
 		if p.Disabled {
@@ -397,32 +448,54 @@ func copyBtn(t tokens.Theme, p Props, l Labels, copied *bool, studio bool) {
 			p.OnCopy(text)
 		}
 	}).Style(s.Of(
-		s.Width(28), s.Height(28), s.Radius(t.RadiusPill),
-		s.Align(s.Center), s.Justify(s.Center),
+		s.Width(side), s.Height(side), s.Radius(radius(t, t.RadiusPill)),
+		s.Align(s.Center), s.Justify(s.Center), s.Background(s.Transparent),
+		s.TextColor(t.FG2), s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
 		s.When(*copied, s.TextColor(t.OKMark)),
+		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 	))
 	btn.Children(func() {
 		glyph := copyGlyph
 		if *copied {
 			glyph = glyphs.Get("check", studio)
 		}
-		ui.Icon(glyph).Style(s.Width(14), s.Height(14))
+		ui.Icon(glyph).Style(s.Width(16), s.Height(16))
 	})
 	_ = label
 }
 
 func note(t tokens.Theme, e Entry, running bool) {
+	iconCol := t.AccentMark
+	if t.Style == tokens.Studio {
+		iconCol = t.FG2
+	}
 	ui.Row().Style(s.Of(s.Gap(8), s.Padding(8, 16), s.Align(s.Start))).Children(func() {
-		ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(s.Width(11), s.Height(11), s.TextColor(t.AccentMark))
+		ui.Box().Style(s.Of(s.Width(16), s.Align(s.Start), s.Justify(s.Center), s.TextColor(iconCol))).Children(func() {
+			ui.Icon(sparkIcon).Style(s.Of(s.Width(12), s.Height(12), s.MarginTop(3)))
+		})
 		ui.Text(e.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.FixedLineHeight(19), s.TextColor(t.FG2))
 	})
 	_ = running
 }
 
 func edit(t tokens.Theme, e Entry, l Labels, studio bool) {
-	ui.Column().Style(s.Of(s.Padding(0, 16), s.Gap(2))).Children(func() {
+	dark := t.Mode == tokens.Dark
+	addCol, delCol := s.Hex("#187633"), s.Hex("#c7212c")
+	if dark {
+		addCol, delCol = s.Hex("#63d998"), s.Hex("#ffa9ae")
+	}
+	col := ui.Column().Style(s.Of(s.Padding(0, 16), s.Gap(0), s.Position(s.Relative)))
+	col.Children(func() {
+		if !studio {
+			ui.Box().Style(s.Of(
+				s.Position(s.Absolute), s.Left(7), s.Top(4), s.Bottom(4),
+				s.Width(2), s.Radius(1), s.Background(t.Rail),
+			))
+		}
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center), s.Height(22))).Children(func() {
-			ui.Icon(glyphs.Get("edit", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.FG2))
+			ui.Box().Style(s.Of(s.Width(16), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+				ui.Icon(glyphs.Get("edit", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.FG2))
+			})
 			ui.Text(l.Edit + " " + e.File).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 				s.FontSize(12), s.Font(t.Mono), s.FontWeight(t.WeightMedium), s.TextColor(t.FG), s.Grow(1),
 			))
@@ -430,36 +503,36 @@ func edit(t tokens.Theme, e Entry, l Labels, studio bool) {
 				ui.Text(l.Stopped).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
 			} else {
 				ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
-					ui.Text(fmt.Sprintf("+%d", e.Added)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-						s.FontSize(12), s.TextColor(t.OKMark), s.FontFeatures("tnum"),
+					ui.Text(fmt.Sprintf("+%d", e.Added)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12), s.TextColor(addCol),
 					))
-					ui.Text(fmt.Sprintf("−%d", e.Removed)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-						s.FontSize(12), s.TextColor(t.BadMark), s.FontFeatures("tnum"),
+					ui.Text(fmt.Sprintf("−%d", e.Removed)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12), s.TextColor(delCol),
 					))
 				})
 			}
 		})
 		ui.Column().Style(s.Of(
-			s.MarginTop(2), s.MarginRight(16), s.MarginBottom(4), s.MarginLeft(32),
+			s.MarginTop(2), s.MarginRight(0), s.MarginBottom(4), s.MarginLeft(16),
 			s.Radius(t.RadiusSm), s.Overflow(s.Clip),
 		)).Children(func() {
 			for _, line := range e.Diff {
 				tint, mark := s.Transparent, t.FG2
 				if strings.HasPrefix(line, "+") {
-					tint, mark = alpha(t.OK, 0.10), t.OK
+					tint, mark = alpha(addCol, 0.10), addCol
 				}
 				if strings.HasPrefix(line, "-") {
-					tint, mark = alpha(t.Bad, 0.10), t.Bad
+					tint, mark = alpha(delCol, 0.10), delCol
 				}
-				ui.Row().Style(s.Of(s.Padding(1, 8), s.Background(tint), s.Gap(0))).Children(func() {
+				ui.Box().Style(s.Of(s.Padding(1, 8), s.Background(tint), s.Width(s.Fill))).Children(func() {
 					if line == "" {
 						return
 					}
-					ui.Text(line[:1]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Font(t.Mono), s.FontSize(12), s.NoWrap(true), s.TextColor(mark),
-					))
-					ui.Text(line[1:]).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Font(t.Mono), s.FontSize(12), s.NoWrap(true), s.TextColor(t.FG2),
+					ui.RichText(func() {
+						ui.Text(line[:1]).Style(s.TextColor(mark))
+						ui.Text(line[1:]).Style(s.TextColor(t.FG2))
+					}).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.Font(t.Mono), s.FontSize(12), s.Width(s.Fill),
 					))
 				})
 			}
@@ -487,9 +560,13 @@ func command(t tokens.Theme, e Entry, p Props, l Labels, openOf func(int) bool, 
 			if e.Status == Failed {
 				color = t.BadMark
 			}
+			rw := float32(2)
+			if blueprint {
+				rw = 1
+			}
 			ui.Box().Style(s.Of(
-				s.Position(s.Absolute), s.Left(-9), s.Top(4), s.Bottom(4),
-				s.Width(1), s.Background(color),
+				s.Position(s.Absolute), s.Left(7), s.Top(4), s.Bottom(4),
+				s.Width(rw), s.Radius(radius(t, 1)), s.Background(color),
 			))
 		}
 		ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center), s.Height(22))).Children(func() {
@@ -507,19 +584,40 @@ func command(t tokens.Theme, e Entry, p Props, l Labels, openOf func(int) bool, 
 						ui.Spinner().Style(s.Width(10), s.Height(10))
 					})
 				case OKDone:
-					ui.Box().Style(s.Of(s.Width(10), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
-						ui.Icon(glyphs.Get("check", studio)).Style(s.Width(10), s.Height(10), s.TextColor(t.OKMark))
+					ui.Box().Style(s.Of(s.Width(12), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+						ui.Icon(glyphs.Get("check", studio)).Style(s.Width(12), s.Height(12), s.TextColor(t.OKMark))
 					})
 				case Failed:
-					ui.Text(fmt.Sprintf("Exit %d", e.ExitCode)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-						s.FontSize(11.5), s.NoWrap(true), s.Height(20), s.Padding(0, 7), s.Radius(t.RadiusTag),
+					label := fmt.Sprintf("Exit %d", e.ExitCode)
+					h, pad, fs := float32(20), float32(7), float32(11.5)
+					if blueprint {
+						label = strings.ToUpper(label)
+						h, pad, fs = 19, 6, 10.5
+					}
+					ui.Text(label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(fs), s.NoWrap(true), s.Height(h), s.Padding(0, pad), s.Radius(t.RadiusTag),
 						s.Background(t.BadBg), s.TextColor(t.Bad),
 					))
 				case Stopped:
-					ui.Text(l.Stopped).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.NoWrap(true), s.TextColor(t.Muted)))
+					label := l.Stopped
+					h, pad, fs := float32(20), float32(7), float32(11.5)
+					if blueprint {
+						label = strings.ToUpper(label)
+						h, pad, fs = 19, 6, 10.5
+					}
+					bg := t.Hover
+					if studio {
+						bg = t.Chip
+					}
+					ui.Text(label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+						s.FontSize(fs), s.NoWrap(true), s.Height(h), s.Padding(0, pad), s.Radius(t.RadiusTag),
+						s.Background(bg), s.TextColor(t.FG2),
+					))
 				}
 				if e.Duration != "" {
-					ui.Text(e.Duration).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
+					ui.Text(e.Duration).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12), s.TextColor(t.Muted), s.FontFeatures("tnum"),
+					))
 				}
 			})
 		})
@@ -535,28 +633,37 @@ func command(t tokens.Theme, e Entry, p Props, l Labels, openOf func(int) bool, 
 				}
 				return label
 			}
-			// The folded build output sits in a tinted, rounded row block:
-			// --dm-row from designme.css, --dm-r-sm radius, 8px side padding
-			// and 21.6px line height. It keeps the log from flattening to a
-			// single white plane.
-			ui.Column().Style(s.Of(
-				s.MarginLeft(16), s.Radius(t.RadiusSm), s.Background(t.Row), s.Padding(0, 8), s.Gap(0),
-			)).Children(func() {
-				more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle folded output").OnClick(func() {
-					if !p.Disabled {
-						toggle(p.entriesIndex(e))
-					}
-				}).Style(s.Of(
-					s.Height(22), s.Padding(0, 8), s.Radius(t.RadiusSm),
-					s.Justify(s.Start), s.Align(s.Start),
-					s.FontSize(12), s.TextColor(t.Muted), s.Hover(s.Background(alpha(t.FG, 0.04))),
+			more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle folded output").OnClick(func() {
+				if !p.Disabled {
+					toggle(p.entriesIndex(e))
+				}
+			}).Style(s.Of(
+				s.Width(s.Fill), s.Height(22), s.MarginLeft(16), s.Padding(0, 8), s.Radius(t.RadiusSm),
+				s.Justify(s.Start), s.Align(s.Center), s.Gap(6),
+				s.FontSize(12), s.TextColor(t.Muted),
+				s.Hover(s.Background(t.Row), s.TextColor(t.FG)),
+				ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+			))
+			more.Children(func() {
+				ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
+					s.Width(12), s.Height(12),
+					s.Dynamic(func() s.Attr {
+						if openOf(p.entriesIndex(e)) {
+							return s.Rotate(180)
+						}
+						return s.Attr{}
+					}),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Pose: true})),
 				))
-				more.Children(func() {
-					ui.Icon(glyphs.Get("chevron", studio)).Style(s.Width(10), s.Height(10))
-					ui.Text(moreOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12))
-				})
-				ui.Show(func() bool { return openOf(p.entriesIndex(e)) }, func() {
-					lines(t, e.Output[:start], 0)
+				ui.Text(moreOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12), s.TextColor(t.Muted))
+			})
+			ui.Show(func() bool { return openOf(p.entriesIndex(e)) }, func() {
+				fold := ui.Box().Style(s.Of(
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Height: true, Opacity: true})),
+					s.Enter(s.Collapse(true), s.Opacity(0)), s.Exit(s.Collapse(true), s.Opacity(0)),
+				))
+				fold.Children(func() {
+					lines(t, e.Output[:start], 24)
 				})
 			})
 		}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/lane1tokens"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
@@ -180,14 +181,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 	gone := ui.NewSignalFunc(nil, sameGone)
 
 	studio := t.Style == tokens.Studio
-	radiusRow := 10 * t.RK
+	radiusRow := 10 * rkM(t)
 	if studio {
 		radiusRow = t.RadiusCard - 8
 	}
 
-	root := ui.Column().Style(s.Of(
-		t.CardStyle(),
-		s.Width(440), s.Padding(t.Space4), s.Gap(t.Space1),
+	root := ui.Column().Style(cardStyle(t)).Style(s.Of(
+		s.Width(440), s.Padding(t.Space4), s.Gap(t.Space2),
 		tokens.Font(t, t.WeightRegular), s.FontSize(13), s.TextColor(t.FG),
 	))
 	root.Children(func() {
@@ -195,32 +195,38 @@ func New(t tokens.Theme, p Props) ui.Element {
 		if studio {
 			head = s.Of(
 				s.Align(s.Center), s.Gap(t.Space3),
-				s.Margin(-t.Space4, -t.Space4, 0, -t.Space4),
-				s.Padding(14, t.Space4), s.Background(t.Wash),
-				s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
+				s.Margin(-t.Space4, -t.Space4, -t.Space2, -t.Space4),
+				s.Padding(t.Space4, t.Space4), s.Background(lane1tokens.Strip(t)),
 				s.Radius(t.RadiusCard, t.RadiusCard, 0, 0),
 			)
 		}
 		ui.Row().Style(head).Children(func() {
 			bg, ink := headerMark(t)
 			tile := s.Of(
-				s.Width(32), s.Height(32), s.Align(s.Center), s.Justify(s.Center),
-				s.Radius(t.RadiusSm), s.Background(bg), s.TextColor(ink),
+				s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center),
+				s.Radius(8*rkM(t)), s.Background(bg), s.TextColor(ink),
 			)
 			if studio {
-				tile = s.Of(tile, s.Background(t.Surface), s.TextColor(t.FG2),
+				tile = s.Of(tile, s.Background(t.Chip), s.TextColor(t.FG2),
 					s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
 			}
 			ui.Box().Style(tile).Children(func() {
-				ui.Icon(glyph(p.Icon, studio)).Style(s.Width(16), s.Height(16))
+				ui.Icon(glyph(p.Icon, studio)).Style(s.Width(14), s.Height(14))
 			})
-			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FixedLineHeight(20), s.Grow(1), s.TextColor(t.FG)))
+			ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(14), s.FixedLineHeight(20), s.Grow(1), s.TextColor(t.FG), s.MaxLines(1)))
 		})
 
-		// The filter: underline tabs on a hairline from edge to edge.
-		ui.Row().Style(s.Of(
-			s.Width(s.Fill), s.Gap(t.Space4), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line),
-		)).Role(ui.RoleTabList).Label("Filter").Children(func() {
+		// The filter: underline tabs on a hairline from edge to edge, the
+		// first tab's words on the content's 16px column.
+		tabsStyle := s.Of(
+			s.Width(s.Fill), s.Gap(t.Space4), s.Margin(0, -t.Space4, 0, -t.Space4),
+			s.Padding(0, t.Space4, 0, t.Space4),
+			s.BorderWidth(0, 0, 1, 0), s.BorderColor(alpha(t.Line, 0.5)),
+		)
+		if studio {
+			tabsStyle = s.Of(tabsStyle, s.Background(lane1tokens.Strip(t)), s.BorderColor(t.Line))
+		}
+		ui.Row().Style(tabsStyle).Role(ui.RoleTabList).Label("Filter").Children(func() {
 			tabs := []Kind{{Value: "all", Label: p.AllLabel}}
 			tabs = append(tabs, p.Kinds...)
 			for _, tab := range tabs {
@@ -233,28 +239,22 @@ func New(t tokens.Theme, p Props) ui.Element {
 							p.OnFilterChange(value)
 						}
 					}).Style(s.Of(
-					s.Height(34), s.Padding(0, 0, 2, 0), s.NoWrap(true),
+					s.Height(32), s.Padding(0), s.NoWrap(true),
 					s.Background(s.Transparent), s.Radius(0),
-					s.BorderWidth(0, 0, 2, 0),
-					s.BorderColor(func() s.Color {
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+					s.Dynamic(func() s.Attr {
 						if filter.Get() == value {
-							return t.FG
+							return s.Of(s.TextColor(t.FG), s.BorderWidth(0, 0, 2, 0), s.BorderColor(t.FG))
 						}
-						return s.Transparent
+						return s.Of(s.TextColor(t.Muted), s.Hover(s.TextColor(t.FG)))
 					}),
-					s.Hover(s.Background(s.Transparent)),
 				)).Children(func() {
-					ui.Text(tab.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Dynamic(func() s.Attr {
-						if filter.Get() == value {
-							return s.Of(s.FontSize(13), s.TextColor(t.FG))
-						}
-						return s.Of(s.FontSize(13), s.TextColor(t.Muted))
-					}))
+					ui.Text(tab.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(13))
 				})
 			}
 		})
 
-		ui.Box().Style(s.Of(s.Width(s.Fill))).Role(ui.RoleList).Label("Memories").Children(func() {
+		ui.Box().Style(s.Of(s.Width(s.Fill), s.Margin(0, -t.Space2, 0, -t.Space2))).Role(ui.RoleList).Label("Memories").Children(func() {
 			ui.Dynamic(func() {
 				// Forgotten memories hold their old place with an Undo line
 				// until it times out or is used.
@@ -292,20 +292,20 @@ func New(t tokens.Theme, p Props) ui.Element {
 					return
 				}
 				foot := s.Of(
-					s.Align(s.Center), s.Gap(t.Space3), s.Padding(t.Space4, 0, 0, 0), s.MarginTop(8),
+					s.Align(s.Center), s.Gap(t.Space3), s.Padding(t.Space4, 0, 0, 0), s.MarginTop(t.Space1),
 					s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
 					s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted),
 				)
 				if studio {
 					foot = s.Of(foot,
-						s.Margin(8, -t.Space4, -t.Space4, -t.Space4),
-						s.Padding(12, t.Space4), s.Background(t.Wash), s.BorderColor(t.Line),
+						s.Margin(t.Space1, -t.Space4, -t.Space4, -t.Space4),
+						s.Padding(0, t.Space4), s.MinHeight(61), s.Background(lane1tokens.Strip(t)), s.BorderColor(t.Line),
 						s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
 					)
 				}
 				ui.Row().Style(foot).Children(func() {
 					ui.Box().Style(s.Of(s.Width(28), s.Align(s.Center), s.Justify(s.Center), s.TextColor(t.FG2))).Children(func() {
-						mark(t, a.Brand, a.Icon, false)
+						mark(t, a.Brand, a.Icon, false, 14, 12)
 					})
 					ui.Text(a.Text).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted), s.MaxLines(1)))
 				})
@@ -318,8 +318,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 func row(t tokens.Theme, p Props, m Memory, memories *ui.Signal[[]Memory], editing, draft *ui.Signal[string],
 	gone *ui.Signal[[]goneItem], setMemories func([]Memory), studio bool, radiusRow float32) {
 	st := s.Of(
-		s.Width(s.Fill), s.Position(s.Relative), s.Align(s.Start), s.Gap(t.Space3), s.Padding(8.5, t.Space2),
-		s.Radius(radiusRow), s.FontSize(13), s.FixedLineHeight(19),
+		s.Width(424), s.Position(s.Relative), s.Align(s.Start), s.Gap(t.Space3), s.Padding(t.Space2),
+		s.Radius(radiusRow), s.FontSize(13), s.LineHeight(1.5),
 		ui.Animate(motion.Transition(t, "out", ui.Transition{Colors: true})),
 		s.Hover(s.Background(t.Row)),
 	)
@@ -337,12 +337,21 @@ func row(t tokens.Theme, p Props, m Memory, memories *ui.Signal[[]Memory], editi
 	r := ui.Row().Style(st).Role(ui.RoleListItem)
 	r.OnHover(func(in bool) { hovered.Set(in) })
 	r.Children(func() {
-		ui.Box().Style(s.Of(s.Width(28), s.Height(19), s.Align(s.Center), s.Justify(s.Center))).Children(func() {
+		tileStyle := s.Of(
+			s.Width(28), s.Height(28), s.MarginTop(1), s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true),
+			s.Radius(8*rkM(t)), s.Background(t.Surface), s.TextColor(t.FG2),
+		)
+		if studio {
+			tileStyle = s.Of(tileStyle, s.Shadow(s.BoxShadow{Spread: 1, Color: hair(t)}))
+		} else {
+			tileStyle = s.Of(tileStyle, s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.Rail, 0.5)}))
+		}
+		ui.Box().Style(tileStyle).Children(func() {
 			if m.Learning {
 				ui.Spinner().Style(s.Width(12), s.Height(12), s.TextColor(t.FG2)).Label("Learning")
 				return
 			}
-			mark(t, m.Brand, m.Icon, studio)
+			mark(t, m.Brand, m.Icon, studio, 15, 12)
 		})
 
 		ui.Column().Style(s.Of(s.Grow(1), s.Gap(0), s.MinWidth(0))).Children(func() {
@@ -355,15 +364,18 @@ func row(t tokens.Theme, p Props, m Memory, memories *ui.Signal[[]Memory], editi
 				input.Style(s.Of(
 					tokens.Font(t, t.WeightRegular), s.Width(s.Fill), s.FontSize(13),
 					s.TextColor(t.FG), s.Background(t.Surface), s.Padding(1, 6),
-					s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLineStrong, 0.5)}),
+					s.Radius(t.RadiusField),
+					s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLine, 0.5)}),
+					ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Colors: true})),
+					s.Enter(s.Opacity(0)),
 				))
 			}, func() {
 				ui.Box().Style(s.Of(s.Position(s.Relative), s.ClipInset(s.Inset{}))).Children(func() {
-					text := s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(13), s.FixedLineHeight(19), s.TextColor(t.FG))
+					text := s.Of(tokens.Font(t, t.WeightRegular), s.FontSize(13), s.LineHeight(1.5), s.TextColor(t.FG))
 					if m.Learning {
 						text = s.Of(text, s.TextColor(t.Muted))
 					}
-					ui.Text(m.Text).Style(text)
+					ui.Text(m.Text).Style(text).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")})
 					if m.Learning && !p.NoShimmer {
 						scan := ui.Keyframes([]ui.Keyframe{
 							{At: 0, Value: -24, Ease: ui.Linear},
@@ -382,15 +394,15 @@ func row(t tokens.Theme, p Props, m Memory, memories *ui.Signal[[]Memory], editi
 				})
 			})
 
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.MinWidth(0), s.FontSize(11.5), s.FixedLineHeight(17), s.TextColor(t.Muted))).Children(func() {
+			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(6), s.MinWidth(0), s.FontSize(11.5), s.LineHeight(1.5), s.TextColor(t.Muted))).Children(func() {
 				if hasKind {
-					ui.Text(kind.Label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11.5), s.TextColor(kind.Color)))
+					ui.Text(kind.Label).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(s.FontSize(11.5), s.LineHeight(1.5), s.TextColor(kind.Color)))
 				}
 				if hasKind && m.Source != "" {
-					ui.Text("·").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(11.5), s.TextColor(t.Muted)))
+					ui.Text("·").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(11.5), s.LineHeight(1.5), s.TextColor(t.Muted)))
 				}
 				if m.Source != "" {
-					ui.Text(m.Source).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(11.5), s.TextColor(t.Muted), s.MaxLines(1)))
+					ui.Text(m.Source).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "fast")}).Style(s.Of(s.FontSize(11.5), s.LineHeight(1.5), s.TextColor(t.Muted), s.MaxLines(1)))
 				}
 				if m.IsNew {
 					tag(t, p.NewLabel)
@@ -401,11 +413,10 @@ func row(t tokens.Theme, p Props, m Memory, memories *ui.Signal[[]Memory], editi
 			})
 		})
 
-		// The actions sit over the row, so a title keeps the card's full
-		// width as upstream's; they show while the row is hovered.
+		// The actions sit after the words and show while the row is hovered.
 		ui.Row().Style(s.Of(
-			s.Position(s.Absolute), s.Right(t.Space2), s.Top(6),
-			s.Align(s.Center), s.Gap(0),
+			s.Align(s.Start), s.Gap(0), s.Margin(0, -6, 0, 0), s.NoShrink(true),
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
 			s.Opacity(func() float32 {
 				if hovered.Get() {
 					return 1
@@ -484,7 +495,7 @@ func undoRow(t tokens.Theme, g goneItem, memories *ui.Signal[[]Memory], gone *ui
 	ui.Row().Style(s.Of(
 		s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(t.Space2),
 		s.MinHeight(32), s.Padding(4, t.Space2),
-		s.Radius(10*t.RK), s.Background(t.Chip),
+		s.Radius(10*rkM(t)), s.Background(t.Chip),
 		s.FontSize(12.5), s.TextColor(t.Muted),
 	)).Children(func() {
 		ui.Text("Forgot “" + excerpt(g.memory.Text) + "”").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12.5), s.TextColor(t.Muted), s.MaxLines(1)))
@@ -548,25 +559,25 @@ func iconButton(t tokens.Theme, label, name string, disabled bool, fn func()) {
 	b := ui.ButtonBase().Label(label).Tooltip(label).OnClick(fn).Disabled(disabled)
 	b.Style(s.Of(
 		s.Width(24), s.Height(24), s.Align(s.Center), s.Justify(s.Center),
-		s.Radius(t.RadiusPill), s.TextColor(t.FG2),
+		s.Radius(pill(t)), s.TextColor(t.FG2),
 		s.Background(s.Transparent), s.Hover(s.Background(t.Hover)),
 		s.Disabled(s.Opacity(0.4)),
 	)).Children(func() {
-		ui.Icon(glyph(name, false)).Style(s.Width(13), s.Height(13))
+		ui.Icon(glyph(name, false)).Style(s.Width(12), s.Height(12))
 	})
 }
 
 // mark draws where a memory came from. Brand marks are neutral monogram
 // tiles rather than third-party artwork; the visible mark is 16-18px, as
 // upstream's source logos are.
-func mark(t tokens.Theme, brand, name string, studio bool) {
+func mark(t tokens.Theme, brand, name string, studio bool, brandSize, iconSize float32) {
 	if brand != "" {
 		ui.Box().Style(s.Of(
-			s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
-			s.Radius(5), s.Background(t.Chip),
+			s.Width(brandSize), s.Height(brandSize), s.Align(s.Center), s.Justify(s.Center),
+			s.Radius(4), s.Background(t.Chip),
 		)).Children(func() {
 			ui.Text(initial(brand)).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-				s.FontSize(10), s.TextColor(t.FG2),
+				s.FontSize(10), s.TextColor(t.FG),
 			))
 		})
 		return
@@ -574,7 +585,7 @@ func mark(t tokens.Theme, brand, name string, studio bool) {
 	if name == "" {
 		name = "spark"
 	}
-	ui.Icon(glyph(name, studio)).Style(s.Width(16), s.Height(16))
+	ui.Icon(glyph(name, studio)).Style(s.Width(iconSize), s.Height(iconSize))
 }
 
 func initial(v string) string {
@@ -585,6 +596,57 @@ func initial(v string) string {
 }
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func pill(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	return t.RadiusPill
+}
+
+// rkM is --dm-rk-m: Studio scales its small corners by 1.4; the other
+// styles inherit --dm-rk.
+func rkM(t tokens.Theme) float32 {
+	if t.Style == tokens.Blueprint {
+		return 0
+	}
+	if t.Style == tokens.Studio {
+		return 1.4
+	}
+	return t.RK
+}
+
+// cardStyle is the panel surface with --dm-shadow (the card shadow, not
+// --dm-shadow-pop).
+func cardStyle(t tokens.Theme) s.Attr {
+	if t.Style == tokens.Blueprint {
+		return s.Of(
+			s.Background(t.Surface), s.Radius(t.RadiusCard),
+			s.Shadow(s.BoxShadow{Color: alpha(t.Line, 0.5)}),
+		)
+	}
+	if t.Style == tokens.Studio {
+		if t.Mode == tokens.Dark {
+			return s.Of(
+				s.Background(t.Surface), s.Radius(t.RadiusCard),
+				s.Shadow(
+					s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.1)},
+					s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+					s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+				),
+			)
+		}
+		return s.Of(
+			s.Background(t.Surface), s.Radius(t.RadiusCard),
+			s.Shadow(
+				s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+				s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+				s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+			),
+		)
+	}
+	return t.CardStyle()
+}
 
 // headerMark is the header tile's soft peach: --dm-pp / --dm-pp-bg in
 // designme.css:38 (light) and :83 (dark).

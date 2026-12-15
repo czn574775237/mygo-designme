@@ -1,7 +1,7 @@
 # tooltip parity
 
-Upstream: `packages/react/src/components/tooltip/{Tooltip.tsx,tooltip.css}` and
-`components/tooltip.{md,html}` at
+Upstream/Solid 2 template:
+`web/src/components/tooltip/{Tooltip.tsx,tooltip.css,Demo.tsx}` at
 `bydesignme/designme-dev@4af23ba27e97c8df09dd8acde2e8dd5f71e11771`.
 
 ## Matched anchors
@@ -23,14 +23,14 @@ Upstream: `packages/react/src/components/tooltip/{Tooltip.tsx,tooltip.css}` and
   strip is `#fafafa`/`#181818` under a hairline.
 - Demo copy: Undo `⌘Z`, Comment `C`, Ask agent "Ask the agent" `⌘J`, Share
   "Share with your team"; Maya Kim / Design lead / "Editing Pricing, frame 2";
-  Design agent / Working for Maya / "Auditing contrast, 2 of 6 checks".
+  Design agent / Working for Maya / "Auditing contrast, 2 of 6 checks". The
+  settled demo opens the Ask tip (`OpenTip: "ask"`), matching the Solid demo.
 
 ## Honest gaps
 
 - The upstream demo's first avatar is a portrait photograph (`MK-g03`). The
   native port draws the initials `MK` on the avatar's upstream violet fill
   instead; DesignMe photographs are not copied.
-
 - The first tip and the person card appear at once on hover. Upstream waits a
   moment for the first tip and `cardDelay` (300ms) for the card, then follows
   the pointer instantly between buttons.
@@ -38,8 +38,8 @@ Upstream: `packages/react/src/components/tooltip/{Tooltip.tsx,tooltip.css}` and
   is centred under its avatar. Upstream floats the tip at the pointer, places
   the card under or over the avatar to stay in the window, and follows the
   avatar while it shows.
-- Studio's gliding hover highlight (`useHoverGlide`) and the card's
-  blur/scale entrance are not reproduced.
+- Studio's gliding hover highlight (`useHoverGlide`) is not reproduced; tip
+  and card use the shared reveal transition.
 - The working agent's four dots are static; upstream animates the Think dots
   and shimmers the status line.
 - Upstream's card can be right-aligned at the window edge; the native card

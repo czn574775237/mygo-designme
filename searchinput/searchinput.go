@@ -239,6 +239,13 @@ func rowRadius(t tokens.Theme) float32 {
 	return fieldRadius(t) - 4
 }
 
+func chipFill(t tokens.Theme) s.Color {
+	if t.Style == tokens.Soft {
+		return t.Hover
+	}
+	return t.Chip
+}
+
 func chipRadius(t tokens.Theme) float32 {
 	if t.Style == tokens.Studio {
 		return 8
@@ -368,8 +375,8 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 
 	root := ui.Box().Style(s.Of(
-		s.Position(s.Relative), s.Width(320),
-		tokens.Font(t, t.WeightRegular), s.FontSize(14), s.TextColor(t.FG),
+		s.Position(s.Relative), s.Width(s.Fill), s.MaxWidth(320), s.AlignSelf(s.Center),
+		tokens.Font(t, t.WeightRegular), s.FontSize(14), s.LineHeight(1.5), s.TextColor(t.FG),
 	)).Label("Search input")
 
 	shown := func() bool {
@@ -383,12 +390,12 @@ func New(t tokens.Theme, p Props) ui.Element {
 	root.Children(func() {
 		field := ui.Box().Style(s.Of(
 			s.Height(t.FieldH), s.Background(t.Surface), s.Radius(fieldRadius(t)),
-			s.BorderWidth(1), ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
 			s.Dynamic(func() s.Attr {
-				if focused.Get() {
-					return s.BorderColor(alpha(t.FieldLineStrong, 0.5))
+				if openOf() || focused.Get() {
+					return s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLineStrong, 0.5), Inset: true})
 				}
-				return s.BorderColor(alpha(t.FieldLine, 0.5))
+				return s.Shadow(s.BoxShadow{Spread: 1, Color: alpha(t.FieldLine, 0.5), Inset: true})
 			}),
 		))
 		field.Children(func() {
@@ -486,7 +493,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 				})
 				ui.Show(func() bool { return valueOf() == "" && scopeOf() == "" }, func() {
 					ui.Text(p.Shortcut).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Padding(1, 5), s.Radius(t.RadiusTiny), s.Background(t.Chip),
+						s.Padding(1, 5), s.Radius(t.RadiusTiny), s.Background(chipFill(t)),
 						s.FontSize(11), s.TextColor(t.FG2), s.NoWrap(true),
 					))
 				})
@@ -508,9 +515,10 @@ func New(t tokens.Theme, p Props) ui.Element {
 
 		ui.Show(shown, func() {
 			ui.Column().Role(ui.RoleListBox).Label("Results").Style(s.Of(
-				s.Position(s.Absolute), s.Top(t.FieldH+8), s.Left(0), s.Right(0),
-				s.Padding(6), s.Gap(2), s.Background(t.Raised), s.Radius(fieldRadius(t)),
-				t.ShadowAttr(), s.Overflow(s.Clip),
+				s.Position(s.Absolute), s.Top(t.FieldH+6), s.Left(0), s.Right(0),
+				s.Padding(6), s.Background(t.Raised), s.Radius(fieldRadius(t)),
+				s.Shadow(t.ShadowPops), s.Overflow(s.Clip),
+				motion.Reveal(t),
 			)).Children(func() {
 				ui.Show(func() bool { return strings.TrimSpace(answerOf()) != "" }, func() {
 					ui.Row().Style(s.Of(
@@ -538,7 +546,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 					return head
 				}).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
 					s.FontSize(11.5), s.TextColor(t.Muted),
-					s.Padding(8, 8, 4, 10),
+					s.Padding(8, 8, 4, 6),
 				))
 				ui.For(rowsOf, rowKey, func(r row) {
 					row := r
@@ -555,7 +563,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						return rowKey(row) == keyAt()
 					}).OnClick(func() { selectRow(row) }).Style(s.Of(
 						s.Width(s.Fill), s.Gap(t.Space2), s.Align(s.Center), s.Justify(s.Start),
-						s.Padding(5.3, t.Space2, 5.3, 10), s.Radius(rowRadius(t)),
+						s.Padding(7, t.Space2, 7, 6), s.Radius(rowRadius(t)),
 						s.Background(s.Transparent), s.Hover(s.Background(t.Row)),
 						s.FontSize(13), s.TextColor(t.FG),
 						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),

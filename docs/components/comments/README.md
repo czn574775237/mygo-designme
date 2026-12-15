@@ -19,7 +19,7 @@ comments.New(th, comments.Props{
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `Title`, `Pin` | `string` | Thread title; `Pin` names the blue pin glyph for assistive technology (defaults to "1"). |
+| `Title`, `Pin` | `string` | Thread title; `Pin` is the number in the accent teardrop pin badge (defaults to "1"). |
 | `Comments` | `[]Comment` | First starts the thread; later ones are replies. |
 | `People` | `[]Person` | Handles offered after `@` and highlighted in plain comments. |
 | `Value`, `Placeholder` | `string` | The reply being written; placeholder defaults to "Reply, or @agent to ask". |
@@ -43,5 +43,8 @@ themes render.
 
 ## Motion
 
-Avatars, the reply field and rows use native transitions. The agent's words
-appear at once rather than fading word by word; see [`parity.md`](parity.md).
+Replies and agent text enter with a fade/rise, resolutions enter after an
+action, the mention menu opens with a scale/rise, and resolving folds the
+reply field away with a height/opacity transition. Mention navigation handles
+Up/Down/Enter/Escape. Agent words fade in as one block rather than word by
+word; see [`parity.md`](parity.md).

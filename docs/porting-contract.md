@@ -12,6 +12,7 @@ uniformly.
 - Upstream component page: `components/<name>.md` (behaviour, props, copy) and
   `components/<name>.html` (settled demo markup).
 - Upstream source: `packages/react/src/components/<name>/`.
+- Calibrated template: `web/src/components/<name>/` (Solid 2 + rspack). Its settled `Demo.tsx`, CSS and transition timings are the reference the native MyGo port mirrors; when an older parity note disagrees with it, the Solid 2 tree wins.
 - A local upstream checkout during porting: `/tmp/designme-dev`.
 - An earlier NSGo port, useful for layout logic only: `/Users/zhining/Developer/apps/nsgo-designme`.
 
@@ -49,7 +50,7 @@ Rules:
 - Reuse `internal/motion` for shared durations and `internal/glyphs` for
   existing icons. Put package-local icons in the package; do not edit shared
   files.
-- No new module dependencies. mygo is `v1.0.0-beta.12`.
+- No new module dependencies. mygo is `v1.0.0-beta.13`.
 - Accessibility: real `ui.Button`/`ui.ButtonBase` for actions, `.Label(...)`
   for icon-only controls, `Role(...)`/`.Expanded(...)`/`.Value(...)` where the
   upstream element has a role. Keyboard handlers via `.OnKey`.

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
@@ -67,7 +68,9 @@ type Props struct {
 	Stats      []Stat
 	KindLabels map[Kind]string
 	Bare       bool
-	Live       *Live
+	// Frozen pins the live loops (sheen, breathing, shimmer) for static captures.
+	Frozen bool
+	Live   *Live
 }
 
 func (p Props) time() func() float32 {
@@ -119,6 +122,7 @@ func glyph(name string) *ui.SVG {
 		"app":     `<rect x="2.5" y="2.5" width="11" height="11" rx="3"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/>`,
 		"dot":     `<circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/>`,
 		"chevron": `<polyline points="4 6 8 10 12 6"/>`,
+		"spin":    `<path d="M8 2a6 6 0 1 1-6 6"/>`,
 	}
 	p, ok := paths[name]
 	if !ok {
@@ -179,6 +183,24 @@ func kindName(k Kind, labels map[Kind]string) string {
 
 func alpha(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
 
+func reducedMotion() bool {
+	return ui.Untrack(func() bool {
+		if c := ui.Current(); c != nil {
+			return c.Preferences().ReduceMotion
+		}
+		return false
+	})
+}
+
+func fade(c s.Color, a float32) s.Color { return s.RGBA(c.R, c.G, c.B, a) }
+
+func strip(t tokens.Theme) s.Color {
+	if t.Mode == tokens.Dark {
+		return s.Hex("#181818")
+	}
+	return s.Hex("#fafafa")
+}
+
 func tileRadius(t tokens.Theme, base float32) float32 {
 	if t.Style == tokens.Blueprint {
 		return 0
@@ -208,6 +230,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 	if p.Icon == "" {
 		p.Icon = "bolt"
 	}
+	still := p.Frozen || reducedMotion()
 	end := float32(0)
 	hasCost, hasRetry := false, false
 	for _, st := range p.Steps {
@@ -233,6 +256,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 	timeOf, runningOf, statusOf := p.time(), p.running(), p.status()
 
 	rootStyle := s.Of(s.Width(440), s.AlignSelf(s.Center), s.Padding(t.Space4), s.FontSize(13), s.TextColor(t.FG), s.Position(s.Relative))
+	if t.Style == tokens.Studio {
+		rootStyle = s.Of(rootStyle, s.Padding(t.Space4, t.Space4, 0, t.Space4), s.Overflow(s.Clip))
+	}
 	if !p.Bare {
 		rootStyle = s.Of(rootStyle, t.CardStyle())
 	}
@@ -246,7 +272,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 		row.Style(s.Dynamic(func() s.Attr {
 			if runningOf() {
 				if t.Style == tokens.Blueprint {
-					return s.Of(s.Background(t.OKBg), s.TextColor(t.OK))
+					return s.Of(s.Background(alpha(t.AccentMark, 0.2)), s.TextColor(t.AccentFG))
 				}
 				return s.Of(s.Background(t.AccentBG), s.TextColor(t.AccentFG))
 			}
@@ -256,9 +282,15 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ui.Show(runningOf, func() {
 				col := t.AccentMark
 				if t.Style == tokens.Blueprint {
-					col = t.OKMark
+					col = t.AccentFG
 				}
-				ui.Spinner().Style(s.Width(9), s.Height(9), s.TextColor(col))
+				spin := ui.Icon(glyph("spin")).Style(s.Width(9), s.Height(9), s.TextColor(col))
+				if !still {
+					rot := ui.Keyframes([]ui.Keyframe{
+						{Value: 0}, {At: 800 * time.Millisecond, Value: 360, Ease: ui.Linear},
+					}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+					spin.Style(ui.LivePose(ui.AnimatedPose{Rotate: rot}))
+				}
 			}, func() {
 				ui.Icon(glyph("check")).Style(s.Width(10), s.Height(10), s.TextColor(t.OKMark))
 			})
@@ -276,24 +308,62 @@ func New(t tokens.Theme, p Props) ui.Element {
 		return row
 	}
 
+	var breathe *ui.Animated
+	if !still {
+		breathe = ui.Keyframes([]ui.Keyframe{
+			{Value: 1}, {At: 900 * time.Millisecond, Value: 0.55, Ease: ui.EaseInOut},
+			{At: 1800 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+		}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+	}
+
 	root.Children(func() {
-		ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
-			ui.Box().Style(s.Of(
+		ui.Row().Style(s.Of(s.Gap(t.Space2), s.Align(s.Center))).Children(func() {
+			hi := ui.Box().Style(s.Of(
 				s.Width(22), s.Height(22), s.Radius(tileRadius(t, 7*t.RK)), s.Align(s.Center), s.Justify(s.Center),
-				s.Background(t.Chip), s.TextColor(t.FG2),
-			)).Children(func() {
-				ui.Icon(stepIcon(p.Icon, false)).Style(s.Width(13), s.Height(13))
+				s.Background(t.Chip), s.TextColor(t.FG2), s.NoShrink(true),
+			))
+			if t.Style == tokens.Studio {
+				hi.Style(s.Shadow(s.BoxShadow{Spread: 1, Inset: true, Color: t.Hair}))
+			}
+			hi.Children(func() {
+				ui.Icon(stepIcon(p.Icon, false)).Style(s.Width(12), s.Height(12))
 			})
 			ui.Column().Style(s.Of(s.Grow(1), s.MinWidth(0))).Children(func() {
-				ui.Text(p.Title).Style(tokens.Font(t, t.WeightSemibold)).Style(s.Of(s.FontSize(15.5), s.MaxLines(1)))
-				ui.Text(func() string { return lineOf(p, timeOf, runningOf, statusOf, end) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-					s.FontSize(13.5), s.MaxLines(1), s.Dynamic(func() s.Attr {
-						if runningOf() {
-							return s.TextColor(t.FG)
-						}
-						return s.TextColor(t.Muted)
-					}),
+				ui.Text(p.Title).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+					s.FontSize(13), s.FixedLineHeight(18), s.NoWrap(true), s.MaxLines(1),
 				))
+				statusBox := ui.Box().Style(s.Of(s.Position(s.Relative), s.AlignSelf(s.Start), s.Height(18), s.Overflow(s.Clip)))
+				statusBox.Children(func() {
+					ui.Text(func() string { return lineOf(p, timeOf, runningOf, statusOf, end) }).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+						s.FontSize(12.5), s.FixedLineHeight(18), s.NoWrap(true), s.MaxLines(1), s.Dynamic(func() s.Attr {
+							if runningOf() {
+								return s.TextColor(t.FG)
+							}
+							return s.TextColor(t.Muted)
+						}),
+					))
+					if !still {
+						scan := ui.Keyframes([]ui.Keyframe{
+							{Value: -24, Ease: ui.Linear},
+							{At: 2200 * time.Millisecond, Value: 240, Ease: ui.Linear},
+						}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+						band := ui.LinearGradient{Stops: []ui.GradientStop{
+							{Color: s.Transparent, At: 0},
+							{Color: fade(t.Faint, 0.75), At: 0.5},
+							{Color: s.Transparent, At: 1},
+						}, Angle: 90}
+						ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(24), s.Height(18),
+							ui.GradientFill(band), ui.LivePose(ui.AnimatedPose{X: scan}),
+							s.Dynamic(func() s.Attr {
+								if runningOf() {
+									return s.Opacity(1)
+								}
+								return s.Opacity(0)
+							}),
+						))
+					}
+				})
 			})
 			stateTag()
 		})
@@ -309,16 +379,15 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 		}
 		if len(kinds) > 0 {
-			ui.Row().Role(ui.RoleList).Label("Time by kind of step").Style(s.Of(s.Wrap(true), s.GapX(t.Space4), s.GapY(2), s.Margin(10, 0, 0, 30))).Children(func() {
+			ui.Row().Role(ui.RoleList).Label("Time by kind of step").Style(s.Of(
+				s.Wrap(true), s.GapX(t.Space4), s.GapY(2), s.Margin(10, 0, 0, 30),
+				s.FontFeatures("tnum"), s.FontSize(12), s.TextColor(t.Muted),
+			)).Children(func() {
 				for _, k := range kinds {
 					k := k
 					bar, _, _ := kindColors(t, k)
-					ui.Row().Role(ui.RoleListItem).Style(s.Of(
-						ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-						s.Gap(6), s.Align(s.Center), s.Padding(1, 5), s.Radius(t.RadiusSm),
-						s.Hover(s.Background(t.Row)),
-					)).Children(func() {
-						ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusTiny), s.Background(bar)))
+					ui.Row().Role(ui.RoleListItem).Style(s.Of(s.Gap(6), s.Align(s.Center), s.NoWrap(true))).Children(func() {
+						ui.Box().Style(s.Of(s.Width(8), s.Height(8), s.Radius(t.RadiusTiny), s.Background(bar), s.NoShrink(true)))
 						ui.Text(kindName(k, p.KindLabels)).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.FontSize(12), s.TextColor(t.Muted)))
 						ui.Text(func() string {
 							var sum float32
@@ -339,10 +408,17 @@ func New(t tokens.Theme, p Props) ui.Element {
 			ui.Row().Style(s.Of(s.Height(20), s.Align(s.Center))).Children(func() {
 				ui.Box().Style(s.Of(s.Width(176), s.NoShrink(true)))
 				ui.Box().Style(s.Of(s.Grow(1), s.Height(16), s.Position(s.Relative))).Children(func() {
-					for _, tick := range ticks {
+					for i, tick := range ticks {
 						tick := tick
-						ui.Text(secs(tick) + "s").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-							s.Position(s.Absolute), s.Top(0), s.FontSize(11), s.TextColor(t.Muted),
+						translate := float32(-50)
+						if i == 0 {
+							translate = 0
+						} else if i == len(ticks)-1 {
+							translate = -100
+						}
+						tickBox := ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Top(0), s.TranslatePercent(translate, 0),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
 							s.Dynamic(func() s.Attr {
 								head := headOf(timeOf(), runningOf(), end)
 								if float32(math.Abs(float64(tick-head))) < span*0.13 {
@@ -351,11 +427,16 @@ func New(t tokens.Theme, p Props) ui.Element {
 								return s.Of(s.Left(pct(clamp(tick/span*100))), s.Opacity(1))
 							}),
 						))
+						tickBox.Children(func() {
+							ui.Text(secs(tick) + "s").Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+								s.FontSize(11), s.TextColor(t.Muted), s.NoWrap(true),
+							))
+						})
 					}
 					// The playhead's time sits on the axis above its line.
 					ui.Box().Style(s.Of(
-						s.Position(s.Absolute), s.Top(0), s.Height(16), s.Padding(0, 4),
-						s.MarginLeft(-18), s.Align(s.Center), s.Gap(3), s.Radius(t.RadiusTiny), s.NoShrink(true),
+						s.Position(s.Absolute), s.Top(0), s.Height(16), s.Padding(0, 5),
+						s.TranslatePercent(-50, 0), s.Align(s.Center), s.Gap(3), s.Radius(t.RadiusTiny), s.NoShrink(true),
 						s.Dynamic(func() s.Attr {
 							col, fg := t.Accent, t.OnAccent
 							if !runningOf() {
@@ -368,9 +449,9 @@ func New(t tokens.Theme, p Props) ui.Element {
 						}),
 					)).Children(func() {
 						ui.Show(func() bool { return !runningOf() }, func() {
-							ui.Icon(glyph("check")).Style(s.Width(9), s.Height(9))
+							ui.Icon(glyph("check")).Style(s.Width(10), s.Height(10))
 						})
-						ui.Text(func() string { return dur(headOf(timeOf(), runningOf(), end)) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(10))
+						ui.Text(func() string { return dur(headOf(timeOf(), runningOf(), end)) }).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(11))
 					})
 				})
 				ui.Box().Style(s.Of(s.Width(44), s.NoShrink(true)))
@@ -382,58 +463,65 @@ func New(t tokens.Theme, p Props) ui.Element {
 				if i > 0 {
 					prev = p.Steps[i-1]
 				}
-				ui.Row().Style(s.Of(
-					ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true})),
-					s.Height(32), s.Align(s.Center), s.Margin(0, -6), s.Padding(0, 6), s.Radius(t.RadiusSm),
-					s.Hover(s.Background(t.Row)),
-					s.Dynamic(func() s.Attr {
-						if runningOf() && stateOf(t, st, timeOf(), runningOf()) == live {
-							return s.Background(alpha(t.Accent, 0.06))
-						}
-						return s.Attr{}
-					}),
-				)).Children(func() {
+				rowStyle := s.Of(s.Height(32), s.Align(s.Center), s.Position(s.Relative))
+				if !still {
+					rowStyle = s.Of(rowStyle,
+						ui.Animate(&ui.Transition{Animation: ui.Animation{
+							Duration: motion.Animation(t, "slow").Duration, Ease: motion.Ease(t), Delay: time.Duration(i) * 40 * time.Millisecond,
+						}, Opacity: true, Pose: true}),
+						s.Enter(s.Opacity(0), s.Y(6)),
+					)
+				}
+				ui.Row().Style(rowStyle).Children(func() {
 					// Label column.
-					ui.Row().Style(s.Of(s.Width(176), s.NoShrink(true), s.PaddingRight(t.Space3), s.Align(s.Center))).Children(func() {
+					ui.Row().Style(s.Of(s.Width(176), s.NoShrink(true), s.PaddingRight(t.Space3), s.Align(s.Center), s.Gap(t.Space2))).Children(func() {
 						_, text, tint := kindColors(t, st.Kind)
 						tileBg, tileFG := tint, text
 						if st.Kind == App {
 							tileBg, tileFG = t.Surface, t.FG
 						}
-						ui.Box().Style(s.Of(
-							s.Width(30), s.Height(30), s.Radius(tileRadius(t, 9*t.RK)), s.Align(s.Center), s.Justify(s.Center),
-							s.Background(tileBg), s.TextColor(tileFG), s.NoShrink(true),
-							s.Dynamic(func() s.Attr {
-								if !runningOf() && stateOf(t, st, timeOf(), runningOf()) == wait {
-									return s.Opacity(0.45)
-								}
-								return s.Opacity(1)
-							}),
-						)).Children(func() {
-							ui.Icon(stepIcon(st.Icon, st.Brand != "")).Style(s.Width(13), s.Height(13))
+						ui.DynamicOn(func() bool { return stateOf(t, st, timeOf(), runningOf()) == live }, func(isLive bool) {
+							tileStyle := s.Of(
+								s.Width(22), s.Height(22), s.Radius(tileRadius(t, 7*t.RK)), s.Align(s.Center), s.Justify(s.Center),
+								s.Background(tileBg), s.TextColor(tileFG), s.NoShrink(true),
+								s.Dynamic(func() s.Attr {
+									if stateOf(t, st, timeOf(), runningOf()) == wait {
+										return s.Opacity(0.45)
+									}
+									return s.Opacity(1)
+								}),
+							)
+							tile := ui.Box().Style(tileStyle)
+							if isLive && breathe != nil {
+								tile.Style(ui.LiveOpacity(breathe))
+							}
+							tile.Children(func() {
+								ui.Icon(stepIcon(st.Icon, st.Brand != "")).Style(s.Width(12), s.Height(12))
+							})
 						})
 						ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-							s.FontSize(14), s.MaxLines(1), s.Grow(1),
+							s.FontSize(12.5), s.FixedLineHeight(18), s.MaxLines(1), s.NoWrap(true), s.Grow(1),
 							s.Dynamic(func() s.Attr {
-								if runningOf() && stateOf(t, st, timeOf(), runningOf()) == wait {
+								switch stateOf(t, st, timeOf(), runningOf()) {
+								case wait:
 									return s.TextColor(t.Muted)
-								}
-								if runningOf() && stateOf(t, st, timeOf(), runningOf()) == live {
+								case live:
 									return s.TextColor(t.FG)
 								}
 								return s.TextColor(t.FG2)
 							}),
 						))
 						ui.Show(func() bool { return st.Failed && stateOf(t, st, timeOf(), runningOf()) == failed }, func() {
-							ui.Text(func() string {
-								if st.Tag != "" {
-									return st.Tag
-								}
-								return "Failed"
-							}).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-								s.FontSize(10.5), s.Padding(1, 5), s.Radius(t.RadiusTag),
-								s.Background(t.BadBg), s.TextColor(t.Bad), s.NoShrink(true),
-							))
+							label := st.Tag
+							if label == "" {
+								label = "Failed"
+							}
+							tagStyle := s.Of(s.NoShrink(true), s.Background(t.BadBg), s.TextColor(t.Bad), s.FontSize(11.5), s.Padding(0, 7), s.Height(20))
+							if t.Style == tokens.Blueprint {
+								label = strings.ToUpper(label)
+								tagStyle = s.Of(tagStyle, s.FontSize(10.5), s.Padding(0, 6), s.Height(19))
+							}
+							ui.Text(label).Style(tokens.Font(t, t.WeightMedium)).Style(tagStyle)
 						})
 					})
 
@@ -445,13 +533,15 @@ func New(t tokens.Theme, p Props) ui.Element {
 						}
 						ui.Box().Style(s.Of(
 							s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0),
-							s.Background(alpha(t.Accent, 0.07)),
+							ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
+								{Color: s.Transparent, At: 0}, {Color: t.AccentBG, At: 1},
+							}, Angle: 90}),
 							s.Dynamic(func() s.Attr { return s.Width(pct(clamp(headOf(timeOf(), runningOf(), end) / span * 100))) }),
 						))
 						if st.Retry && prev.Failed {
 							left := (prev.Start + prev.Duration) / span * 100
 							width := (st.Start - prev.Start - prev.Duration) / span * 100
-							ui.Box().Style(s.Of(
+							linkStyle := s.Of(
 								s.Position(s.Absolute), s.Top(-9), s.Height(25),
 								s.Left(pct(left)), s.Width(pct(width)),
 								s.BorderWidth(0, 0, 1, 1), s.BorderColor(t.WarnMark), s.BorderStyle(s.Dashed),
@@ -461,7 +551,13 @@ func New(t tokens.Theme, p Props) ui.Element {
 									}
 									return s.Opacity(1)
 								}),
-							))
+							)
+							if !still {
+								linkStyle = s.Of(linkStyle,
+									ui.Animate(motion.Transition(t, "out", ui.Transition{Opacity: true})),
+									s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)))
+							}
+							ui.Box().Style(linkStyle)
 						}
 						bar, _, _ := kindColors(t, st.Kind)
 						tip := st.Label + ": " + dur(st.Duration)
@@ -471,29 +567,74 @@ func New(t tokens.Theme, p Props) ui.Element {
 						if st.Note != "" {
 							tip += ", " + st.Note
 						}
-						lane.Children(func() {
-							ui.Box().Style(s.Of(
-								s.Position(s.Absolute), s.Top(9), s.Height(14), s.Radius(t.RadiusTiny),
-								s.Dynamic(func() s.Attr {
-									cur := stateOf(t, st, timeOf(), runningOf())
-									bg := bar
-									if st.Failed && cur == failed {
-										bg = t.BadMark
-									}
-									base := s.Of(
-										s.Left(pct(clamp(st.Start/span*100))),
-										s.Width(pct(clamp(barOf(st, timeOf(), runningOf())/span*100))),
-										s.Background(bg),
-									)
-									if t.Style == tokens.Blueprint && cur == live {
-										return s.Of(base, ui.GradientFill(ui.Stripes{
-											Color: tokens.Mix(bg, t.Surface, 0.5), Width: 2, Gap: 2, Angle: 135,
+						barBox := ui.Box().Style(s.Of(
+							ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 250 * time.Millisecond, Ease: motion.Ease(t)}, Width: true}),
+							s.Position(s.Absolute), s.Top(9), s.Height(14), s.Radius(t.RadiusTiny), s.Overflow(s.Clip),
+							s.Dynamic(func() s.Attr {
+								cur := stateOf(t, st, timeOf(), runningOf())
+								base := s.Of(
+									s.Left(pct(clamp(st.Start/span*100))),
+									s.Width(pct(clamp(barOf(st, timeOf(), runningOf())/span*100))),
+								)
+								if st.Failed && cur == failed {
+									base = s.Of(base, s.Background(t.BadMark),
+										ui.GradientFill(ui.Stripes{Color: tokens.Mix(t.BadMark, t.Surface, 0.45), Width: 3, Gap: 3, Angle: 135}))
+									return base
+								}
+								if t.Style == tokens.Blueprint {
+									base = s.Of(base, s.Background(bar))
+									if cur == live {
+										base = s.Of(base, ui.GradientFill(ui.Stripes{
+											Color: tokens.Mix(bar, t.Surface, 0.5), Width: 2, Gap: 2, Angle: 135,
 										}))
 									}
 									return base
-								}),
-							)).Tooltip(tip)
+								}
+								return s.Of(base, ui.GradientFill(ui.LinearGradient{Stops: []ui.GradientStop{
+									{Color: bar, At: 0}, {Color: tokens.Mix(bar, s.Hex("#ffffff"), 0.82), At: 1},
+								}, Angle: 90}))
+							}),
+						))
+						barBox.Tooltip(tip)
+						barBox.Children(func() {
+							if !still && t.Style != tokens.Blueprint {
+								sheen := ui.Keyframes([]ui.Keyframe{
+									{Value: -40, Ease: ui.Linear},
+									{At: 1300 * time.Millisecond, Value: 200, Ease: ui.Linear},
+								}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+								grad := ui.LinearGradient{Stops: []ui.GradientStop{
+									{Color: s.Transparent, At: 0},
+									{Color: s.RGBA(255, 255, 255, 0.42), At: 0.5},
+									{Color: s.Transparent, At: 1},
+								}, Angle: 90}
+								ui.Box().Style(s.Of(
+									s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Width(40),
+									ui.GradientFill(grad), ui.LivePose(ui.AnimatedPose{X: sheen}),
+									s.Dynamic(func() s.Attr {
+										if stateOf(t, st, timeOf(), runningOf()) == live {
+											return s.Opacity(1)
+										}
+										return s.Opacity(0)
+									}),
+								))
+							}
 						})
+
+						// Bright leading edge while the bar is at work.
+						ui.Box().Style(s.Of(
+							s.Position(s.Absolute), s.Top(6), s.Bottom(6), s.Radius(1), s.Background(bar), s.NoShrink(true),
+							s.Dynamic(func() s.Attr {
+								if stateOf(t, st, timeOf(), runningOf()) != live {
+									return s.Opacity(0)
+								}
+								w := float32(2)
+								if t.Style == tokens.Blueprint {
+									w = 1
+								}
+								endPct := clamp((st.Start + ranOf(st, timeOf(), runningOf())) / span * 100)
+								return s.Of(s.Width(w), s.Left(pct(endPct)), s.Opacity(1))
+							}),
+						))
 
 						ui.Box().Style(s.Of(
 							s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Width(1.5),
@@ -513,7 +654,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 						}
 						return dur(ranOf(st, timeOf(), runningOf()))
 					}).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-						s.Width(44), s.NoShrink(true), s.FontSize(12), s.TextAlign(s.End),
+						s.Width(44), s.NoShrink(true), s.FontSize(12), s.TextAlign(s.End), s.FontFeatures("tnum"),
 						s.Dynamic(func() s.Attr {
 							switch stateOf(t, st, timeOf(), runningOf()) {
 							case live:
@@ -530,12 +671,21 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 
 		})
-
-		// Footer figures count with the playhead.
-		ui.Row().Style(s.Of(
+		footStyle := s.Of(
 			s.Wrap(true), s.GapX(t.Space5), s.GapY(t.Space2), s.MarginTop(t.Space3),
 			s.PaddingTop(t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(alpha(t.Line, 0.5)),
-		)).Children(func() {
+			s.FontSize(12.5), s.FixedLineHeight(16), s.FontFeatures("tnum"), s.TextColor(t.Muted),
+		)
+		if t.Style == tokens.Studio {
+			footStyle = s.Of(
+				s.Wrap(true), s.GapX(t.Space5), s.GapY(t.Space2), s.Margin(11, -16, 0, -16),
+				s.Padding(21, 16), s.Background(strip(t)),
+				s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line),
+				s.Radius(0, 0, t.RadiusCard, t.RadiusCard),
+				s.FontSize(12.5), s.FixedLineHeight(18), s.FontFeatures("tnum"), s.TextColor(t.Muted),
+			)
+		}
+		ui.Row().Style(footStyle).Children(func() {
 			figures := func() []Stat {
 				if !runningOf() && len(p.Stats) > 0 {
 					return p.Stats
@@ -575,10 +725,15 @@ func New(t tokens.Theme, p Props) ui.Element {
 			}
 			ui.Dynamic(func() {
 				for _, f := range figures() {
-					ui.Row().Style(s.Of(s.Gap(6), s.Align(s.Center))).Children(func() {
-						ui.Icon(glyph(f.Icon)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
-						ui.Text(f.Value).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5), s.TextColor(t.FG))
-						ui.Text(f.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
+					ui.Row().Style(s.Of(s.Gap(8), s.Align(s.Center))).Children(func() {
+						iconBox := ui.Box().Style(s.Of(s.Width(22), s.Align(s.Center), s.Justify(s.Center), s.NoShrink(true)))
+						iconBox.Children(func() {
+							ui.Icon(glyph(f.Icon)).Style(s.Width(12), s.Height(12), s.TextColor(t.Muted))
+						})
+						ui.Row().Style(s.Of(s.Gap(4), s.Align(s.Center))).Children(func() {
+							ui.Text(f.Value).Style(tokens.Font(t, t.WeightMedium)).Style(s.FontSize(12.5), s.TextColor(t.FG))
+							ui.Text(f.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontSize(12.5), s.TextColor(t.Muted))
+						})
 					})
 				}
 			})

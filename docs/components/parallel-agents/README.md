@@ -21,14 +21,17 @@ parallelagents.New(th, parallelagents.Props{
 
 The lane row toggles its log; Pause all holds every working lane and stops the
 clock. Lanes, pause, seconds, hand-off and the expanded set can all be driven
-through `Live` signals. `Settled` skips entrance animations for static shots.
+through `Live` signals. `Settled` is accepted for API compatibility; entrances are suppressed on the first frame for static shots.
 
 ## States
 
 `queued` (plain tag), `waiting` (clock tag), `working` (spinner tag, breathing
-badge, sheened step), `paused` (warn tag, held clock) and `done` (green tag,
+badge, filling step), `paused` (warn tag, held clock) and `done` (green tag,
 badge filled with the lane hue). When every lane is done the header reads "All
-N agents finished" and Studio's foot strip shows the summary.
+N agents finished" and Studio's foot strip shows the summary including the
+number of hand-offs delivered (`Done in 0:21 · 9 steps · 2 hand-offs`). A
+hand-off opens its line, waits 500ms, draws its lit stroke over 800ms, then
+rings the receiving badge once and keeps that stretch of relay line lit.
 
 See [`../../motion-parity.md`](../../motion-parity.md#parallel-agents) and
 [`parity.md`](parity.md#motion-proof).

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/czn574775237/mygo-designme/internal/glyphs"
+	"github.com/czn574775237/mygo-designme/internal/lane3glyphs"
 	"github.com/czn574775237/mygo-designme/internal/motion"
 	"github.com/czn574775237/mygo-designme/tokens"
 	s "github.com/egoist/mygo/style"
@@ -93,7 +94,24 @@ func New(t tokens.Theme, p Props) ui.Element {
 	studio := t.Style == tokens.Studio
 	root := ui.Box().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Width(420), s.FontSize(14), s.LineHeight(1.5)))
 	if studio {
-		root.Style(s.Of(tokens.Font(t, t.WeightRegular), t.CardStyle(), s.Width(420), s.FontSize(14), s.LineHeight(1.5), s.Overflow(s.Clip)))
+		root.Style(s.Of(
+			tokens.Font(t, t.WeightRegular), s.Background(t.Surface), s.Radius(t.RadiusCard), studioShadowAttr(t),
+			s.Width(420), s.FontSize(14), s.LineHeight(1.5), s.Overflow(s.Clip),
+		))
+	}
+	headerStyle := s.Of(
+		tokens.Font(t, t.WeightRegular),
+		s.Width(436), s.Margin(0, -8), s.Padding(6, t.Space2), s.Gap(10), s.Align(s.Center),
+		s.Radius(10*t.RK), s.Background(s.Transparent), s.TextColor(t.FG),
+		s.FontWeight(t.WeightRegular),
+	)
+	if studio {
+		headerStyle = s.Of(
+			tokens.Font(t, t.WeightRegular),
+			s.Width(s.Fill), s.MinHeight(48), s.Padding(t.Space4), s.Gap(10), s.Align(s.Start),
+			s.Radius(0), s.Background(s.Transparent), s.TextColor(t.FG),
+			s.FixedLineHeight(20),
+		)
 	}
 	root.Children(func() {
 		ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Toggle thinking steps").Expanded(openSig).OnClick(func() {
@@ -102,14 +120,7 @@ func New(t tokens.Theme, p Props) ui.Element {
 			if p.OnOpenChange != nil {
 				p.OnOpenChange(v)
 			}
-		}).Style(s.Of(
-			tokens.Font(t, t.WeightRegular),
-			s.Width(s.Fill), s.Padding(6, t.Space2), s.Gap(10), s.Align(s.Center),
-			s.Radius(t.RadiusSm), s.Background(s.Transparent), s.TextColor(t.FG),
-			s.FontWeight(t.WeightRegular),
-			s.Hover(s.Background(t.Row)),
-			s.When(studio, s.Of(s.MinHeight(48), s.Padding(t.Space4), s.Radius(0), s.Align(s.Start), s.Hover(s.Background(s.Transparent)))),
-		)).Children(func() {
+		}).Style(headerStyle).Children(func() {
 			headerMark(t, runningOf, doneOf)
 			headerTitle(t, p, runningOf, doneOf)
 			ui.Show(func() bool { return !doneOf() }, func() {
@@ -118,22 +129,19 @@ func New(t tokens.Theme, p Props) ui.Element {
 					s.When(studio, s.Of(s.Grow(1))),
 				))
 			})
-			ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
-				s.Width(14), s.Height(14), s.TextColor(t.Muted),
-				s.Dynamic(func() s.Attr {
-					if openSig.Get() {
-						return s.Attr{}
-					}
-					return s.Rotate(-90)
-				}),
-			))
+			if studio {
+				ui.Show(doneOf, func() { ui.Box().Style(s.Grow(1)) })
+			}
+			thinkingChevron(t, studio, openSig)
 		})
 
 		ui.Show(openSig, func() {
 			list := ui.Column().Style(s.Of(
 				tokens.Font(t, t.WeightRegular),
 				s.Gap(0), s.Padding(6, 0, 0, 0),
-				s.When(studio, s.Of(s.Padding(10, t.Space4), s.BorderWidth(0, 0, 1, 0), s.BorderColor(t.Line))),
+				ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Height: true, Opacity: true}),
+				s.Enter(s.Collapse(true), s.Opacity(0)), s.Exit(s.Collapse(true), s.Opacity(0)),
+				s.When(studio, s.Of(s.Padding(10, t.Space4), s.BorderWidth(1, 0, 0, 0), s.BorderColor(t.Line))),
 			))
 			list.Children(func() {
 				ui.For(stepsOf, func(st Step) string {
@@ -201,35 +209,48 @@ func itoa(v int) string {
 }
 
 func headerMark(t tokens.Theme, runningOf func() bool, doneOf func() bool) {
-	ui.Box().Style(s.Of(
-		ui.Animate(motion.Transition(t, "fast", ui.Transition{Colors: true, Opacity: true})),
-		s.Width(18), s.Height(18), s.Align(s.Center), s.Justify(s.Center),
-		s.Radius(markRadius(t)),
+	studio := t.Style == tokens.Studio
+	box := ui.Box().Style(s.Of(
+		s.Width(18), s.Height(18), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center),
 		s.Dynamic(func() s.Attr {
-			if doneOf() {
-				if t.Style == tokens.Studio {
+			if studio {
+				if doneOf() {
 					return s.Of(s.TextColor(t.Surface), s.Background(t.OKMark), s.Radius(t.RadiusPill))
 				}
-				return s.Of(s.TextColor(t.OK), s.Background(s.Transparent), s.Radius(t.RadiusPill),
-					s.BorderWidth(1.5), s.BorderColor(t.OK))
+				return s.Of(s.TextColor(t.AccentMark), s.Background(s.Transparent))
+			}
+			if doneOf() {
+				return s.Of(s.TextColor(t.OK), s.Background(s.Transparent))
 			}
 			return s.Of(s.TextColor(t.AccentMark), s.Background(s.Transparent))
 		}),
-		s.When(t.Style == tokens.Studio, s.Of(s.Width(16), s.Height(16))),
-	)).Children(func() {
+	))
+	if studio {
+		box.Style(s.Of(s.Width(16), s.Height(16), s.Margin(2, 2, 0, 0)))
+	}
+	box.Children(func() {
 		ui.Show(doneOf, func() {
-			ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Of(
-				s.Width(14), s.Height(14),
-				ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true, Pose: true})),
-				s.Enter(s.Opacity(0), s.Scale(0.4)),
-			))
+			if studio {
+				ui.Icon(lane3glyphs.Tick()).Style(s.Of(
+					s.Width(10), s.Height(10),
+					s.Enter(s.Opacity(0), s.Scale(0.5)),
+					ui.Animate(&ui.Transition{Animation: motion.Animation(t, "base"), Opacity: true, Pose: true}),
+				))
+			} else {
+				ui.Icon(lane3glyphs.Get("ok", false)).Style(s.Of(
+					s.Width(14), s.Height(14),
+					s.Enter(s.Opacity(0), s.Scale(0.4)),
+					ui.Animate(&ui.Transition{Animation: motion.Animation(t, "fast"), Opacity: true, Pose: true}),
+				))
+			}
 		}, func() {
-			ui.Icon(glyphs.Get("think", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14))
+			thinkingDots(t, runningOf)
 		})
 	})
 }
 
 func headerTitle(t tokens.Theme, p Props, runningOf func() bool, doneOf func() bool) {
+	studio := t.Style == tokens.Studio
 	title := func() string {
 		if doneOf() {
 			if p.Summary != "" {
@@ -249,10 +270,15 @@ func headerTitle(t tokens.Theme, p Props, runningOf func() bool, doneOf func() b
 		}
 		return p.Title
 	}
-	ui.Text(title).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(s.Of(
-		s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
-		s.When(t.Style == tokens.Studio, s.FontWeight(t.WeightMedium)),
-	))
+	titleStyle := s.Of(
+		s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
+	)
+	if studio {
+		titleStyle = s.Of(titleStyle, s.FontWeight(t.WeightMedium), s.FixedLineHeight(20))
+	} else {
+		titleStyle = s.Of(titleStyle, s.Grow(1))
+	}
+	ui.Text(title).Style(tokens.Font(t, t.WeightRegular)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Style(titleStyle)
 }
 
 func step(t tokens.Theme, st Step, hasNext func() bool) {
@@ -265,34 +291,71 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 	if t.Style == tokens.Blueprint {
 		enter = s.Of(s.Opacity(0), s.ClipInset(s.Inset{Top: 100, Percent: true}))
 	}
+	rowPad := float32(6)
+	if studio {
+		rowPad = 5
+	}
 	root := ui.Row().Style(s.Of(
 		tokens.Font(t, t.WeightRegular),
 		ui.Animate(&ui.Transition{Animation: ui.Animation{
 			Duration: motion.ExactDuration(t, "step-enter"), Ease: motion.Ease(t),
 		}, Opacity: true, Position: true, ClipInset: true}),
 		s.Enter(enter), s.Exit(s.Opacity(0)),
-		s.Gap(10), s.Padding(6, 0), s.Align(s.Start),
+		s.Gap(10), s.Padding(rowPad, 0), s.Align(s.Start),
 	))
 	root.Children(func() {
 		ui.Show(hasNext, func() {
-			ui.Box().Style(s.Of(
-				s.Position(s.Absolute), s.Left(8.25), s.Top(29), s.Bottom(-5), s.Width(1.5),
-				s.Background(t.Line),
-			))
+			left, top, bottom, width, radius := float32(8.25), float32(29), float32(-5), float32(1.5), float32(1)
+			railColor := t.Line
+			if studio {
+				left, top, bottom, width, radius = 7.5, 26.5, -2.5, 1, 0
+			}
+			if t.Style == tokens.Blueprint {
+				left, width, radius = 8.5, 1, 0
+			}
+			base := s.Of(
+				s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
+				s.Width(width), s.Radius(radius), s.Background(railColor),
+			)
+			if t.Style == tokens.Blueprint {
+				base = s.Of(s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
+					s.Width(width), s.Radius(1), s.Background(s.Transparent),
+					ui.GradientFill(ui.Stripes{Color: t.Rail, Width: 3, Gap: 3, Angle: 180}))
+			}
+			ui.Box().Style(base)
 			if st.State == Done {
+				doneColor := tokens.Mix(t.OK, t.Line, 0.55)
+				grow := motion.Animation(t, "base")
+				if studio {
+					doneColor = t.LineStrong
+					grow = motion.Animation(t, "slow")
+				}
+				if t.Style == tokens.Blueprint {
+					doneColor = t.OK
+					grow = motion.Animation(t, "base")
+				}
 				ui.Box().Style(s.Of(
-					s.Position(s.Absolute), s.Left(8.25), s.Top(29), s.Bottom(-5), s.Width(1.5),
-					s.Background(tokens.Mix(t.OK, t.Line, 0.55)),
+					s.Position(s.Absolute), s.Left(left), s.Top(top), s.Bottom(bottom),
+					s.Width(width), s.Radius(radius), s.Background(doneColor),
+					s.Origin(0.5, 0), s.Enter(s.ScaleY(0)),
+					ui.Animate(&ui.Transition{Animation: grow, Pose: true}),
 				))
 			}
 		})
 		mark := ui.Box().Style(s.Of(
 			s.Width(markSize), s.Height(markSize), s.Align(s.Center), s.Justify(s.Center),
-			s.Radius(markRadius(t)), s.Dynamic(func() s.Attr {
+			s.Radius(markRadius(t)), s.When(studio, s.Of(s.Margin(1.5, 2, 0, 0))),
+			s.Dynamic(func() s.Attr {
 				switch st.State {
 				case Running:
+					if studio {
+						return s.Of(s.Background(s.Transparent), s.TextColor(t.FG))
+					}
 					return s.Of(s.Background(t.AccentBG), s.TextColor(t.AccentMark))
 				case Retry:
+					if studio {
+						return s.Of(s.Background(s.Transparent), s.TextColor(t.WarnMark))
+					}
 					return s.Of(s.Background(t.WarnBg), s.TextColor(t.Warn))
 				case Done:
 					if studio {
@@ -316,18 +379,35 @@ func step(t tokens.Theme, st Step, hasNext func() bool) {
 			case Running:
 				ui.Spinner().Style(s.Width(markSize-8), s.Height(markSize-8)).Label("Running step")
 			case Retry:
-				ui.Icon(glyphs.Get("clock", studio)).Style(s.Width(markSize-6), s.Height(markSize-6))
+				if studio {
+					ui.Icon(glyphs.Get("clock", false)).Style(s.Width(16), s.Height(16))
+				} else {
+					ui.Icon(glyphs.Get("clock", studio)).Style(s.Width(markSize-6), s.Height(markSize-6))
+				}
 			case Done:
-				ui.Icon(glyphs.Get("check", studio)).Style(s.Width(markSize-6), s.Height(markSize-6))
+				if studio {
+					ui.Icon(lane3glyphs.Tick()).Style(s.Width(10), s.Height(10))
+				} else {
+					ui.Icon(glyphs.Get("check", studio)).Style(s.Width(markSize-6), s.Height(markSize-6))
+				}
 			}
 		})
 
 		ui.Column().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Grow(1), s.Gap(0))).Children(func() {
 			ui.Row().Style(s.Of(tokens.Font(t, t.WeightRegular), s.Gap(t.Space2), s.Align(s.Baseline))).Children(func() {
-				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
-					s.When(st.State == Done, s.TextColor(t.FG2))))
+				labStyle := s.Of(s.Grow(1), s.FontSize(14), s.TextColor(t.FG), s.FontWeight(t.WeightRegular),
+					s.When(st.State == Done, s.TextColor(t.FG2)))
+				if studio {
+					labStyle = s.Of(s.Grow(1), s.FontSize(14), s.FontWeight(t.WeightRegular), s.TextColor(t.FG), s.FixedLineHeight(19),
+						s.When(st.State == Done, s.TextColor(t.FG2)))
+				}
+				ui.Text(st.Label).Style(tokens.Font(t, t.WeightRegular)).Style(labStyle)
 				if st.State == Done && st.Time != "" {
-					ui.Text(st.Time).Style(tokens.Font(t, t.WeightRegular)).Style(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))
+					dur := s.Of(s.FontWeight(t.WeightRegular), s.TextColor(t.Muted), s.FontSize(12))
+					if studio {
+						dur = s.Of(dur, s.FixedLineHeight(19))
+					}
+					ui.Text(st.Time).Style(tokens.Font(t, t.WeightRegular)).Style(dur)
 				}
 			})
 			if st.Result != "" {
@@ -364,7 +444,17 @@ func markRadius(t tokens.Theme) float32 {
 // Words component (420ms fade/rise, 3px blur in Soft and Blueprint).
 func words(t tokens.Theme, text string, warn bool) {
 	all := strings.Split(text, " ")
-	ui.Row().Style(s.Of(s.Wrap(true), s.Gap(0))).Children(func() {
+	wordDur := motion.ExactDuration(t, "word")
+	if t.Style == tokens.Studio {
+		wordDur = 560 * time.Millisecond
+	} else if t.Style == tokens.Blueprint {
+		wordDur = 300 * time.Millisecond
+	}
+	rowStyle := s.Of(s.Wrap(true), s.Gap(0))
+	if t.Style == tokens.Studio {
+		rowStyle = s.Of(rowStyle, s.FixedLineHeight(17))
+	}
+	ui.Row().Style(rowStyle).Children(func() {
 		for i, w := range all {
 			word := w
 			if i < len(all)-1 {
@@ -383,11 +473,90 @@ func words(t tokens.Theme, text string, warn bool) {
 					return t.Muted
 				}),
 				ui.Animate(&ui.Transition{Animation: ui.Animation{
-					Duration: motion.ExactDuration(t, "word"), Ease: motion.Ease(t),
+					Duration: wordDur, Ease: motion.Ease(t),
 					Delay: time.Duration(i) * 45 * time.Millisecond,
 				}, Opacity: true, Pose: true}),
 				s.Enter(entry),
 			))
 		}
 	})
+}
+
+func thinkingChevron(t tokens.Theme, studio bool, open *ui.Signal[bool]) {
+	iconSize := float32(12)
+	halo := float32(6)
+	top := -halo
+	if studio {
+		iconSize = 14
+		halo = 7
+		top = -halo + 3
+	}
+	radius := t.RadiusPill
+	if t.Style == tokens.Blueprint {
+		radius = 0
+	}
+	haloColor := s.RGBA(t.FG.R, t.FG.G, t.FG.B, 0.05)
+	box := ui.Box().Style(s.Of(
+		s.Width(iconSize+2*halo), s.Height(iconSize+2*halo),
+		s.Margin(top, -halo, -halo, -halo), s.Padding(halo),
+		s.Radius(radius), s.Align(s.Center), s.Justify(s.Center),
+		s.Background(s.Transparent),
+		s.Hover(s.Background(haloColor)), s.Pressed(s.Background(t.Press)),
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 160 * time.Millisecond, Ease: motion.Ease(t)}, Colors: true}),
+	))
+	box.Children(func() {
+		ui.Icon(glyphs.Get("chevron", studio)).Style(s.Of(
+			s.Width(iconSize), s.Height(iconSize), s.TextColor(t.Muted),
+			s.Hover(s.TextColor(t.FG)),
+			ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 320 * time.Millisecond, Ease: motion.Ease(t)}, Pose: true, Colors: true}),
+			s.Dynamic(func() s.Attr {
+				if open.Get() {
+					return s.Attr{}
+				}
+				return s.Rotate(-90)
+			}),
+		))
+	})
+}
+
+// thinkingDots draws upstream's Think mark: four 3.4px dots in a 2x2 grid
+// inside 14px, turning 0->90->180 degrees over 1.6s while running.
+func thinkingDots(t tokens.Theme, runningOf func() bool) {
+	ui.Dynamic(func() {
+		running := runningOf()
+		st := s.Of(s.Width(14), s.Height(14), s.Position(s.Relative), s.NoShrink(true))
+		if running {
+			rot := ui.Keyframes([]ui.Keyframe{
+				{At: 0, Value: 0},
+				{At: 800 * time.Millisecond, Value: 90},
+				{At: 1600 * time.Millisecond, Value: 180},
+			}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+			st = s.Of(st, ui.LivePose(ui.AnimatedPose{Rotate: rot}))
+		}
+		box := ui.Box().Style(st)
+		box.Children(func() {
+			for _, at := range [][2]float32{{1.7, 1.7}, {8.9, 1.7}, {8.9, 8.9}, {1.7, 8.9}} {
+				ui.Box().Style(s.Of(
+					s.Position(s.Absolute), s.Left(at[0]), s.Top(at[1]),
+					s.Width(3.4), s.Height(3.4), s.Radius(t.RadiusPill),
+					s.Background(t.AccentMark),
+				))
+			}
+		})
+	})
+}
+
+func studioShadowAttr(t tokens.Theme) s.Attr {
+	if t.Mode == tokens.Dark {
+		return s.Shadow(
+			s.BoxShadow{Color: s.RGBA(255, 255, 255, 0.10)},
+			s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.5)},
+			s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.6)},
+		)
+	}
+	return s.Shadow(
+		s.BoxShadow{Color: s.RGBA(0, 0, 0, 0.07)},
+		s.BoxShadow{Y: 1, Blur: 1, Color: s.RGBA(0, 0, 0, 0.04)},
+		s.BoxShadow{Y: 2, Blur: 10, Spread: -4, Color: s.RGBA(0, 0, 0, 0.12)},
+	)
 }

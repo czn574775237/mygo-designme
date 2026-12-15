@@ -28,7 +28,7 @@ tray := attachmenttray.New(th, attachmenttray.Props{
 | `Summary` | `string` | Overrides the default `The agent can read N files now`. |
 | `Dragging` | `bool` | Scripted drag state; a real drag is supplied by the host. |
 | `OnFiles` | `func()` | Called when the zone, browse link or Add files is activated. The host owns the file dialog and reports files through `Live.Files`. |
-| `OnRemove` | `func(string)` | Called with the file `ID` from each row's labelled Remove button. |
+| `OnRemove` | `func(string)` | Called with the file `ID` once the 320ms leave animation of its row finishes. |
 | `Live` | `*Live` | Signals for `Files`, `Dragging`, `Summary`. |
 
 ## States

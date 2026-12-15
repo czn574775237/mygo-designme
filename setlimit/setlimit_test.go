@@ -82,7 +82,7 @@ func TestSetLimitThemes(t *testing.T) {
 		for _, mode := range []tokens.Mode{tokens.Light, tokens.Dark} {
 			th := tokens.Resolve(style, mode)
 			tt := ui.NewTester(func() { Demo(th) }, 420, 560)
-			if !tt.HasText("Monthly agent budget") || !tt.HasText("On track. About $16 left at month end.") {
+			if !tt.HasText("Monthly agent budget") || !tt.HasText("Forecast passes your cap around Oct 27. Runs will pause.") {
 				t.Errorf("%s/%s: %q", style, mode, tt.Texts())
 			}
 			if u := tt.Untracked(); len(u) > 0 {

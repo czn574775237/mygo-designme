@@ -70,7 +70,18 @@ All deltas ≤15%; no size, weight or color was changed to pass. Reproduce with
   tab order.
 - The reason fold uses `ui.Show`; upstream animates its grid height over
   `--dm-t` and the reason chips rise in with a 60ms stagger. Native shows the
-  same rows without the height tween; see the motion proof.
+  same rows without the height tween or chip stagger; see the motion proof.
+- The changed phrase is computed from its character range in the answer and
+  rendered as contiguous highlighted words and spaces, matching upstream's
+  `.dm-nw` spans; the answer row has 4px word spacing and the bar/meta row
+  uses 12px horizontal, 8px vertical gap. Pager arrows are the 16px default
+  icons; the toolbar pill uses a local upstream `--dm-shadow`, and Studio's
+  pressed thumb uses the 6.5%/12% row-on fill. Without `Settled`, words enter
+  over 420ms with a 10ms stagger and rated thumbs tilt over the spring duration;
+  the gallery baseline passes `Settled: true`.
+- Calibration mismatch against `/tmp/ref-all`: blue/dark 1.90→0.72,
+  blue/light 1.03→0.66, soft/dark 1.91→0.94, soft/light 1.09→0.66,
+  studio/dark 1.17→0.73, studio/light 1.09→0.82.
 - Read-aloud lights each word on the same 0.28s cadence, but the native clock
   starts on the tester's main thread (`ui.Current().After`) rather than a
   browser interval; drift is bounded by the frame scheduler.

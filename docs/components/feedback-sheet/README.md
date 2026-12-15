@@ -18,8 +18,8 @@ feedbacksheet.New(th, feedbacksheet.StageProps(th))
 - Thumbs up marks the answer good and shows "Thanks, noted". Thumbs down opens
   the sheet; pressing the rated-down thumb again clears the rating and closes it.
 - The sheet shows `Question`, toggleable `Reasons` chips, a comment box and the
-  `Note` about who sees the feedback. The comment box takes the focus when the
-  sheet opens.
+  `Note` about who sees the feedback. A thumbs-down click focuses the comment
+  box 350ms later; an initially open sheet stays unfocused.
 - Send is disabled until a reason is picked or the comment has text.
 - On Send, `OnSubmit` receives `{Reasons, Comment}` with the comment trimmed. On
   success the sheet closes and a thank-you line appears; on error the sheet
@@ -57,6 +57,8 @@ feedbacksheet.New(th, feedbacksheet.StageProps(th))
 
 ## Demo
 
-`Demo` and `StageProps` settle upstream's neutral demo state: the answer and its
-two quiet thumbs, before anyone rates it. The rated and thank-you states are
-reached through the controls. The gallery shows it in all six themes.
+`Demo` and `StageProps` settle Solid 2's demo state: the answer rated down,
+the reasons sheet open with `Ignored my tokens` picked and the comment box
+unfocused. The rated-up, sending and thank-you states are reached through the
+controls. The comment box focuses 350ms after a thumbs-down click, as upstream.
+The gallery shows it in all six themes.

@@ -106,12 +106,7 @@ type Data struct {
 	Duration    time.Duration
 	Announce    string
 	Deck        *Deck
-	// Document draws the upstream file-with-check badge used by plain
-	// job toasts in the stack.
-	Document bool
-	// CloseRing draws the 28px ring around Close used by stacked cards.
-	CloseRing bool
-	// Ring draws the outlined status disc used by stacked cards.
+	// Ring draws the outlined status disc used by plain status toasts.
 	Ring bool
 }
 
@@ -144,7 +139,10 @@ type Props struct {
 	// Countdown is the drained fraction, 0..1, for a static countdown ring.
 	// A negative value runs the real timer instead.
 	Countdown float32
-	Live      *Live
+	// ContentOpacity fades the card's content (its words, steps and footer)
+	// while keeping the card surface, as a deck's back cards do.
+	ContentOpacity func() float32
+	Live           *Live
 }
 
 func (p Props) dataOf() *Data {
@@ -302,88 +300,106 @@ func New(t tokens.Theme, p Props) ui.Element {
 	}
 
 	card.Children(func() {
-		ui.Show(func() bool { return !closed.Get() }, func() {
-			// head: glyph / status mark, words, chevron, Stop or Close
-			ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(12), s.Padding(16))).Children(func() {
-				if d.Document {
-					documentGlyph(t)
-				} else if d.Deck != nil {
-					deck(t, *d.Deck, p.NoMotion)
-				} else {
-					mark(t, Status(statusOf()), d.Ring)
+		ui.Box().Style(s.Of(
+			s.Width(s.Fill),
+			ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
+			s.Dynamic(func() s.Attr {
+				if p.ContentOpacity != nil {
+					return s.Opacity(p.ContentOpacity())
 				}
-				ui.Column().Style(s.Of(s.Width(s.Fill), s.MinWidth(0), s.Gap(0))).Children(func() {
-					ui.Text(titleOf).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
-						s.FontSize(13), s.FixedLineHeight(18), s.TextColor(t.FG), s.MaxLines(1),
-					)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
-					ui.Show(func() bool { return descOf() != "" }, func() {
-						ui.Text(descOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
-							s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted), s.NoWrap(false),
+				return s.Opacity(1)
+			}),
+		)).Children(func() {
+			ui.Show(func() bool { return !closed.Get() }, func() {
+				// head: glyph / status mark, words, chevron, Stop or Close
+				ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(12), s.Padding(16))).Children(func() {
+					if d.Deck != nil {
+						deck(t, *d.Deck, p.NoMotion)
+					} else {
+						mark(t, Status(statusOf()), d.Ring)
+					}
+					ui.Column().Style(s.Of(s.Width(s.Fill), s.MinWidth(0), s.Gap(0))).Children(func() {
+						ui.Text(titleOf).Style(tokens.Font(t, t.WeightMedium)).Style(s.Of(
+							s.FontSize(13), s.FixedLineHeight(18), s.TextColor(t.FG), s.MaxLines(1),
 						)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
+						ui.Show(func() bool { return descOf() != "" }, func() {
+							ui.Text(descOf).Style(tokens.Font(t, t.WeightRegular)).Style(s.Of(
+								s.FontSize(12), s.FixedLineHeight(18), s.TextColor(t.Muted), s.NoWrap(false),
+							)).ContentTransition(ui.ContentTransition{Morph: true, Animation: motion.Animation(t, "in")}).Role(ui.RoleText)
+						})
 					})
-				})
-				ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(4))).Children(func() {
-					ui.Show(func() bool { return len(stepsOf()) > 0 }, func() {
-						more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Show the steps").Expanded(open).
-							OnClick(func() { open.Set(!open.Get()) }).Style(iconButtonStyle(t))
-						more.Children(func() {
-							ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Of(
-								s.Width(14), s.Height(14),
-								s.Dynamic(func() s.Attr {
-									if open.Get() {
-										return s.Rotate(180)
+					ui.Row().Style(s.Of(s.Align(s.Center), s.Gap(4))).Children(func() {
+						ui.Show(func() bool { return len(stepsOf()) > 0 }, func() {
+							more := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Show the steps").Expanded(open).
+								OnClick(func() { open.Set(!open.Get()) }).Style(iconButtonStyle(t))
+							more.Children(func() {
+								ui.Icon(glyphs.Get("chevron", t.Style == tokens.Studio)).Style(s.Of(
+									ui.Animate(motion.Transition(t, "base", ui.Transition{Pose: true})),
+									s.Width(14), s.Height(14),
+									s.Dynamic(func() s.Attr {
+										if open.Get() {
+											return s.Rotate(180)
+										}
+										return s.Rotate(0)
+									}),
+								))
+							})
+						})
+						ui.Show(stoppable, func() {
+							stop := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Stop the job").
+								OnClick(func() {
+									if d.OnStop != nil {
+										d.OnStop()
 									}
-									return s.Rotate(0)
-								}),
-							))
+								}).Style(iconButtonStyle(t))
+							stop.Children(func() { ui.Icon(glyphs.Get("stop", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14)) })
+						})
+						ui.Show(func() bool { return !stoppable() }, func() {
+							closeButton(t, d, p, dismiss, frac)
 						})
 					})
-					ui.Show(stoppable, func() {
-						stop := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Stop the job").
-							OnClick(func() {
-								if d.OnStop != nil {
-									d.OnStop()
-								}
-							}).Style(iconButtonStyle(t))
-						stop.Children(func() { ui.Icon(glyphs.Get("stop", t.Style == tokens.Studio)).Style(s.Width(14), s.Height(14)) })
-					})
-					ui.Show(func() bool { return !stoppable() }, func() {
-						closeButton(t, d, p, dismiss, frac)
-					})
 				})
-			})
 
-			ui.Show(func() bool { return len(stepsOf()) > 0 }, func() {
-				ui.Show(open, func() {
-					ui.Column().Style(s.Of(
-						s.BorderWidth(0, 0, 1, 0), divider(), s.Padding(12, 0), s.Gap(0),
-						ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
-						s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
-					)).Role(ui.RoleList).Label("Steps").Children(func() {
-						ui.For(stepsOf, func(st Step) string { return st.Label }, func(st Step) {
-							step(t, st)
+				ui.Show(func() bool { return len(stepsOf()) > 0 }, func() {
+					colW := float32(20)
+					if d.Deck != nil {
+						colW = 64
+					}
+					ui.Show(open, func() {
+						ui.Column().Style(s.Of(
+							s.BorderWidth(0, 0, 1, 0), divider(), s.Padding(12, 0), s.Gap(0),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
+							s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
+						)).Role(ui.RoleList).Label("Steps").Children(func() {
+							ui.For(stepsOf, func(st Step) string { return st.Label }, func(st Step) {
+								step(t, st, colW)
+							})
 						})
 					})
 				})
-			})
 
-			ui.Show(func() bool { return len(actionsOf()) > 0 }, func() {
-				ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
-					ui.Box().Style(s.Of(s.Height(1), s.Width(s.Fill), s.Background(dividerColor(t))))
-					ui.Row().Style(s.Of(s.Padding(16), s.Justify(s.End), s.Gap(8),
-						ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
-						s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
-					)).Children(func() {
-						ui.For(actionsOf, func(a Action) string { return a.Label }, func(a Action) {
-							actionButton(t, a)
+				ui.Show(func() bool { return len(actionsOf()) > 0 }, func() {
+					ui.Column().Style(s.Of(s.Gap(0))).Children(func() {
+						ui.Box().Style(s.Of(s.Height(1), s.Width(s.Fill), s.Background(dividerColor(t))))
+						footStyle := s.Of(s.Padding(16), s.Justify(s.End), s.Gap(8),
+							ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
+							s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0)),
+						)
+						if t.Style == tokens.Studio {
+							footStyle = s.Of(footStyle, s.Background(strip(t)))
+						}
+						ui.Row().Style(footStyle).Children(func() {
+							ui.For(actionsOf, func(a Action) string { return a.Label }, func(a Action) {
+								actionButton(t, a)
+							})
 						})
 					})
 				})
+			}, func() {
+				// The card leaves in the style's own way; the host removes it.
+				ui.Box().Style(s.Of(s.Height(76), ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
+					s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0))))
 			})
-		}, func() {
-			// The card leaves in the style's own way; the host removes it.
-			ui.Box().Style(s.Of(s.Height(76), ui.Animate(motion.Transition(t, "fast", ui.Transition{Opacity: true})),
-				s.Enter(s.Opacity(0)), s.Exit(s.Opacity(0))))
 		})
 	})
 
@@ -434,9 +450,6 @@ func actionButton(t tokens.Theme, a Action) {
 func closeButton(t tokens.Theme, d *Data, p Props, dismiss func(DismissReason), frac *ui.Signal[float32]) {
 	timed := d.Duration > 0 && !workingOf(d, p) && d.OnStop == nil
 	style := iconButtonStyle(t)
-	if d.CloseRing {
-		style = s.Of(style, s.BorderWidth(1), s.BorderColor(t.LineStrong))
-	}
 	btn := ui.ButtonBase().Style(tokens.Font(t, t.WeightRegular)).Label("Close").OnClick(func() {
 		dismiss(CloseDismiss)
 	}).Style(style)
@@ -458,14 +471,18 @@ func workingOf(d *Data, p Props) bool {
 // ring is upstream's 28px countdown: a 1.5px rounded track with a draining
 // stroke. The conic border is a local stand-in for the SVG dash ring.
 func ring(t tokens.Theme, frac *ui.Signal[float32]) {
+	radius := float32(13.25)
+	if t.Style == tokens.Blueprint {
+		radius = 0
+	}
 	ui.Box().Style(s.Of(
 		s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(28), s.Height(28),
-		s.BorderWidth(1.5), s.BorderColor(alpha(t.Line, 0.7)), s.Radius(13.25),
+		s.BorderWidth(1.5), s.BorderColor(alpha(t.Line, 0.7)), s.Radius(radius),
 	))
 	stroke := t.Muted
 	ui.Box().Style(s.Of(
 		s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(28), s.Height(28),
-		s.BorderWidth(1.5), s.Radius(13.25),
+		s.BorderWidth(1.5), s.Radius(radius),
 		s.Dynamic(func() s.Attr {
 			p := frac.Get()
 			if p < 0 {
@@ -474,9 +491,15 @@ func ring(t tokens.Theme, frac *ui.Signal[float32]) {
 			if p > 1 {
 				p = 1
 			}
+			shown := 1 - p
+			if shown <= 0 {
+				return ui.BorderGradient(ui.ConicGradient{Stops: []ui.GradientStop{
+					{Color: s.Transparent, At: 0}, {Color: s.Transparent, At: 1},
+				}, Angle: -90})
+			}
 			return ui.BorderGradient(ui.ConicGradient{Stops: []ui.GradientStop{
-				{Color: stroke, At: 0}, {Color: stroke, At: p},
-				{Color: s.Transparent, At: p}, {Color: s.Transparent, At: 1},
+				{Color: stroke, At: 0}, {Color: stroke, At: shown},
+				{Color: s.Transparent, At: shown}, {Color: s.Transparent, At: 1},
 			}, Angle: -90})
 		}),
 	))
@@ -514,7 +537,7 @@ func mark(t tokens.Theme, st Status, ring bool) {
 	})
 }
 
-func step(t tokens.Theme, st Step) {
+func step(t tokens.Theme, st Step, markW float32) {
 	color := t.FG2
 	switch st.Status {
 	case Done:
@@ -527,7 +550,7 @@ func step(t tokens.Theme, st Step) {
 		color = t.Muted
 	}
 	ui.Row().Style(s.Of(s.Height(28), s.Gap(12), s.Padding(0, 16), s.Align(s.Center))).Children(func() {
-		ui.Box().Style(s.Of(s.Width(20), s.Align(s.Center), s.Justify(s.Center), s.TextColor(color))).Children(func() {
+		ui.Box().Style(s.Of(s.Width(markW), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.TextColor(color))).Children(func() {
 			switch st.Status {
 			case Done:
 				ui.Icon(glyphs.Get("check", t.Style == tokens.Studio)).Style(s.Width(16), s.Height(16))
@@ -575,9 +598,15 @@ func deck(t tokens.Theme, d Deck, noMotion bool) {
 	ui.Box().Style(s.Of(s.Width(64), s.Height(40), s.Position(s.Relative))).Children(func() {
 		for _, idx := range order {
 			ang := -32 + float32(idx)*64/float32(max(slides-1, 1))
+			if d.Phase == DeckDone {
+				ang *= 0.16
+			}
 			rad := float64(ang) * math.Pi / 180
 			left := float32(32 + 40*math.Sin(rad) - 6)
 			top := float32(56 - 40*math.Cos(rad) - 10)
+			if d.Phase == DeckDone {
+				top += 3
+			}
 			stroke, fill, lift := t.Faint, s.Transparent, float32(0)
 			line := t.Faint
 			switch {
@@ -609,22 +638,11 @@ func deck(t tokens.Theme, d Deck, noMotion bool) {
 	_ = noMotion
 }
 
-// documentGlyph is the upstream file-with-check badge used by plain job
-// toasts: a 17x22 outlined sheet with three lines and a green check disc.
-func documentGlyph(t tokens.Theme) {
-	ui.Box().Style(s.Of(s.Width(20), s.Height(20), s.Position(s.Relative))).Children(func() {
-		ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(1), s.Top(0), s.Width(13), s.Height(17),
-			s.Radius(t.RadiusTiny), s.Background(t.FG2))).Children(func() {
-			for i, w := range []float32{5, 7, 4} {
-				ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(3), s.Top(float32(4+i*4)), s.Width(w), s.Height(1),
-					s.Background(t.Surface)))
-			}
-		})
-		ui.Box().Style(s.Of(s.Position(s.Absolute), s.Left(7), s.Top(10), s.Width(11), s.Height(11),
-			s.Radius(t.RadiusPill), s.Background(t.OKMark))).Children(func() {
-			ui.Icon(glyphs.Get("check", true)).Style(s.Width(7), s.Height(7), s.TextColor(s.RGBA(255, 255, 255, 1)))
-		})
-	})
+func strip(t tokens.Theme) s.Color {
+	if t.Mode == tokens.Dark {
+		return s.Hex("#181818")
+	}
+	return s.Hex("#fafafa")
 }
 
 func dividerColor(t tokens.Theme) s.Color {

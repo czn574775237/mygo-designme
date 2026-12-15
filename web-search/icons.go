@@ -8,6 +8,7 @@ import (
 
 var localPaths = map[string]string{
 	"globe": `<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 1.8 2.7 3.8 2.7 6S9.8 12.2 8 14C6.2 12.2 5.3 10.2 5.3 8S6.2 3.8 8 2z"/>`,
+	"spin":  `<path d="M8 2a6 6 0 1 1-6 6"/>`,
 }
 
 var localCache = map[string]*ui.SVG{}
